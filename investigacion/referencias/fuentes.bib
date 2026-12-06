@@ -1,0 +1,187 @@
+% Bibliografia primaria de SABI64. Consulta: 2026-12-06.
+% Las referencias vivas no son snapshots; fijar revision antes de experimentar.
+% Esta lista no demuestra novedad ni rendimiento de SABI64.
+
+@manual{INTEL-SDM1,
+  author = {{Intel Corporation}},
+  organization = {Intel Corporation},
+  title = {{Intel 64 and IA-32 Architectures Software Developer's Manual, Volume 1: Basic Architecture}},
+  edition = {253665-093US},
+  year = {2026},
+  month = sep,
+  url = {https://cdrdv2-public.intel.com/929351/253665-093-sdm-vol-1.pdf},
+  urldate = {2026-12-06},
+  note = {Revisión 093, septiembre de 2026. Secciones 3.4, 3.4.1.1 y 15.6.1.1; capítulo 6. Documenta el modelo arquitectónico, no una ventaja de rendimiento de registros altos.}
+}
+
+@manual{INTEL-SDM2,
+  author = {{Intel Corporation}},
+  organization = {Intel Corporation},
+  title = {{Intel 64 and IA-32 Architectures Software Developer's Manual, Instruction Set Reference, Volumes 2A, 2B and 2C}},
+  edition = {093},
+  year = {2026},
+  month = sep,
+  url = {https://cdrdv2-public.intel.com/929355/326018-093-sdm-vol-2c.pdf},
+  urldate = {2026-12-06},
+  note = {Revisión 093, septiembre de 2026. URL principal: Volume 2C, Instruction Set Reference, V, 326018-093US. Partes adicionales: Volume 2A, Instruction Set Reference, A-L, 253666-093US, https://cdrdv2-public.intel.com/929353/253666-093-sdm-vol-2a.pdf; Volume 2B, Instruction Set Reference, M-U, 253667-093US, https://cdrdv2-public.intel.com/929354/253667-093-sdm-vol-2b.pdf. Entradas CALL, RET, IDIV, SAL/SAR/SHL/SHR, MOVS, REP y VZEROUPPER. Documenta efectos de instrucciones, no latencias universales ni rendimiento de SABI64.}
+}
+
+@manual{X86-PSABI,
+  author = {{x86 psABIs project and contributors}},
+  organization = {x86 psABIs},
+  title = {{System V Application Binary Interface, AMD64 Architecture Processor Supplement: Low Level System Information}},
+  url = {https://gitlab.com/x86-psABIs/x86-64-ABI/-/raw/master/x86-64-ABI/low-level-sys-info.tex},
+  urldate = {2026-12-06},
+  note = {Fuente viva en master; commit no fijado. Secciones Registers, transferencia de parámetros y resultados, y Micro-Architecture Levels. Define el contrato System V; no demuestra que sus decisiones sean errores ni que sustituirlo mejore el rendimiento.}
+}
+
+@manual{INTEL-APX,
+  author = {{Intel Corporation}},
+  organization = {Intel Corporation},
+  title = {{Intel Advanced Performance Extensions Architecture Specification}},
+  edition = {9.0},
+  number = {355828-009US},
+  year = {2026},
+  month = aug,
+  url = {https://cdrdv2-public.intel.com/926860/355828-009-intel-apx-arch-spec.pdf},
+  urldate = {2026-12-06},
+  note = {Revisión 9.0, agosto de 2026. Secciones 3.1.2 y 3.1.4: habilitación y registros generales extendidos. No verifica disponibilidad en una máquina concreta ni una reducción medida de derrames.}
+}
+
+@manual{INTEL-AVX10,
+  author = {{Intel Corporation}},
+  organization = {Intel Corporation},
+  title = {{Intel Advanced Vector Extensions 10.2 Architecture Specification}},
+  edition = {7.0},
+  number = {361050-007US},
+  year = {2026},
+  month = apr,
+  url = {https://cdrdv2-public.intel.com/919693/361050-007-intel-avx10.2-arch-spec.pdf},
+  urldate = {2026-12-06},
+  note = {Revisión 7.0, abril de 2026. Capítulo 1 e historial; sección 3.1.1. Documenta esta revisión, no la vigencia de todos los borradores históricos ni una aceleración universal por mayor anchura.}
+}
+
+@manual{ARM-AAPCS64,
+  author = {{Arm Limited}},
+  organization = {Arm Limited},
+  title = {{Procedure Call Standard for the Arm 64-bit Architecture (AArch64)}},
+  version = {2026Q3},
+  date = {2026-11-03},
+  year = {2026},
+  url = {https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst},
+  urldate = {2026-12-06},
+  note = {Contenido observado: 2026Q3, emitido el 2026-11-03. URL viva en main; no se verificó un enlace accesible al tag ni se fijó un commit. Secciones 6.1 y 6.5 y estado escalable. Define AAPCS64 y responsabilidades de plataforma; no prueba una ventaja de SABI64.}
+}
+
+@misc{ARM-SVE,
+  author = {{Arm Limited}},
+  organization = {Arm Limited},
+  title = {{SVE Insights}},
+  howpublished = {Guía técnica oficial en la web},
+  url = {https://learn.arm.com/insights/sve/},
+  urldate = {2026-12-06},
+  note = {Documento mantenido sin revisión inmutable fijada. Apartados de estado arquitectónico, longitud vectorial, predicación y alias. Explica SVE; no sustituye la referencia normativa de cada instrucción ni demuestra una política de preservación óptima.}
+}
+
+@manual{LINUX-SVE,
+  author = {{Linux kernel project and contributors}},
+  organization = {Linux kernel project},
+  title = {{Scalable Vector Extension support for AArch64 Linux}},
+  url = {https://www.kernel.org/doc/html/latest/arch/arm64/sve.html},
+  urldate = {2026-12-06},
+  note = {Documentación viva latest; revisión del kernel no fijada. Apartados General, longitud vectorial, syscalls, señales y prctl. Describe interfaces Linux por hilo; no define las convenciones de otros sistemas ni de toda llamada entre funciones.}
+}
+
+@manual{LINUX-SME,
+  author = {{Linux kernel project and contributors}},
+  organization = {Linux kernel project},
+  title = {{Scalable Matrix Extension support for AArch64 Linux}},
+  url = {https://www.kernel.org/doc/html/latest/arch/arm64/sme.html},
+  urldate = {2026-12-06},
+  note = {Documentación viva latest; revisión del kernel no fijada. Apartados General, Vector lengths, System call behaviour y Signal handling. Describe estado SME por hilo; no convierte matrices en GPR ni demuestra que preservarlas siempre sea eficiente.}
+}
+
+@misc{APPLE-ARM64,
+  author = {{Apple Inc.}},
+  organization = {Apple Inc.},
+  title = {{Writing ARM64 code for Apple platforms}},
+  howpublished = {Documentación oficial de Xcode, representación Markdown},
+  url = {https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms.md},
+  urldate = {2026-12-06},
+  note = {Página mantenida sin edición fija verificada. Registros específicos, alineación, zona roja y parámetros. La versión de metadatos del artículo no es una versión de ABI. Documenta requisitos Apple, no reglas universales para AArch64.}
+}
+
+@manual{MS-ARM64,
+  author = {{Microsoft Corporation}},
+  organization = {Microsoft Corporation},
+  title = {{Overview of ARM64 ABI conventions}},
+  url = {https://learn.microsoft.com/en-us/cpp/build/arm64-windows-abi-conventions?view=msvc-170},
+  urldate = {2026-12-06},
+  note = {Microsoft Learn, selección view=msvc-170; página viva, no instantánea inmutable. Registros, preservación, stack y unwinding. Documenta Windows ARM64, no las convenciones de Linux o Apple ni la suficiencia de un simple wrapper de registros.}
+}
+
+@manual{ARM-ISA,
+  author = {{Arm Limited}},
+  organization = {Arm Limited},
+  title = {{A64 Instruction Set Architecture}},
+  edition = {2025-03},
+  year = {2025},
+  month = mar,
+  url = {https://documentation-service.arm.com/static/67e40f3398aa3c3b6eea6a85},
+  urldate = {2026-12-06},
+  note = {Edición consultada 2025-03; no se afirma que sea la más reciente. Modelo de operandos y MLA (by element), página impresa 1639. La restricción citada corresponde a la forma indexada de 16 bits, no a todo el banco NEON. No demuestra una ventaja de registros altos.}
+}
+
+@manual{LLVM-CODEGEN,
+  author = {{LLVM Project}},
+  organization = {LLVM Project},
+  title = {{The LLVM Target-Independent Code Generator}},
+  url = {https://llvm.org/docs/CodeGenerator.html#register-allocation},
+  urldate = {2026-12-06},
+  note = {Documentación web mantenida; versión de compilador y commit no fijados. Representación de registros, Call-clobbered registers y Register Allocation. Describe mecanismos de asignación; no prueba una implementación de SABI64 ni un umbral universal de saturación.}
+}
+
+@manual{LLVM-LANGREF,
+  author = {{LLVM Project}},
+  organization = {LLVM Project},
+  title = {{LLVM Language Reference Manual}},
+  url = {https://llvm.org/docs/LangRef.html#calling-conventions},
+  urldate = {2026-12-06},
+  note = {Documentación web mantenida; release inmutable no fijada. Calling Conventions, call, musttail y sret. Define condiciones de IR y llamadas; no convierte una convención interna en ABI pública estable entre toolchains ni implementa por sí sola SABI64.}
+}
+
+@manual{CLANG-ATTR,
+  author = {{LLVM Project}},
+  organization = {LLVM Project},
+  title = {{Attributes in Clang}},
+  url = {https://clang.llvm.org/docs/AttributeReference.html#preserve-none},
+  urldate = {2026-12-06},
+  note = {Documentación web mantenida; versión estable de las convenciones experimentales no fijada. preserve\_none, preserve\_most, preserve\_all, regcall y atributos vectoriales. preserve\_none se documenta como inestable y no redefine la política FP/SIMD. No prueba que maximizar argumentos minimice costes.}
+}
+
+@manual{PERF-STAT,
+  author = {{Linux perf project and contributors}},
+  organization = {Linux kernel project},
+  title = {{perf-stat(1): Run a command and gather performance counter statistics}},
+  url = {https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-stat.txt},
+  urldate = {2026-12-06},
+  note = {Fuente viva en master; commit y versión de perf no fijados. Opciones de eventos, repeticiones, escalado, salida y tiempos. Describe la herramienta, no la disponibilidad universal de eventos ni la identificación automática de spills a partir de cargas.}
+}
+
+@manual{PERF-LIST,
+  author = {{Linux perf project and contributors}},
+  organization = {Linux kernel project},
+  title = {{perf-list(1): List all symbolic event types}},
+  url = {https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-list.txt},
+  urldate = {2026-12-06},
+  note = {Fuente viva en master; commit y versión de perf no fijados. Event Groups y restricciones de multiplexación. Advierte condiciones de interpretación; no garantiza ausencia de sesgo ni comparabilidad directa de PMU distintas.}
+}
+
+@manual{MS-X64,
+  author = {{Microsoft Corporation}},
+  organization = {Microsoft Corporation},
+  title = {{x64 calling convention}},
+  url = {https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170},
+  urldate = {2026-12-06},
+  note = {Microsoft Learn, selección view=msvc-170; página viva, no instantánea inmutable. Parámetros, Alignment, Unwindability y Caller/callee saved registers. Describe Windows x64; no define System V ni exime a una ABI interna de cumplir las fronteras del anfitrión.}
+}

@@ -1,0 +1,65 @@
+{
+  "schema_version": "0.1",
+  "status": "pending",
+  "experiment_id": null,
+  "preregistered_at": null,
+  "protocol_commit": null,
+  "implementation_commit": null,
+  "hypothesis_ids": [],
+  "research_question_ids": [],
+  "run_kind": null,
+  "environment": {
+    "cpu_vendor_model": null,
+    "microcode": null,
+    "architecture": null,
+    "enabled_isa_features": [],
+    "os_and_kernel": null,
+    "affinity": null,
+    "frequency_policy": null,
+    "thermal_conditions": null,
+    "vector_length_bits": null
+  },
+  "toolchain": {
+    "compiler": null,
+    "version_or_commit": null,
+    "target_triple": null,
+    "assembler": null,
+    "linker": null,
+    "flags": [],
+    "inlining_policy": null,
+    "lto_policy": null,
+    "floating_point_semantics": null
+  },
+  "variants": [],
+  "controlled_factors": [],
+  "changed_factors": [],
+  "workloads": [],
+  "execution": {
+    "seed": null,
+    "randomization_method": null,
+    "pairing_method": null,
+    "warmup_policy": null,
+    "repetitions": null,
+    "included_costs": [],
+    "excluded_costs": [],
+    "outlier_and_failure_policy": null
+  },
+  "conformance": {
+    "status": "not_run",
+    "supported_features": [],
+    "excluded_features": [],
+    "artifact_refs": []
+  },
+  "decision_criteria": {
+    "primary_metric": null,
+    "practical_relevance": null,
+    "uncertainty_method": null,
+    "acceptance_or_rejection_rule": null
+  },
+  "performance_counters": {
+    "available_events": [],
+    "multiplexing_policy": null
+  },
+  "artifact_refs": [],
+  "deviations_from_preregistration": []
+}

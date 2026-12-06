@@ -1,0 +1,25 @@
+id,tipo,afirmacion,fuentes,localizacion,estado,fecha_revision,limitacion
+E001,documentado,x86-64 base expone 16 GPR de 64 bits,INTEL-SDM1,02-registros-x86-64.md,documental,2026-12-06,No equivale a 16 posiciones de argumentos
+E002,documentado,Las vistas XMM YMM y ZMM correspondientes comparten almacenamiento,X86-PSABI;INTEL-SDM1,02-registros-x86-64.md,documental,2026-12-06,No sumar alias como entradas independientes
+E003,documentado,APX incorpora R16 a R31 y exige habilitacion de estado,INTEL-APX,02-registros-x86-64.md,documental,2026-12-06,No supone disponibilidad en el equipo de evaluacion
+E004,documentado,AVX2 no proporciona el banco vectorial 16 a 31,INTEL-SDM1;INTEL-AVX10,02-registros-x86-64.md,documental,2026-12-06,Comprobar las extensiones e instrucciones de cada perfil
+E005,documentado,AArch64 expone X0 a X30 y SP especial,ARM-AAPCS64,03-registros-aarch64.md,documental,2026-12-06,Las reservas de plataforma reducen el presupuesto
+E006,documentado,SVE amplia las entradas vectoriales correspondientes a NEON,ARM-AAPCS64;LINUX-SVE,03-registros-aarch64.md,documental,2026-12-06,No proporciona otros 32 vectores independientes
+E007,documentado,Los veneers AArch64 pueden modificar X16 y X17,ARM-AAPCS64,03-registros-aarch64.md,documental,2026-12-06,Aplica al entorno de enlace correspondiente
+E008,documentado,X18 puede estar reservado por la plataforma,ARM-AAPCS64;MS-ARM64;APPLE-ARM64,03-registros-aarch64.md,documental,2026-12-06,No asumir su disponibilidad en codigo portable
+E009,documentado,Ciertas instrucciones x86 requieren operandos GPR implicitos,INTEL-SDM2,02-registros-x86-64.md,documental,2026-12-06,No convierte esos GPR en recursos prohibidos para otros calculos
+E010,documentado,K0 no es intercambiable con K1 a K7 como predicado de instrucciones EVEX,INTEL-SDM1,05-simd-y-estado-extendido.md,documental,2026-12-06,La restriccion depende del papel del operando
+E011,documentado,Muchas instrucciones SVE restringen el predicado gobernante a P0 a P7,ARM-SVE;ARM-ISA,03-registros-aarch64.md,documental,2026-12-06,No implica que P8 a P15 sean inutilizables
+E012,documentado,VZEROUPPER modifica las partes altas de entradas 0 a 15 y no ZMM16 a ZMM31,INTEL-SDM2,05-simd-y-estado-extendido.md,documental,2026-12-06,Una garantia YMM completa necesita tratamiento explicito
+E013,documentado,La asignacion de registros puede introducir spills por capacidad y restricciones,LLVM-CODEGEN,01-fundamentos.md,documental,2026-12-06,No predice un coste temporal sin generar y medir codigo
+E014,derivado,Seis argumentos mas cinco temporales mas cinco preservados mas dos apartados suman dieciocho,INTEL-SDM1;proyecto,04-diseno-de-convencion.md,derivado,2026-12-06,Las categorias se cuentan como ubicaciones disjuntas en la frontera definida
+E015,derivado,El presupuesto AArch64 inicial se divide en 26 normales 2 de enlace y 3 apartados,ARM-AAPCS64;proyecto,03-registros-aarch64.md,derivado,2026-12-06,Politica inicial hospedada y SP fuera de la suma
+E016,hipotesis,Argumentos altos pueden reducir coste en cargas concretas,proyecto,00-propuesta-de-tesis.md,no_ejecutado,2026-12-06,Requiere cantidades constantes y medicion total de caller y callee
+E017,hipotesis,Preservacion vectorial completa puede beneficiar valores vivos a traves de llamadas,proyecto,05-simd-y-estado-extendido.md,no_ejecutado,2026-12-06,Los guardados del callee tambien pueden causar regresiones
+E018,hipotesis,Mantener disponibles operandos implicitos puede compensar otros cambios de reparto,proyecto,04-diseno-de-convencion.md,no_ejecutado,2026-12-06,H6T cambia cantidad preservada y no aisla solo ubicacion
+E019,hipotesis,El beneficio interno puede mantenerse al incorporar adaptadores reales,proyecto,06-interoperabilidad-y-toolchain.md,no_ejecutado,2026-12-06,Las fronteras pueden consumir o invertir el beneficio
+E020,decision,No aumentar argumentos como objetivo del proyecto,instruccion_del_proyecto,09-decisiones-y-preguntas.md,aceptado,2026-12-06,Una decision de alcance no es un resultado experimental
+E021,decision,No afirmar cero spills ni superioridad universal,instruccion_del_proyecto;LLVM-CODEGEN,09-decisiones-y-preguntas.md,aceptado,2026-12-06,Las conclusiones futuras tendran un ambito definido
+E022,documentado,Clang preserve_none sigue inestable y no cambia FP SIMD como una convencion propia,CLANG-ATTR,06-interoperabilidad-y-toolchain.md,documental,2026-12-06,Documentacion viva consultada en la fecha indicada
+E023,pendiente,La novedad academica requiere revision sistematica de antecedentes,proyecto,08-hoja-de-ruta.md,pendiente,2026-12-06,La bibliografia inicial no prueba originalidad
+E024,pendiente,La especificacion de firmas pila unwind y perfiles debe completarse antes de conformidad,proyecto,08-hoja-de-ruta.md,pendiente,2026-12-06,Las tablas de candidatos no son una ABI normativa

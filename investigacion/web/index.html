@@ -1,0 +1,2255 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#17373b">
+  <meta name="description" content="Investigación de SABI64: uso de registros, convenciones de llamada, SIMD y metodología experimental. Borrador sin benchmarks ejecutados.">
+  <meta name="generator" content="SABI64 generar-html.mjs; marked 17.0.5">
+  <title>SABI64 — Cuaderno de investigación</title>
+  <style>:root {
+  --paper: #fcfbf7;
+  --surface: #f2f2eb;
+  --ink: #203b3f;
+  --text: #33454a;
+  --muted: #63777b;
+  --line: #d7dfd8;
+  --accent: #146c62;
+  --accent-soft: #e5efdf;
+  --warm: #b15c36;
+  --mono: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--paper); color: var(--text); font: 16px/1.75 var(--sans); }
+[hidden] { display: none !important; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--ink); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+button, input, summary, a, [tabindex] { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #b15c36; outline-offset: 4px; border-radius: 3px; }
+main:focus { outline: none; }
+::selection { background: #dce8bd; color: #183c37; }
+
+.skip-link { position: fixed; top: 12px; left: 12px; z-index: 20; transform: translateY(-150%); padding: 10px 18px; color: white; background: var(--ink); }
+.skip-link:focus { transform: none; color: white; }
+.reading-progress { height: 3px; width: 100%; position: fixed; inset: 0 0 auto; background: transparent; z-index: 10; }
+#reading-progress-fill { height: 100%; width: 0; background: var(--warm); }
+.layout { max-width: 1560px; margin: 0 auto; display: grid; grid-template-columns: 285px minmax(0, 1fr); }
+.sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 36px 24px 24px; background: var(--surface); border-inline-end: 1px solid var(--line); scrollbar-width: thin; }
+.brand-title { display: inline-flex; gap: 11px; align-items: center; font-size: 23px; line-height: 1; letter-spacing: -.045em; font-weight: 750; text-decoration: none; color: var(--ink); }
+.brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 37px; border-radius: 7px 7px 2px 7px; background: var(--ink); color: #f0f1d9; font: italic 26px/1 var(--serif); }
+.brand p { margin: 12px 0 30px; color: var(--muted); font-size: 12px; letter-spacing: .015em; }
+.search-tools label { display: block; margin-bottom: 9px; color: var(--ink); font-size: 12px; font-weight: 650; }
+.search-field { display: flex; border: 1px solid #bbc9c1; border-radius: 7px; background: var(--paper); min-width: 0; }
+.search-field:focus-within { box-shadow: 0 0 0 2px var(--accent); border-color: transparent; }
+.search-field input { min-width: 0; width: 100%; padding: 10px 0 10px 11px; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 13px; }
+.search-field input::-webkit-search-cancel-button { display: none; }
+.search-field input::placeholder { color: #65767a; }
+#clear-search { flex: 0 0 33px; padding: 0; border: 0; color: var(--ink); background: transparent; font-size: 23px; }
+#clear-search:disabled { color: #a6b1ac; }
+.search-status { min-height: 34px; margin: 9px 0 17px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+.contents summary { display: flex; justify-content: space-between; align-items: center; list-style: none; cursor: pointer; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); padding: 10px 0 12px; }
+.contents summary::-webkit-details-marker { display: none; }
+.contents summary span { font-size: 18px; line-height: 1; transition: transform .2s; }
+.contents:not([open]) summary span { transform: rotate(-90deg); }
+.toc { list-style: none; padding: 0; margin: 0 -10px 0 -8px; }
+.toc a { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 7px; align-items: baseline; margin: 3px 0; border-radius: 5px; padding: 8px; color: #3b5052; font-size: 12.5px; line-height: 1.45; text-decoration: none; }
+.toc a:hover { background: #e4e9df; color: var(--ink); }
+.toc a[aria-current="location"] { background: #dfe9d5; color: #174a42; font-weight: 700; }
+.toc-number { font: 10px/1.5 var(--mono); color: var(--muted); }
+.sidebar-footer { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+.print-button { display: flex; justify-content: space-between; width: 100%; border: 1px solid #becbc2; border-radius: 5px; background: transparent; padding: 10px 12px; color: var(--ink); font-size: 12px; font-weight: 600; }
+.print-button:hover { background: var(--accent-soft); }
+.sidebar-footer p { color: var(--muted); font-size: 10px; margin: 13px 0 0; }
+
+main { min-width: 0; padding: 64px clamp(28px, 5vw, 88px) 48px; max-width: 1120px; }
+.document-header { padding: 0 0 48px; border-bottom: 1px solid var(--line); margin-bottom: 45px; }
+.eyebrow { font: 11px/1.5 var(--mono); text-transform: uppercase; letter-spacing: .13em; color: var(--warm); margin: 0 0 22px; }
+.document-header h1 { color: var(--ink); margin: 0 0 24px; font: 500 clamp(48px, 5.1vw, 73px)/1.04 var(--serif); letter-spacing: -.055em; }
+.lead { max-width: 570px; margin: 0 0 25px; font-size: 18px; line-height: 1.65; color: #5a7073; }
+.research-status { display: flex; align-items: flex-start; gap: 9px; margin: 0 0 21px; color: #577046; font-size: 12px; font-weight: 600; line-height: 1.6; }
+.status-dot { width: 7px; height: 7px; background: #6f8858; border-radius: 100%; flex: 0 0 auto; margin-top: 6px; }
+.document-facts { display: flex; flex-wrap: wrap; gap: 9px 19px; font: 10px/1.5 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .03em; }
+.document-facts span + span { position: relative; }
+.document-facts span + span::before { content: "·"; position: absolute; left: -12px; }
+.no-script { border: 1px solid var(--line); padding: 16px; font-size: 14px; }
+.chapter { scroll-margin-top: 26px; margin-bottom: 68px; padding-bottom: 30px; border-bottom: 1px solid var(--line); }
+.chapter-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 5px 16px; margin-bottom: 16px; font: 10px/1.5 var(--mono); color: var(--muted); }
+.chapter-meta span:first-child { text-transform: uppercase; letter-spacing: .08em; color: var(--warm); }
+.chapter-meta span:last-child { overflow-wrap: anywhere; }
+.chapter-content h2 { font: 550 36px/1.2 var(--serif); letter-spacing: -.035em; color: var(--ink); margin: 0 0 24px; }
+.chapter-content h3 { font: 680 23px/1.35 var(--sans); letter-spacing: -.025em; color: var(--ink); margin: 42px 0 17px; }
+.chapter-content h4 { color: var(--ink); font-size: 18px; line-height: 1.45; margin: 28px 0 13px; }
+.chapter-content h5, .chapter-content h6 { color: var(--ink); font-size: 16px; margin: 24px 0 10px; }
+.chapter-content h2, .chapter-content h3, .chapter-content h4, .chapter-content h5, .chapter-content h6 { scroll-margin-top: 25px; overflow-wrap: anywhere; }
+.chapter-content p { margin: 0 0 19px; }
+.chapter-content strong { color: #25454a; font-weight: 680; }
+.chapter-content ul, .chapter-content ol { padding-inline-start: 24px; margin: 0 0 23px; }
+.chapter-content li { padding-inline-start: 3px; margin: 0 0 9px; }
+.chapter-content li::marker { color: #6f8c7b; }
+.chapter-content li p { margin-bottom: 9px; }
+.chapter-content a { overflow-wrap: anywhere; }
+.chapter-content blockquote { margin: 25px 0; border-inline-start: 3px solid #b9cc9c; padding: 13px 20px; color: #48625b; background: #f0f3e9; border-radius: 0 5px 5px 0; }
+.chapter-content blockquote p:last-child { margin-bottom: 0; }
+.chapter-content hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
+code { font-family: var(--mono); font-size: .84em; }
+:not(pre) > code { background: #edf0e8; color: #345d50; border-radius: 4px; padding: .12em .31em; overflow-wrap: anywhere; }
+pre { overflow-x: auto; padding: 19px 21px; background: #18383c; color: #e8f0e7; border-radius: 7px; margin: 24px 0; line-height: 1.65; tab-size: 4; }
+pre code { padding: 0; font-size: 12px; }
+.table-wrap { overflow-x: auto; max-width: 100%; margin: 26px 0; border: 1px solid var(--line); border-radius: 6px; background: #fffefa; scrollbar-width: thin; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.65; }
+th { background: #edf1e7; color: #34544b; text-align: start; font-weight: 700; }
+td, th { padding: 12px 14px; vertical-align: top; min-width: 110px; border-bottom: 1px solid var(--line); }
+td + td, th + th { border-inline-start: 1px solid #e8ece4; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:nth-child(even) { background: #f8f9f3; }
+td code, th code { font-size: .92em; }
+.back-to-top { display: inline-flex; gap: 7px; font-size: 11px; margin-top: 15px; color: var(--muted); text-decoration: none; }
+.back-to-top:hover { color: var(--accent); }
+.empty-state { text-align: center; margin: 55px auto 90px; max-width: 480px; padding: 32px; border: 1px dashed #c2cfc2; border-radius: 9px; }
+.empty-symbol { font: 38px/1 var(--serif); color: #7d9779; }
+.empty-state h2 { color: var(--ink); font: 500 30px/1.3 var(--serif); margin: 16px 0; }
+.empty-state p { color: var(--muted); font-size: 14px; }
+.text-button { padding: 10px 17px; border: 1px solid #b8cbb6; border-radius: 5px; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 650; }
+.document-footer { color: var(--muted); font-size: 11px; line-height: 1.7; }
+.document-footer p { margin: 0 0 10px; }
+.document-footer strong { color: var(--ink); }
+.document-footer a { display: inline-block; margin-top: 10px; }
+
+@media (min-width: 1560px) {
+  .layout { border-inline: 1px solid var(--line); }
+}
+
+@media (max-width: 1000px) and (min-width: 761px) {
+  .layout { grid-template-columns: 250px minmax(0, 1fr); }
+  .sidebar { padding-inline: 18px; }
+  main { padding-inline: 32px; }
+  .document-header h1 { font-size: 53px; }
+}
+
+@media (max-width: 760px) {
+  html { scroll-padding-top: 16px; }
+  .layout { display: block; }
+  .sidebar { position: static; height: auto; overflow: visible; padding: 24px 22px 15px; border-inline-end: 0; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  .brand-title { font-size: 22px; }
+  .brand-mark { width: 29px; height: 33px; font-size: 23px; }
+  .brand p { margin: 0; font-size: 10px; text-align: end; max-width: 95px; line-height: 1.5; }
+  .search-tools label { font-size: 11px; }
+  .search-field input { font-size: 16px; padding-block: 10px; }
+  #clear-search { flex-basis: 40px; }
+  .search-status { min-height: 18px; margin-bottom: 10px; }
+  .contents summary { padding: 8px 0; }
+  .toc { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; margin-bottom: 9px; }
+  .toc a { min-height: 43px; }
+  .sidebar-footer { margin-top: 12px; padding-top: 12px; }
+  .sidebar-footer p { display: none; }
+  .print-button { width: auto; display: inline-flex; gap: 18px; padding: 8px 11px; font-size: 11px; }
+  main { padding: 38px 22px 35px; }
+  .document-header { padding-bottom: 30px; margin-bottom: 32px; }
+  .eyebrow { margin-bottom: 18px; font-size: 10px; }
+  .document-header h1 { font-size: clamp(44px, 11vw, 65px); margin-bottom: 20px; }
+  .lead { font-size: 16px; margin-bottom: 20px; }
+  .research-status { font-size: 11px; }
+  .document-facts { font-size: 9px; gap: 7px 17px; }
+  .chapter { margin-bottom: 44px; }
+  .chapter-meta { font-size: 9px; margin-bottom: 15px; }
+  .chapter-content { font-size: 15px; }
+  .chapter-content h2 { font-size: 30px; }
+  .chapter-content h3 { font-size: 21px; margin-top: 32px; }
+  .chapter-content h4 { font-size: 17px; }
+  .chapter-content ul, .chapter-content ol { padding-inline-start: 20px; }
+  td, th { padding: 11px 12px; }
+  table { font-size: 12px; }
+  pre { padding: 16px; }
+  .empty-state { margin-block: 30px 50px; padding: 25px 19px; }
+}
+
+@media (max-width: 380px) {
+  .toc { grid-template-columns: 1fr; }
+  main, .sidebar { padding-inline: 17px; }
+  .document-facts { display: grid; gap: 4px; }
+  .document-facts span + span::before { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+
+@page { margin: 18mm 17mm 19mm; }
+@media print {
+  :root { --paper: white; --text: #171f21; --ink: #17292d; }
+  html { scroll-behavior: auto; }
+  body { background: white; font-size: 10pt; line-height: 1.5; }
+  .layout { display: block; max-width: none; border: 0; }
+  .sidebar, .skip-link, .reading-progress, .empty-state, .back-to-top, .document-footer > a, .no-script { display: none !important; }
+  main { padding: 0; max-width: none; }
+  .document-header { margin-bottom: 10mm; padding-bottom: 8mm; }
+  .document-header h1 { font-size: 37pt; }
+  .lead { font-size: 12pt; }
+  .chapter, .chapter[hidden] { display: block !important; margin: 0 0 10mm; padding: 0 0 6mm; }
+  .chapter-content { font-size: 10pt; }
+  .chapter-content h2 { font-size: 22pt; }
+  .chapter-content h3 { font-size: 15pt; margin-top: 7mm; }
+  .chapter-content h4 { font-size: 12pt; }
+  h1, h2, h3, h4, h5, h6, .chapter-meta { break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  .table-wrap { overflow: visible; border-radius: 0; break-inside: auto; margin-block: 5mm; }
+  table { font-size: 8pt; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  td, th { min-width: 0; padding: 6px 7px; }
+  pre { color: black; background: #f1f1ee; border: 1px solid #ccd4ce; white-space: pre-wrap; overflow-wrap: anywhere; break-inside: avoid; }
+  pre code { font-size: 8pt; }
+  a { color: #174a42; }
+  .document-footer { font-size: 8pt; }
+}
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al documento</a>
+  <div class="reading-progress" aria-hidden="true"><div id="reading-progress-fill"></div></div>
+  <div class="layout">
+    <aside class="sidebar" aria-label="Herramientas de lectura">
+      <header class="brand">
+        <a href="#contenido" class="brand-title" aria-label="SABI64, inicio del documento"><span class="brand-mark" aria-hidden="true">S</span>SABI64</a>
+        <p>Cuaderno de investigación</p>
+      </header>
+      <div class="search-tools" data-js-only hidden>
+        <label for="search-input">Buscar en el documento</label>
+        <div class="search-field"><input id="search-input" type="search" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Registro, tema o decisión…" aria-describedby="search-status"><button id="clear-search" type="button" aria-label="Limpiar búsqueda" disabled>×</button></div>
+        <p id="search-status" class="search-status" role="status" aria-live="polite">12 documentos disponibles.</p>
+      </div>
+      <details class="contents" id="contents" open>
+        <summary>Contenido <span aria-hidden="true">⌄</span></summary>
+        <nav aria-label="Capítulos de la investigación"><ol class="toc"><li data-nav-item><a href="#cap-inicio" data-chapter-link><span class="toc-number" aria-hidden="true">—</span><span>Guía de lectura</span></a></li>
+<li data-nav-item><a href="#cap-propuesta-de-tesis" data-chapter-link><span class="toc-number" aria-hidden="true">00</span><span>Propuesta de tesis</span></a></li>
+<li data-nav-item><a href="#cap-fundamentos" data-chapter-link><span class="toc-number" aria-hidden="true">01</span><span>Fundamentos</span></a></li>
+<li data-nav-item><a href="#cap-registros-x86-64" data-chapter-link><span class="toc-number" aria-hidden="true">02</span><span>Registros x86-64</span></a></li>
+<li data-nav-item><a href="#cap-registros-aarch64" data-chapter-link><span class="toc-number" aria-hidden="true">03</span><span>Registros AArch64</span></a></li>
+<li data-nav-item><a href="#cap-diseno-de-convencion" data-chapter-link><span class="toc-number" aria-hidden="true">04</span><span>Diseño de convención</span></a></li>
+<li data-nav-item><a href="#cap-simd-y-estado-extendido" data-chapter-link><span class="toc-number" aria-hidden="true">05</span><span>SIMD y estado extendido</span></a></li>
+<li data-nav-item><a href="#cap-interoperabilidad-y-toolchain" data-chapter-link><span class="toc-number" aria-hidden="true">06</span><span>Interoperabilidad y toolchain</span></a></li>
+<li data-nav-item><a href="#cap-metodologia-experimental" data-chapter-link><span class="toc-number" aria-hidden="true">07</span><span>Metodología experimental</span></a></li>
+<li data-nav-item><a href="#cap-hoja-de-ruta" data-chapter-link><span class="toc-number" aria-hidden="true">08</span><span>Hoja de ruta</span></a></li>
+<li data-nav-item><a href="#cap-decisiones-y-preguntas" data-chapter-link><span class="toc-number" aria-hidden="true">09</span><span>Decisiones y preguntas</span></a></li>
+<li data-nav-item><a href="#cap-referencias" data-chapter-link><span class="toc-number" aria-hidden="true">↗</span><span>Referencias</span></a></li></ol></nav>
+      </details>
+      <div class="sidebar-footer">
+        <button class="print-button" id="print-document" type="button" data-js-only hidden>Imprimir documento <span aria-hidden="true">↗</span></button>
+        <p>Lectura sin conexión · Fuentes enlazadas</p>
+      </div>
+    </aside>
+    <main id="contenido" tabindex="-1">
+      <header class="document-header">
+        <p class="eyebrow">Silicon ABI · SABI64</p>
+        <h1>Diseñar desde<br>el hardware.</h1>
+        <p class="lead">Registros, convenciones de llamada y un método para poner las decisiones a prueba.</p>
+        <p class="research-status"><span class="status-dot" aria-hidden="true"></span>Borrador de investigación · Sin benchmarks ejecutados</p>
+        <div class="document-facts"><span>12 documentos</span><span>Fuentes primarias</span><span>Hipótesis verificables</span></div>
+      </header>
+      <noscript><p class="no-script">Puedes leer todos los capítulos y usar el índice sin JavaScript. Para buscar en el texto utiliza la búsqueda del navegador; para imprimir, su menú de impresión.</p></noscript>
+      <section class="empty-state" id="empty-state" aria-labelledby="empty-heading" hidden>
+        <span class="empty-symbol" aria-hidden="true">∅</span>
+        <h2 id="empty-heading">Sin resultados</h2>
+        <p>No encontramos documentos que contengan todos los términos. Prueba con una palabra más corta o vuelve al texto completo.</p>
+        <button class="text-button" type="button" id="empty-clear-search">Limpiar búsqueda</button>
+      </section>
+      <div id="chapters"><article class="chapter" id="cap-inicio" data-chapter data-title="Investigación de Silicon ABI · SABI64" aria-label="Guía de lectura">
+  <div class="chapter-meta"><span>Antes de comenzar</span><span>README.md</span></div>
+  <div class="chapter-content"><h2 id="cap-inicio--investigación-de-silicon-abi--sabi64">Investigación de Silicon ABI · SABI64</h2>
+<p><strong>Versión documental:</strong> 0.1 · <strong>Fecha:</strong> 2026-12-06 · <strong>Estado:</strong> borrador de investigación.</p>
+<h3 id="cap-inicio--propósito">Propósito</h3>
+<p>Construir una base argumentada y reproducible para una tesis sobre convenciones de llamada y aprovechamiento de registros. La meta es reducir el coste total de llamadas y cálculos bajo cargas definidas, manteniendo explícitos los requisitos del hardware, del sistema operativo y de las herramientas.</p>
+<p>La dirección del proyecto es <strong>usar mejor los registros, sin convertir el aumento de argumentos en el objetivo de la ABI</strong>. Se estudiarán posiciones altas para argumentos, disponibilidad de registros con operandos implícitos, preservación vectorial completa e interoperabilidad mediante fronteras definidas.</p>
+<p>Esta entrega contiene investigación documental y diseño de experimentos. <strong>No contiene benchmarks ejecutados, resultados de conformidad binaria ni una especificación normativa final.</strong></p>
+<h3 id="cap-inicio--recorrido-de-lectura">Recorrido de lectura</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Capítulo</th>
+<th>Contenido</th>
+<th>Pregunta que resuelve</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="#cap-propuesta-de-tesis">00 · Propuesta de tesis</a></td>
+<td>Problema, preguntas, hipótesis, alcance y aportes esperados</td>
+<td>¿Qué intentamos demostrar y qué podría refutarlo?</td>
+</tr>
+<tr>
+<td><a href="#cap-fundamentos">01 · Fundamentos</a></td>
+<td>ISA, microarquitectura, ABI, vida de valores y tipos de restricciones</td>
+<td>¿Qué puede cambiar una ABI?</td>
+</tr>
+<tr>
+<td><a href="#cap-registros-x86-64">02 · Registros x86-64</a></td>
+<td>Inventario, alias, operandos implícitos, APX y restricciones</td>
+<td>¿Qué recursos existen en el objetivo principal?</td>
+</tr>
+<tr>
+<td><a href="#cap-registros-aarch64">03 · Registros AArch64</a></td>
+<td>GPR, NEON, SVE, plataforma y enlace</td>
+<td>¿Qué cambia al estudiar otra arquitectura?</td>
+</tr>
+<tr>
+<td><a href="#cap-diseno-de-convencion">04 · Diseño de convención</a></td>
+<td>Presupuestos completos y variantes comparables</td>
+<td>¿Qué repartos caben y cuáles confunden variables?</td>
+</tr>
+<tr>
+<td><a href="#cap-simd-y-estado-extendido">05 · SIMD y estado extendido</a></td>
+<td>Anchuras, preservación, máscaras y transiciones</td>
+<td>¿Qué significa SIMD de primera clase?</td>
+</tr>
+<tr>
+<td><a href="#cap-interoperabilidad-y-toolchain">06 · Interoperabilidad y toolchain</a></td>
+<td>Adaptadores, backend, enlace, pila y runtime</td>
+<td>¿Cómo convive SABI64 con el entorno?</td>
+</tr>
+<tr>
+<td><a href="#cap-metodologia-experimental">07 · Metodología experimental</a></td>
+<td>Controles, métricas, conformidad y reproducibilidad</td>
+<td>¿Cómo se evaluarán las hipótesis?</td>
+</tr>
+<tr>
+<td><a href="#cap-hoja-de-ruta">08 · Hoja de ruta</a></td>
+<td>Etapas y criterios de salida</td>
+<td>¿Qué hay que construir antes de afirmar una mejora?</td>
+</tr>
+<tr>
+<td><a href="#cap-decisiones-y-preguntas">09 · Decisiones y preguntas</a></td>
+<td>Decisiones aceptadas, propuestas y cuestiones pendientes</td>
+<td>¿Qué está acordado y qué sigue abierto?</td>
+</tr>
+<tr>
+<td><a href="#cap-referencias">Referencias</a></td>
+<td>Fuentes primarias, revisiones y secciones</td>
+<td>¿De dónde procede cada hecho?</td>
+</tr>
+</tbody></table>
+</div>
+<h3 id="cap-inicio--convención-de-evidencia">Convención de evidencia</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Etiqueta</th>
+<th>Significado</th>
+<th>Requisito</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Documentado</strong></td>
+<td>Propiedad descrita por una fuente primaria</td>
+<td>Cita, sección y ámbito de aplicación</td>
+</tr>
+<tr>
+<td><strong>Derivado</strong></td>
+<td>Cuenta o consecuencia deducida de premisas explícitas</td>
+<td>Premisas visibles; no presentarla como medición</td>
+</tr>
+<tr>
+<td><strong>Decisión</strong></td>
+<td>Elección de alcance o método del proyecto</td>
+<td>Registro de decisión y justificación</td>
+</tr>
+<tr>
+<td><strong>Hipótesis</strong></td>
+<td>Efecto que podría observarse</td>
+<td>Experimento y condición de refutación</td>
+</tr>
+<tr>
+<td><strong>Pendiente</strong></td>
+<td>Cuestión aún sin resolver</td>
+<td>Próxima evidencia necesaria</td>
+</tr>
+</tbody></table>
+</div>
+<p>Una hipótesis favorable no se convierte en resultado por aparecer repetida en varios capítulos. Los mapas propuestos son candidatos experimentales; no son un contrato que otros compiladores puedan implementar todavía.</p>
+<h3 id="cap-inicio--material-de-trabajo">Material de trabajo</h3>
+<ul>
+<li><a href="../datos/registro-de-evidencia.csv">Registro de evidencia</a>: afirmaciones identificadas y su estado.</li>
+<li><a href="../plantillas/experimento.md">Plantilla de experimento</a>: preregistro antes de medir.</li>
+<li><a href="../datos/plantilla-metadatos.json">Plantilla de metadatos</a>: entorno, variantes y criterios, con valores sin completar.</li>
+<li><a href="../datos/plantilla-resultados.csv">Plantilla de resultados</a>: únicamente cabecera; ninguna observación ficticia.</li>
+<li><a href="../referencias/fuentes.bib">Bibliografía BibTeX</a>.</li>
+<li><a href="#contenido">Lector HTML</a> y <a href="../herramientas/README.md">cómo regenerarlo</a>.</li>
+</ul>
+<h3 id="cap-inicio--criterio-editorial">Criterio editorial</h3>
+<p>El Markdown es la fuente editable. El HTML se genera a partir de los capítulos para evitar versiones contradictorias. Los enlaces bibliográficos apuntan a documentación original; las URLs de ramas o documentación viva incluyen fecha de consulta y no se consideran versiones inmutables.</p>
+<p>Una aportación nueva debe explicar el problema, distinguir el nivel que impone la restricción, citar los hechos, formular la consecuencia propuesta y describir cómo comprobarla. Las rectificaciones se registran en el capítulo de decisiones. Las futuras mediciones conservarán también los resultados negativos.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
+<article class="chapter" id="cap-propuesta-de-tesis" data-chapter data-title="00 · Propuesta de tesis" aria-label="Propuesta de tesis">
+  <div class="chapter-meta"><span>Capítulo 00</span><span>00-propuesta-de-tesis.md</span></div>
+  <div class="chapter-content"><h2 id="cap-propuesta-de-tesis--00--propuesta-de-tesis">00 · Propuesta de tesis</h2>
+<p><strong>Estado:</strong> propuesta de investigación; no demuestra superioridad de SABI64.</p>
+<p><strong>Fecha:</strong> 2026-12-06.</p>
+<h3 id="cap-propuesta-de-tesis--título-de-trabajo">Título de trabajo</h3>
+<p><strong>Diseño y evaluación de una convención de llamada consciente de las restricciones de registros y del estado vectorial en arquitecturas de 64 bits.</strong></p>
+<p>SABI64 identifica el proyecto. «Silicon» expresa la intención de partir de las capacidades y restricciones observables de la máquina. No designa un procesador concreto ni implica que la numeración de los registros determine su velocidad.</p>
+<h3 id="cap-propuesta-de-tesis--resumen">Resumen</h3>
+<p>Se propone investigar cómo la ubicación de argumentos, el reparto de registros volátiles y preservados, y el tratamiento explícito del estado SIMD afectan al coste total de llamadas y cálculos. El objetivo principal es x86-64; AArch64 proporciona un contraste con más registros arquitectónicos y otra estructura de operandos y llamadas.</p>
+<p>La investigación mantendrá constante el presupuesto de argumentos en sus comparaciones principales. Separará el efecto de elegir posiciones altas del efecto de cambiar la cantidad de registros preservados, la anchura vectorial o el conjunto de instrucciones disponible. Los posibles beneficios se evaluarán junto con movimientos adicionales, tamaño de código, conservación de estado y adaptación a bibliotecas externas.</p>
+<p>La aportación esperada es una especificación experimental acompañada de un protocolo reproducible, una implementación acotada y resultados que permitan aceptar, limitar o rechazar las hipótesis. En la fecha de esta propuesta se han elaborado el marco documental y el diseño experimental; la implementación y las mediciones siguen pendientes.</p>
+<h3 id="cap-propuesta-de-tesis--1-planteamiento-del-problema">1. Planteamiento del problema</h3>
+<p>Una convención de llamada asigna ubicaciones a argumentos y resultados y establece qué estado puede destruir una función. El asignador de registros debe satisfacer ese contrato al mismo tiempo que atiende operandos fijados por las instrucciones, valores vivos y llamadas sucesivas. La documentación de LLVM describe tanto la generación de spills como las restricciones de registros preasignados y las máscaras de registros preservados <a href="#cap-referencias--llvm-codegen">LLVM-CODEGEN</a>.</p>
+<p>El número de argumentos en registros es solo una variable del problema. Una asignación puede ahorrar transferencias al entrar en una función y aumentar el trabajo necesario en el caller. Una política que evita determinados registros para argumentos puede ayudar a algunas operaciones y perjudicar otras por falta de espacio o por movimientos adicionales.</p>
+<p>El proyecto no parte de que todas las decisiones de System V o AAPCS64 sean errores. Estas convenciones constituyen referencias de interoperabilidad y comparación. Sus compromisos deben describirse en su contexto antes de proponer alternativas <a href="#cap-referencias--x86-psabi">X86-PSABI</a>, <a href="#cap-referencias--arm-aapcs64">ARM-AAPCS64</a>.</p>
+<h3 id="cap-propuesta-de-tesis--2-precisión-de-la-intención-del-proyecto">2. Precisión de la intención del proyecto</h3>
+<p>La expresión inicial «evitar tocar registros que usa el procesador» se operacionaliza de este modo:</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Intención</th>
+<th>Formulación investigable</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Evitar interferencias</td>
+<td>Reducir movimientos y conflictos cuando una instrucción exige operandos en registros concretos</td>
+</tr>
+<tr>
+<td>Respetar recursos especiales</td>
+<td>No asignar datos ordinarios a pila, estado de plataforma o recursos privilegiados incompatibles con ese uso</td>
+</tr>
+<tr>
+<td>Usar registros altos</td>
+<td>Evaluar un orden preferente de argumentos altos, permitiendo que el cuerpo se asigne según costes y restricciones</td>
+</tr>
+<tr>
+<td>SIMD de primera clase</td>
+<td>Definir tipos, ubicaciones, anchuras y reglas de preservación vectorial explícitas</td>
+</tr>
+<tr>
+<td>Evitar saturación</td>
+<td>Reducir presión y coste de spills bajo cargas definidas, sin prometer ausencia universal de spills</td>
+</tr>
+</tbody></table>
+</div>
+<p>Los GPR con usos implícitos siguen siendo utilizables para otros cálculos cuando no existe conflicto. Excluirlos permanentemente también reduce capacidad; esa exclusión no se adopta como principio.</p>
+<h3 id="cap-propuesta-de-tesis--3-preguntas-de-investigación">3. Preguntas de investigación</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Pregunta</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RQ1</td>
+<td>A igualdad de presupuesto de argumentos y registros preservados, ¿qué cambia al trasladar argumentos a posiciones altas?</td>
+</tr>
+<tr>
+<td>RQ2</td>
+<td>¿Cuándo compensa preservar registros SIMD completos frente a conservar los valores en el caller?</td>
+</tr>
+<tr>
+<td>RQ3</td>
+<td>¿Qué cargas se benefician de mantener disponibles registros asociados a operandos implícitos?</td>
+</tr>
+<tr>
+<td>RQ4</td>
+<td>¿Qué proporción del beneficio o regresión procede de las fronteras con otras ABI?</td>
+</tr>
+<tr>
+<td>RQ5</td>
+<td>¿Cuáles de las conclusiones dependen de la ISA, del procesador concreto o del compilador?</td>
+</tr>
+</tbody></table>
+</div>
+<h3 id="cap-propuesta-de-tesis--4-hipótesis-y-posibles-refutaciones">4. Hipótesis y posibles refutaciones</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Hipótesis</th>
+<th>Evidencia que la limita o refuta</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>H1</td>
+<td>La ubicación alta de argumentos reduce movimientos o conflictos en un subconjunto de cargas, con presupuesto constante</td>
+<td>No se reduce el coste total o el efecto desaparece con un control equivalente</td>
+</tr>
+<tr>
+<td>H2</td>
+<td>La preservación SIMD completa beneficia acumuladores vivos a través de llamadas repetidas</td>
+<td>El coste de preservar/restaurar supera el ahorro o solo mejora un caso artificial</td>
+</tr>
+<tr>
+<td>H3</td>
+<td>Un reparto consciente de operandos implícitos mejora determinadas rutas de cálculo</td>
+<td>Dejar libres esos registros aumenta spills o guardados en otras rutas y empeora el conjunto preregistrado</td>
+</tr>
+<tr>
+<td>H4</td>
+<td>Una convención interna puede conservar ventajas después de incorporar sus adaptadores reales</td>
+<td>Las transiciones, callbacks o restricciones de enlace consumen la mejora</td>
+</tr>
+</tbody></table>
+</div>
+<p>Las hipótesis no afirman que una misma distribución gane en todos los programas. Una conclusión válida puede recomendar perfiles diferentes, restringir el ámbito de uso o conservar la convención de referencia.</p>
+<h3 id="cap-propuesta-de-tesis--5-objetivos">5. Objetivos</h3>
+<p><strong>Objetivo general:</strong> determinar si una convención de llamada explícitamente diseñada alrededor de restricciones de operandos y estado vectorial mejora un conjunto previamente definido de cargas, y a qué coste.</p>
+<p>Objetivos específicos:</p>
+<ol>
+<li>Construir un inventario verificable de registros, vistas y restricciones por arquitectura.</li>
+<li>Definir variantes cuyos presupuestos sean completos y cuya comparación permita atribuir causas.</li>
+<li>Especificar un subconjunto de firmas y estados suficiente para implementar un prototipo correcto.</li>
+<li>Implementar generación de llamadas, retornos y adaptación de fronteras para ese subconjunto.</li>
+<li>Verificar conformidad antes de recopilar resultados de rendimiento.</li>
+<li>Publicar entorno, fuentes de los casos, resultados brutos y análisis, incluidos casos desfavorables.</li>
+</ol>
+<h3 id="cap-propuesta-de-tesis--6-alcance-inicial">6. Alcance inicial</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Dentro del estudio inicial</th>
+<th>Desarrollo posterior o fuera de alcance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>x86-64 en espacio de usuario y un entorno de ejecución identificado</td>
+<td>Sustituir la ABI completa de un sistema operativo</td>
+</tr>
+<tr>
+<td>Escalares, vectores fijos y agregados acotados</td>
+<td>Compatibilidad completa con todas las semánticas de C++</td>
+</tr>
+<tr>
+<td>Llamadas directas, indirectas y adaptadores definidos</td>
+<td>Un enlazador, cargador y debugger completamente nuevos</td>
+</tr>
+<tr>
+<td>Perfiles de ISA documentados</td>
+<td>Suponer APX, AVX-512 o SVE en cualquier máquina</td>
+</tr>
+<tr>
+<td>AArch64 como contraste y siguiente perfil experimental</td>
+<td>Declarar identidad binaria entre arquitecturas</td>
+</tr>
+<tr>
+<td>Reglas y pruebas de preservación</td>
+<td>Afirmar «cero spills» o «cero coste» para programas arbitrarios</td>
+</tr>
+</tbody></table>
+</div>
+<p>La política de excepciones, unwind y callbacks deberá ser explícita incluso si el primer prototipo excluye alguna capacidad. La exclusión se expresará como límite del prototipo y no como garantía implícita de interoperabilidad.</p>
+<h3 id="cap-propuesta-de-tesis--7-aportes-esperados">7. Aportes esperados</h3>
+<ul>
+<li>Una taxonomía de restricciones que distingue hardware, plataforma, enlace y decisiones propias.</li>
+<li>Un conjunto pequeño de convenciones candidatas, sin variables mezcladas de forma inadvertida.</li>
+<li>Una definición de SIMD de primera clase que incluya anchura y transiciones de estado.</li>
+<li>Un protocolo experimental reutilizable y un registro de evidencia que conecte afirmaciones con fuentes o resultados.</li>
+<li>Una recomendación respaldada por mediciones, aunque el resultado sea desfavorable para la propuesta inicial.</li>
+</ul>
+<p>Estos son aportes <strong>esperados</strong>, no resultados obtenidos. La revisión de trabajos relacionados y la búsqueda sistemática de antecedentes siguen pendientes; esta propuesta no reclama novedad académica absoluta.</p>
+<h3 id="cap-propuesta-de-tesis--8-estructura-prevista-de-la-tesis">8. Estructura prevista de la tesis</h3>
+<p>El manuscrito evolucionará desde el problema y fundamentos hacia el inventario arquitectónico, diseño, implementación, evaluación y discusión de límites. La carpeta actual contiene los primeros componentes y el protocolo. La sección de resultados se incorporará únicamente cuando existan ejecuciones identificables y artefactos reproducibles.</p>
+<p>La metodología detallada está en <a href="#cap-metodologia-experimental">07 · Metodología experimental</a>, y los criterios para avanzar en <a href="#cap-hoja-de-ruta">08 · Hoja de ruta</a>.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
+<article class="chapter" id="cap-fundamentos" data-chapter data-title="01 · Fundamentos y vocabulario" aria-label="Fundamentos">
+  <div class="chapter-meta"><span>Capítulo 01</span><span>01-fundamentos.md</span></div>
+  <div class="chapter-content"><h2 id="cap-fundamentos--01--fundamentos-y-vocabulario">01 · Fundamentos y vocabulario</h2>
+<p><strong>Estado:</strong> marco conceptual con hechos citados y derivaciones de diseño.</p>
+<p><strong>Fecha:</strong> 2026-12-06.</p>
+<h3 id="cap-fundamentos--1-cuatro-niveles-que-no-debemos-confundir">1. Cuatro niveles que no debemos confundir</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Nivel</th>
+<th>Qué determina</th>
+<th>Ejemplo de pregunta</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ISA</td>
+<td>Registros visibles, instrucciones y efectos arquitectónicos</td>
+<td>¿Qué operandos exige una división?</td>
+</tr>
+<tr>
+<td>Microarquitectura</td>
+<td>Implementación concreta: ejecución, recursos internos y costes</td>
+<td>¿Qué coste tiene una secuencia en este procesador?</td>
+</tr>
+<tr>
+<td>ABI y plataforma</td>
+<td>Contrato binario entre componentes y obligaciones del entorno</td>
+<td>¿Qué valor debe sobrevivir a una llamada?</td>
+</tr>
+<tr>
+<td>Compilador</td>
+<td>Selección, planificación y asignación de instrucciones y registros</td>
+<td>¿Cuándo se copia o derrama un valor?</td>
+</tr>
+</tbody></table>
+</div>
+<p>La ABI puede modificar la convención entre funciones que participan en su contrato. No puede ampliar por sí sola el conjunto de registros ni cambiar el significado de una instrucción. Los manuales de arquitectura y la documentación del backend describen niveles distintos que deben consultarse conjuntamente <a href="#cap-referencias--intel-sdm1">INTEL-SDM1</a>, <a href="#cap-referencias--llvm-codegen">LLVM-CODEGEN</a>.</p>
+<h3 id="cap-fundamentos--2-qué-comprende-una-abi">2. Qué comprende una ABI</h3>
+<p>Una convención de llamada es parte de una ABI. Una especificación binaria completa también necesita decisiones sobre representación de tipos, alineación, pila, símbolos, objetos, relocaciones, información de unwind y fronteras con el runtime.</p>
+<p>SABI64 comienza por el contrato de llamadas y registros. La investigación no debe presentar un mapa de argumentos como si ya resolviera todos los puntos anteriores. Los alcances explícitos de psABI y AAPCS64 muestran la amplitud de estas responsabilidades <a href="#cap-referencias--x86-psabi">X86-PSABI</a>, <a href="#cap-referencias--arm-aapcs64">ARM-AAPCS64</a>.</p>
+<h3 id="cap-fundamentos--3-registros-que-usa-el-procesador">3. «Registros que usa el procesador»</h3>
+<p>Todos los registros arquitectónicos son utilizados por instrucciones del procesador. Para diseñar una convención útil debemos distinguir tres categorías:</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Categoría</th>
+<th>Tratamiento propuesto</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Estado especial o privilegiado</td>
+<td>Se mantiene fuera del banco ordinario de argumentos; solo se modifica mediante operaciones y contratos apropiados</td>
+</tr>
+<tr>
+<td>Registros de propósito general con operandos implícitos</td>
+<td>Se pueden usar, pero su vida y disponibilidad deben coordinarse con las instrucciones que los exigen</td>
+</tr>
+<tr>
+<td>Reservas de plataforma o enlace</td>
+<td>Se respetan mientras dependamos de esa plataforma o infraestructura</td>
+</tr>
+</tbody></table>
+</div>
+<p>En x86, las restricciones de ciertas formas de división, desplazamiento y operaciones de cadena no convierten todos sus GPR asociados en registros prohibidos. En AArch64, la existencia de registros con roles de plataforma o enlace tampoco implica que todas esas funciones estén impuestas por el hardware. Los detalles y fuentes están en los capítulos <a href="#cap-registros-x86-64">02</a> y <a href="#cap-registros-aarch64">03</a>.</p>
+<p><strong>Decisión:</strong> evitar interferencias innecesarias; no excluir permanentemente un registro solo porque alguna instrucción pueda utilizarlo de forma implícita.</p>
+<h3 id="cap-fundamentos--4-registros-arquitectónicos-vistas-y-recursos-internos">4. Registros arquitectónicos, vistas y recursos internos</h3>
+<p>La contabilidad de la ABI se hace con entradas arquitectónicas independientes. Una vista de menor anchura no añade otra entrada. El efecto de escribir una vista sobre los bits restantes depende de la instrucción; no se puede deducir únicamente del nombre del registro.</p>
+<p>El almacenamiento físico de renombrado de una microarquitectura no proporciona nombres adicionales que el caller pueda asignar al callee. Puede influir en la ejecución de una secuencia, pero no amplía el contrato binario visible.</p>
+<p>Esto obliga a mantener presupuestos separados para enteros, datos vectoriales y predicados. Tampoco se pueden sumar los registros de dos núcleos o dos hilos para satisfacer una llamada ordinaria de un único hilo.</p>
+<h3 id="cap-fundamentos--5-vida-de-valores-y-presión">5. Vida de valores y presión</h3>
+<p>Un valor está vivo en un punto si una ejecución posterior todavía puede necesitarlo. La presión de un banco depende de las ubicaciones independientes necesarias simultáneamente, no del número de variables escritas en el código fuente.</p>
+<p>Una condición necesaria para mantener todos esos valores en el banco es que la demanda simultánea no exceda la capacidad asignable. No es una condición suficiente: operandos fijados, alias, pares y otras restricciones pueden exigir movimientos o memoria incluso con una cuenta global aparentemente favorable. LLVM documenta la asignación desde registros virtuales a un banco finito y la introducción de spills <a href="#cap-referencias--llvm-codegen">LLVM-CODEGEN</a>.</p>
+<h4 id="cap-fundamentos--ejemplo-derivado">Ejemplo derivado</h4>
+<p>Una función conserva cinco enteros independientes a través de una llamada desconocida y solo dispone de tres ubicaciones preservadas adecuadas. El contrato no permite asumir que las otras dos sobrevivan en registros volátiles. El compilador debe conservarlas de otra manera, recalcularlas o demostrar información adicional sobre la llamada.</p>
+<p>La cuenta no demuestra un coste temporal concreto: para eso se requiere código generado y medición. Sirve para identificar una obligación que cualquier implementación correcta debe resolver.</p>
+<h3 id="cap-fundamentos--6-caller-saved-y-callee-saved">6. Caller-saved y callee-saved</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Término</th>
+<th>Significado contractual</th>
+<th>Consecuencia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Volátil / caller-saved</td>
+<td>El callee puede modificarlo</td>
+<td>El caller protege los valores que necesite después</td>
+</tr>
+<tr>
+<td>Preservado / callee-saved</td>
+<td>Debe tener al retorno el valor exigido por el contrato</td>
+<td>El callee restaura el estado si lo modifica</td>
+</tr>
+<tr>
+<td>Reservado</td>
+<td>No pertenece al banco ordinario para ese perfil</td>
+<td>Su función se documenta por separado</td>
+</tr>
+<tr>
+<td>Posición de argumento</td>
+<td>Ubicación exigida en la frontera de entrada</td>
+<td>Puede reutilizarse al terminar la vida del argumento</td>
+</tr>
+<tr>
+<td>Posición de resultado</td>
+<td>Ubicación exigida en la frontera de salida</td>
+<td>Puede reutilizar una posición de argumentos</td>
+</tr>
+</tbody></table>
+</div>
+<p>Preservar no obliga a ejecutar un guardado de todos los registros en cada llamada. Una implementación puede no tocarlos, usar un subconjunto o demostrar otras condiciones. El coste depende del código completo de caller y callee.</p>
+<h3 id="cap-fundamentos--7-fronteras-públicas-e-internas">7. Fronteras públicas e internas</h3>
+<p>Dos módulos compilados por separado necesitan coincidir en el contrato de la llamada. Una función no puede decidir unilateralmente recibir sus argumentos en otros registros por encontrar presión local. Una llamada indirecta también necesita identificar la convención del destino; el tipo o descriptor de la función debe reflejarla.</p>
+<p>Dentro de una unidad controlada, el compilador puede especializar llamadas o eliminarlas, si ambos extremos y todas las referencias relevantes se transforman coherentemente. LLVM distingue convenciones de llamada y establece requisitos de coincidencia entre llamada y función <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a>.</p>
+<p><strong>Decisión:</strong> separar una convención externa experimental identificable de las optimizaciones internas. Una transformación que elimina una llamada no constituye por sí sola una mejora de su ABI.</p>
+<h3 id="cap-fundamentos--8-la-ausencia-de-retrocompatibilidad-tiene-un-ámbito">8. La ausencia de retrocompatibilidad tiene un ámbito</h3>
+<p>El proyecto puede comenzar sin compatibilidad binaria con versiones anteriores de SABI64. Eso no elimina las obligaciones de ejecutar dentro de Linux, Windows u otro entorno, ni los requisitos de librerías, callbacks o trampolines utilizados.</p>
+<p>Un adaptador debe traducir argumentos y resultados y cumplir las garantías de preservación que observa cada lado. Las instrucciones del procesador y las reservas del host siguen formando parte del contexto del experimento.</p>
+<h3 id="cap-fundamentos--9-glosario-de-trabajo">9. Glosario de trabajo</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Término</th>
+<th>Uso en esta investigación</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GPR</td>
+<td>Registro de propósito general para operaciones enteras y punteros</td>
+</tr>
+<tr>
+<td>SIMD</td>
+<td>Operaciones sobre múltiples elementos de un dato vectorial</td>
+</tr>
+<tr>
+<td>FP</td>
+<td>Operaciones o valores de punto flotante</td>
+</tr>
+<tr>
+<td>Alias de registro</td>
+<td>Vistas que comparten almacenamiento arquitectónico</td>
+</tr>
+<tr>
+<td>Spill / recarga</td>
+<td>Traslado temporal de un valor a memoria y recuperación cuando haga falta</td>
+</tr>
+<tr>
+<td>Lowering</td>
+<td>Conversión de una representación o firma a otra más próxima a las instrucciones</td>
+</tr>
+<tr>
+<td>Perfil</td>
+<td>Contrato que fija ISA requerida, estado, ubicaciones y reglas de preservación</td>
+</tr>
+<tr>
+<td>Veneer / trampoline</td>
+<td>Código intermedio que permite o adapta una transferencia de control</td>
+</tr>
+<tr>
+<td>Unwind</td>
+<td>Reconstrucción de marcos y estado durante excepciones, depuración u otras operaciones</td>
+</tr>
+<tr>
+<td>Hipótesis</td>
+<td>Proposición contrastable que todavía no se presenta como resultado</td>
+</tr>
+</tbody></table>
+</div>
+<p>La terminología de los capítulos posteriores debe conservar estas distinciones. Una tabla de recursos y una medición de rendimiento responden a preguntas diferentes.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
+<article class="chapter" id="cap-registros-x86-64" data-chapter data-title="Registros x86-64: disponibilidad, restricciones y oportunidades para SABI64" aria-label="Registros x86-64">
+  <div class="chapter-meta"><span>Capítulo 02</span><span>02-registros-x86-64.md</span></div>
+  <div class="chapter-content"><h2 id="cap-registros-x86-64--registros-x86-64-disponibilidad-restricciones-y-oportunidades-para-sabi64">Registros x86-64: disponibilidad, restricciones y oportunidades para SABI64</h2>
+<blockquote>
+<p><strong>Estado:</strong> borrador de investigación; no constituye una especificación de ABI.
+<strong>Fecha:</strong> 2026-12-06.
+<strong>Alcance:</strong> x86-64 como arquitectura principal. AArch64 se estudia por separado como comparación y posible destino futuro.
+<strong>Criterio:</strong> distinguir hechos documentados, consecuencias de diseño e hipótesis pendientes de medición.</p>
+</blockquote>
+<h3 id="cap-registros-x86-64--1-objetivo-y-pregunta-de-investigación">1. Objetivo y pregunta de investigación</h3>
+<p>SABI64 busca utilizar mejor los registros disponibles, reducir interferencias con operandos implícitos y tratar FP/SIMD como parte central del contrato binario. Aumentar la cantidad de argumentos transferidos mediante registros no es el objetivo principal ni una medida suficiente de calidad.</p>
+<p>La pregunta relevante es: <strong>¿qué asignación de funciones a los registros reduce el coste total de ejecutar y conectar funciones, considerando sus restricciones de hardware y los valores que sobreviven a llamadas?</strong> Esta formulación permite que una propuesta mejore el rendimiento conservando la misma cantidad de argumentos en registros que la alternativa de control.</p>
+<h3 id="cap-registros-x86-64--2-qué-significa-disponer-de-un-registro">2. Qué significa «disponer de un registro»</h3>
+<p>Conviene separar cuatro conceptos:</p>
+<ol>
+<li><strong>Inventario arquitectónico:</strong> nombres y estados que define la ISA.</li>
+<li><strong>Disponibilidad para el proceso:</strong> instrucciones y estados habilitados por CPU y sistema operativo.</li>
+<li><strong>Disponibilidad para asignación:</strong> registros permitidos para un valor concreto, descontando reservas y restricciones de instrucciones.</li>
+<li><strong>Disponibilidad en una llamada:</strong> posiciones de argumentos, resultados y obligaciones de preservación que impone la ABI.</li>
+</ol>
+<p>La asignación del compilador transforma valores virtuales en registros concretos y puede introducir derrames a memoria. LLVM modela clases, aliases y operandos implícitos; esa distinción respalda estudiar las restricciones por operación, no solamente contar nombres. [LLVM-CODEGEN]</p>
+<p>En este documento «registro arquitectónico» no significa una entrada del banco físico interno de un procesador con renombrado. La ABI se expresa mediante el estado visible para las instrucciones; no puede asignar directamente esos recursos internos.</p>
+<h3 id="cap-registros-x86-64--3-inventario-de-referencia">3. Inventario de referencia</h3>
+<p>Las filas describen capacidades disponibles cuando el entorno habilita las extensiones indicadas. No son todavía perfiles normativos de SABI64. El banco entero base contiene <code>RAX</code>, <code>RBX</code>, <code>RCX</code>, <code>RDX</code>, <code>RSI</code>, <code>RDI</code>, <code>RBP</code>, <code>RSP</code> y <code>R8–15</code>. [INTEL-SDM1], §3.4.1.1.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Capacidad</th>
+<th align="right">GPR, incluyendo <code>RSP</code></th>
+<th>Banco FP/SIMD</th>
+<th>Máscaras vectoriales</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>x86-64 base</td>
+<td align="right">16</td>
+<td>16 registros <code>XMM0–15</code>, de 128 bits</td>
+<td>Sin banco <code>K</code></td>
+</tr>
+<tr>
+<td>AVX/AVX2</td>
+<td align="right">16</td>
+<td>16 registros <code>YMM0–15</code>, de 256 bits</td>
+<td>Sin banco <code>K</code></td>
+</tr>
+<tr>
+<td>AVX-512</td>
+<td align="right">16</td>
+<td>32 registros <code>ZMM0–31</code>, de 512 bits</td>
+<td><code>K0–7</code></td>
+</tr>
+<tr>
+<td>APX</td>
+<td align="right">32</td>
+<td>Depende de las extensiones vectoriales habilitadas</td>
+<td>Depende del soporte vectorial</td>
+</tr>
+<tr>
+<td>AVX10, especificación consultada</td>
+<td align="right">No amplía por sí mismo los GPR</td>
+<td>32 registros; formas de 128, 256 y 512 bits</td>
+<td>Ocho registros</td>
+</tr>
+</tbody></table>
+</div>
+<p>Fuentes: inventario base y AVX/AVX-512 en [X86-PSABI], sección «Registers»; extensión entera en [INTEL-APX], §3.1.4; AVX10 en [INTEL-AVX10], §3.1.1.</p>
+<p><strong>Cómputo derivado:</strong> excluyendo <code>RSP</code>, el banco entero base tiene un techo de 15 registros para valores ordinarios; son 14 si <code>RBP</code> se dedica al marco de pila. Con APX, los techos equivalentes son 31 y 30. Son límites de inventario, no garantías de asignación simultánea para cualquier instrucción o programa.</p>
+<p>APX y las extensiones vectoriales son requisitos independientes a efectos del diseño. Un perfil deberá declarar explícitamente ambos, sin inferir uno a partir del otro.</p>
+<h3 id="cap-registros-x86-64--4-registros-especiales-y-gpr-con-usos-implícitos">4. Registros especiales y GPR con usos implícitos</h3>
+<p>Los registros generales bajos no pertenecen exclusivamente al procesador. El programa puede utilizarlos; determinadas instrucciones les asignan papeles específicos.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Recurso</th>
+<th>Restricción documentada o papel característico</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>RSP</code></td>
+<td>Puntero de pila utilizado por las operaciones de llamada, retorno y pila habituales.</td>
+</tr>
+<tr>
+<td><code>RIP</code></td>
+<td>Puntero de instrucciones; no es uno de los GPR asignables ordinarios.</td>
+</tr>
+<tr>
+<td><code>RBP</code></td>
+<td>GPR que puede emplearse como base del marco; reservarlo es una decisión de implementación.</td>
+</tr>
+<tr>
+<td><code>RAX</code>, <code>RDX</code></td>
+<td><code>IDIV r/m64</code> divide <code>RDX:RAX</code>; devuelve cociente en <code>RAX</code> y resto en <code>RDX</code>.</td>
+</tr>
+<tr>
+<td><code>CL</code>, parte de <code>RCX</code></td>
+<td>Contador en las formas tradicionales de desplazamiento con cuenta variable en registro.</td>
+</tr>
+<tr>
+<td><code>RSI</code>, <code>RDI</code>, <code>RCX</code></td>
+<td>Fuente, destino y repetición en <code>REP MOVS</code> con direccionamiento de 64 bits.</td>
+</tr>
+<tr>
+<td>Registros de control y depuración</td>
+<td>Estado especializado; no amplía el banco ordinario de variables de una aplicación.</td>
+</tr>
+</tbody></table>
+</div>
+<p>Fuentes: [INTEL-SDM1], §§3.4 y 6; [INTEL-SDM2], entradas <code>CALL</code>, <code>RET</code>, <code>IDIV</code>, <code>SAL/SAR/SHL/SHR</code>, <code>MOVS</code> y <code>REP</code>.</p>
+<p><strong>Consecuencia para SABI64:</strong> un valor duradero colocado en <code>RAX</code> puede necesitar ser movido cuando aparece una división. Mantenerlo inicialmente en otro registro podría evitar esa interferencia. Sin embargo, si el resultado de la función proviene de esa división, exigir devolverlo en un registro alto podría introducir un movimiento adicional. Deben evaluarse ambas direcciones del intercambio.</p>
+<p>Tampoco conviene excluir permanentemente todos los registros con usos implícitos. Esa política reduce el espacio del asignador incluso en funciones que no ejecutan tales instrucciones. La hipótesis de trabajo es <strong>preferencia informada</strong>, con reservas locales cuando la operación las exige.</p>
+<h3 id="cap-registros-x86-64--5-qué-significa-priorizar-registros-altos">5. Qué significa priorizar registros altos</h3>
+<p>En el banco base, <code>R8–15</code> son registros generales de 64 bits. Sus vistas <code>R8D</code>, <code>R8W</code> y <code>R8B</code>, por ejemplo, no constituyen almacenamiento independiente. Las codificaciones tradicionales usan REX para acceder a esos registros o seleccionar operandos de 64 bits. Los aliases históricos <code>AH/BH/CH/DH</code> no pueden codificarse con REX. [INTEL-SDM1], §3.4.1.1.</p>
+<p>De ello no se deduce que un número alto sea más rápido. A igualdad de operación, usar un registro alto puede requerir un prefijo que una forma baja de 32 bits no necesita; una operación de 64 bits puede requerir ya ese prefijo. La comparación debe realizarse sobre instrucciones emitidas, tamaño de código y ejecución real.</p>
+<p>Para la investigación, «altos primero» puede significar:</p>
+<ul>
+<li>Preferencia de asignación para valores que conviene alejar de operandos implícitos frecuentes.</li>
+<li>Orden de transferencia de argumentos o resultados en fronteras concretas.</li>
+<li>Política distinta por perfil de hardware, conservando una descripción explícita de sus diferencias.</li>
+</ul>
+<p>Estas opciones son experimentos separados. Aplicarlas simultáneamente impediría identificar cuál explica una mejora o regresión. Ninguna obliga a mantener los valores en sus registros de entrada durante toda la función.</p>
+<h3 id="cap-registros-x86-64--6-simd-de-primera-clase-y-preservación-precisa">6. SIMD de primera clase y preservación precisa</h3>
+<p><code>XMMn</code>, <code>YMMn</code> y <code>ZMMn</code> son vistas superpuestas. No deben sumarse como bancos independientes. Del mismo modo, las operaciones escalares SSE/AVX utilizan el banco vectorial. Los registros <code>XMM/YMM16–31</code> requieren soporte y codificaciones adecuados; AVX2 por sí solo no los proporciona. [X86-PSABI], «Registers».</p>
+<p>El estado x87 y sus aliases MMX existe además de ese banco. Se propone excluirlo de la transferencia ordinaria de valores de SABI64, manteniendo documentadas las conversiones necesarias en fronteras externas. Esto es una elección de alcance; no convierte ese estado en registros generales adicionales. [X86-PSABI], «Registers».</p>
+<p>Los ocho registros de máscara no son ocho máscaras intercambiables en cualquier posición: en el campo de máscara de las instrucciones EVEX pertinentes, el valor cero significa ausencia de enmascaramiento. <code>K1–7</code> proporcionan las máscaras seleccionables allí; <code>K0</code> sí tiene usos como operando de otras instrucciones de máscara. [INTEL-SDM1], §15.6.1.1.</p>
+<p><strong>Propuesta de criterio:</strong> la especificación deberá asociar a cada obligación de preservación un ancho exacto. Preservar 128 bits de un registro no satisface una promesa de preservar sus 256 bits. Ser «de primera clase» exige describir tipos, posiciones, aliases, resultados y estado preservado; no implica pasar todos los valores por SIMD ni reservar todos los vectores para argumentos.</p>
+<p>Hay un caso especialmente relevante: <code>VZEROUPPER</code> borra los bits 128 y superiores de los registros vectoriales 0–15, pero no modifica <code>ZMM16–31</code>. [INTEL-SDM2], entrada <code>VZEROUPPER</code>.</p>
+<p>Si SABI64 promete conservar un YMM completo del banco bajo, insertar esa instrucción indiscriminadamente puede violar el contrato. El generador y los adaptadores externos deberán modelar su efecto. El banco vectorial alto ofrece aquí una propiedad concreta que investigar, sin que ello demuestre una ventaja global.</p>
+<p>La política también deberá incluir <code>MXCSR</code> y los flags que afecten a la semántica. Como referencia, System V separa bits de control y estado de <code>MXCSR</code> y exige una condición para el flag de dirección. Son decisiones observables del contrato, no nuevos registros para almacenar variables. [X86-PSABI], «Registers».</p>
+<h3 id="cap-registros-x86-64--7-apx-y-avx10-requisitos-no-recursos-supuestos">7. APX y AVX10: requisitos, no recursos supuestos</h3>
+<p>APX incorpora <code>R16–31</code>, nuevas codificaciones y formas de instrucciones que modifican restricciones del código generado. Su uso requiere soporte del procesador y habilitación del estado correspondiente mediante el sistema operativo; <code>XCR0[19]</code> participa en esa habilitación. No basta con que el ensamblador acepte el nombre del registro. [INTEL-APX], §§3.1.2 y 3.1.4.</p>
+<p>Para SABI64 se propone investigar APX como extensión declarada. Las pruebas deberán registrar la detección de capacidades, el estado habilitado, la cadena de herramientas y el procesador utilizado. Una simulación puede validar codificación o corrección, pero sus tiempos no deben publicarse como rendimiento de hardware real.</p>
+<p>La revisión de AVX10 consultada especifica 32 vectores con tamaños de 128, 256 y 512 bits. El historial documenta la retirada de las características específicas de la antigua variante AVX10/256. Por ello, un plan nuevo no debe tratar ese borrador histórico como perfil vigente. [INTEL-AVX10], capítulos 1 y 3.</p>
+<h3 id="cap-registros-x86-64--8-presión-de-registros-y-coste-de-llamada">8. Presión de registros y coste de llamada</h3>
+<p>No se propone un porcentaje universal de ocupación «seguro». Para cada banco interesa observar la cantidad de unidades de registro necesarias para valores simultáneamente vivos, sus restricciones y los puntos donde debe preservarse estado.</p>
+<p>Incluso cuando el inventario parece suficiente, aliases y operandos fijados pueden impedir una asignación deseada. LLVM expone estas restricciones y contempla derrames durante la asignación. [LLVM-CODEGEN]</p>
+<p>La evaluación distinguirá tres costes:</p>
+<ol>
+<li><strong>Interferencia local:</strong> movimientos o derrames necesarios para ejecutar instrucciones con operandos restringidos.</li>
+<li><strong>Supervivencia a llamadas:</strong> conservación de valores que la función necesita después de llamar a otra.</li>
+<li><strong>Transferencia:</strong> adaptación entre las posiciones de los valores y las ubicaciones exigidas por la llamada.</li>
+</ol>
+<p>Declarar un registro preservado traslada una obligación a la función llamada; no elimina su coste. Declararlo volátil tampoco exige guardarlo siempre: importa si contiene un valor necesario posteriormente. Un registro de argumento puede reutilizarse cuando su contenido deja de ser necesario.</p>
+<p>Como consecuencia metodológica, el estudio medirá funciones hoja y funciones con llamadas, distintos intervalos de vida y diferentes mezclas de enteros, FP y SIMD. Se mantendrán constantes los algoritmos y las optimizaciones ajenas a la variable estudiada.</p>
+<h3 id="cap-registros-x86-64--9-hipótesis-y-experimentos-propuestos">9. Hipótesis y experimentos propuestos</h3>
+<p>La tabla siguiente expresa trabajo pendiente, no propiedades demostradas del hardware ni decisiones finales de ABI.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Hipótesis de SABI64</th>
+<th>Experimento que la aísla</th>
+<th>Evidencia que podría refutarla</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Priorizar altos reduce interferencias con operandos implícitos.</td>
+<td>Igual cantidad de argumentos; variar solamente orden y preferencia de registros.</td>
+<td>Más movimientos de resultados, código mayor o ausencia de mejora repetible.</td>
+</tr>
+<tr>
+<td>Un subconjunto SIMD preservado beneficia valores duraderos.</td>
+<td>Variar preservación manteniendo tipos y carga de trabajo.</td>
+<td>Guardados del callee más costosos que los evitados en el caller.</td>
+</tr>
+<tr>
+<td>Los vectores altos facilitan determinadas transiciones.</td>
+<td>Medir variantes equivalentes y contabilizar los efectos de <code>VZEROUPPER</code>.</td>
+<td>Coste de adaptación o codificación superior al ahorro.</td>
+</tr>
+<tr>
+<td>APX reduce derrames en cargas con presión entera.</td>
+<td>Comparar sobre el mismo procesador, controlando las demás extensiones.</td>
+<td>Cuello de botella distinto o incremento de código que anula la mejora.</td>
+</tr>
+</tbody></table>
+</div>
+<p>Fuente de las hipótesis: elaboración de este proyecto a partir de las restricciones citadas en las secciones anteriores. No se han ejecutado estos experimentos.</p>
+<p>Se registrarán, como mínimo, ciclos, instrucciones, cargas y escrituras atribuibles a derrames, movimientos de adaptación, tamaño de código y costes de prólogo/epílogo. Las métricas disponibles dependerán del entorno; cualquier aproximación deberá identificarse como tal.</p>
+<h3 id="cap-registros-x86-64--10-decisiones-que-quedan-abiertas">10. Decisiones que quedan abiertas</h3>
+<p>Este capítulo fija el inventario de trabajo y los criterios de evaluación. Permanecen abiertas la asignación exacta, la cantidad de registros preservados, la política de retornos, los perfiles mínimos y la interacción con adaptación externa y desenrollado de pila.</p>
+<p>La siguiente decisión experimental debe ser pequeña y comparable: seleccionar un perfil x86-64 y una política de control, cambiar únicamente la preferencia hacia registros altos y analizar el código resultante. El mapa definitivo de SABI64 deberá apoyarse en esa evidencia y en pruebas de corrección entre módulos compilados separadamente.</p>
+<h3 id="cap-registros-x86-64--referencias-primarias">Referencias primarias</h3>
+<p>Consulta documental: 2026-12-06. Las referencias a repositorios y documentación web pueden cambiar; una evaluación reproducible deberá fijar su revisión.</p>
+<ul>
+<li><strong>[INTEL-SDM1]</strong> Intel, <em>Intel 64 and IA-32 Architectures Software Developer’s Manual, Volume 1: Basic Architecture</em>, 253665-093US, septiembre de 2026. <a href="https://cdrdv2-public.intel.com/929351/253665-093-sdm-vol-1.pdf" rel="noopener noreferrer">PDF oficial</a>.</li>
+<li><strong>[INTEL-SDM2]</strong> Intel, <em>Software Developer’s Manual, Instruction Set Reference</em>, revisión 093. <a href="https://cdrdv2-public.intel.com/929353/253666-093-sdm-vol-2a.pdf" rel="noopener noreferrer">Volumen 2A: A–L</a>, <a href="https://cdrdv2-public.intel.com/929354/253667-093-sdm-vol-2b.pdf" rel="noopener noreferrer">volumen 2B: M–U</a> y <a href="https://cdrdv2-public.intel.com/929355/326018-093-sdm-vol-2c.pdf" rel="noopener noreferrer">volumen 2C: V</a>. Entradas indicadas junto a cada afirmación.</li>
+<li><strong>[X86-PSABI]</strong> x86 psABIs, <em>x86-64 ABI</em>, fuente de «Low Level System Information», en particular «Registers» y «Micro-Architecture Levels». <a href="https://gitlab.com/x86-psABIs/x86-64-ABI/-/raw/master/x86-64-ABI/low-level-sys-info.tex" rel="noopener noreferrer">Fuente oficial</a>.</li>
+<li><strong>[INTEL-APX]</strong> Intel, <em>Advanced Performance Extensions Architecture Specification</em>, 355828-009US, revisión 9.0, agosto de 2026. <a href="https://cdrdv2-public.intel.com/926860/355828-009-intel-apx-arch-spec.pdf" rel="noopener noreferrer">PDF oficial</a>.</li>
+<li><strong>[INTEL-AVX10]</strong> Intel, <em>Advanced Vector Extensions 10.2 Architecture Specification</em>, 361050-007US, revisión 7.0, abril de 2026. <a href="https://cdrdv2-public.intel.com/919693/361050-007-intel-avx10.2-arch-spec.pdf" rel="noopener noreferrer">PDF oficial</a>.</li>
+<li><strong>[LLVM-CODEGEN]</strong> LLVM Project, <em>The LLVM Target-Independent Code Generator</em>, apartados sobre diseño general, descripción de registros e instrucciones y asignación. <a href="https://llvm.org/docs/CodeGenerator.html" rel="noopener noreferrer">Documentación oficial</a>.</li>
+</ul>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
+<article class="chapter" id="cap-registros-aarch64" data-chapter data-title="Registros AArch64: presupuesto, restricciones y contraste para SABI64" aria-label="Registros AArch64">
+  <div class="chapter-meta"><span>Capítulo 03</span><span>03-registros-aarch64.md</span></div>
+  <div class="chapter-content"><h2 id="cap-registros-aarch64--registros-aarch64-presupuesto-restricciones-y-contraste-para-sabi64">Registros AArch64: presupuesto, restricciones y contraste para SABI64</h2>
+<p><strong>Estado:</strong> borrador de investigación. <strong>Fecha:</strong> 2026-12-06. Este capítulo no fija una ABI ni presenta resultados de rendimiento.</p>
+<h3 id="cap-registros-aarch64--1-propósito-del-perfil-de-contraste">1. Propósito del perfil de contraste</h3>
+<p>SABI64 investiga principalmente x86-64. AArch64 permite contrastar sus hipótesis con una arquitectura que ofrece otro presupuesto de registros y otras restricciones. La comparación debe ayudar a distinguir una mejora general de asignación de una ventaja particular de una ISA.</p>
+<p>La pregunta experimental es cómo aprovechar mejor los registros disponibles <strong>manteniendo constante la cantidad de argumentos</strong>. Priorizar registros altos y tratar SIMD como una clase principal son decisiones que deben justificarse con mediciones. El número de un registro, por sí solo, no demuestra una mejora.</p>
+<p>En este documento, <em>preservado</em> significa que una llamada debe devolver intacto el valor recibido; <em>volátil</em> significa que el llamador no puede confiar en conservarlo. Estas propiedades pertenecen al contrato de llamada elegido.</p>
+<h3 id="cap-registros-aarch64--2-inventario-sin-contar-dos-veces-los-alias">2. Inventario sin contar dos veces los alias</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Recurso</th>
+<th>Cantidad y anchura</th>
+<th>Qué representa</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GPR <code>x0–x30</code></td>
+<td>31 de 64 bits</td>
+<td>Enteros, direcciones y otras representaciones escalares.</td>
+</tr>
+<tr>
+<td>Vistas <code>w0–w30</code></td>
+<td>32 bits bajos de cada <code>xN</code></td>
+<td>No añaden almacenamiento independiente.</td>
+</tr>
+<tr>
+<td><code>SP</code></td>
+<td>Un registro especial adicional</td>
+<td>Puntero de pila, con usos restringidos.</td>
+</tr>
+<tr>
+<td><code>v0–v31</code></td>
+<td>32 de 128 bits</td>
+<td>Banco compartido por NEON y punto flotante.</td>
+</tr>
+<tr>
+<td><code>qN</code>, <code>dN</code>, <code>sN</code>, <code>hN</code>, <code>bN</code></td>
+<td>Vistas de <code>vN</code></td>
+<td>No constituyen bancos adicionales.</td>
+</tr>
+<tr>
+<td><code>z0–z31</code>, con SVE</td>
+<td>32 de longitud <code>VL</code></td>
+<td>Extienden los mismos registros vectoriales.</td>
+</tr>
+<tr>
+<td><code>p0–p15</code>, con SVE</td>
+<td>16 de <code>VL/8</code> bits</td>
+<td>Predicados; un bit de almacenamiento por byte vectorial.</td>
+</tr>
+<tr>
+<td><code>FFR</code>, con SVE</td>
+<td>Uno, con formato de predicado</td>
+<td>Estado especializado de cargas first-fault.</td>
+</tr>
+</tbody></table>
+</div>
+<p>Fuentes del inventario: [ARM-AAPCS64], [MS-ARM64] y [ARM-SVE].</p>
+<p>Por tanto, <strong>32 registros NEON más 32 registros SVE no equivalen a 64 registros de datos independientes</strong>. Los 128 bits bajos de <code>zN</code> corresponden a <code>vN</code>. También hay que distinguir las vistas de la semántica de escritura: una instrucción que escribe <code>vN</code> puede borrar la parte superior accesible de <code>zN</code>. [ARM-SVE]</p>
+<p>No existe un <code>x31</code> general que podamos sumar. Su codificación tiene usos especiales; <code>XZR</code> proporciona cero y descarta escrituras, mientras <code>SP</code> conserva el estado de la pila. Tampoco se cuenta el contador de programa como almacenamiento ordinario. [MS-ARM64], [ARM-ISA]</p>
+<h3 id="cap-registros-aarch64--3-separar-hardware-plataforma-y-política-propia">3. Separar hardware, plataforma y política propia</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Registro o estado</th>
+<th>Origen de la restricción</th>
+<th>Consecuencia para el diseño</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>x30</code></td>
+<td><code>BL</code> y <code>BLR</code> escriben la dirección de retorno</td>
+<td>Su reutilización exige conservar previamente el enlace necesario.</td>
+</tr>
+<tr>
+<td><code>x29</code></td>
+<td>Política de frame pointer y herramientas de la plataforma</td>
+<td>Reasignarlo requiere resolver recorrido de pila y reconstrucción de frames.</td>
+</tr>
+<tr>
+<td><code>x18</code></td>
+<td>Reserva específica de plataforma</td>
+<td>Un perfil hospedado portable debe respetarla.</td>
+</tr>
+<tr>
+<td><code>x16</code>, <code>x17</code></td>
+<td>Contrato con enlazador, veneers y PLT</td>
+<td>No transportar valores que deban atravesar esos intermediarios intactos.</td>
+</tr>
+<tr>
+<td>Resto de GPR</td>
+<td>Convención de llamada seleccionada</td>
+<td>Su reparto entre volátiles y preservados es una decisión evaluable.</td>
+</tr>
+<tr>
+<td>Banco SIMD</td>
+<td>Hardware, instrucciones y contrato de preservación</td>
+<td>La política debe especificar anchura y alias.</td>
+</tr>
+</tbody></table>
+</div>
+<p>Fuentes: [ARM-AAPCS64], [APPLE-ARM64], [MS-ARM64]. La última columna expresa consecuencias de diseño.</p>
+<p>En Apple, <code>x18</code> está reservado y <code>x29</code> debe apuntar a un frame válido, con excepciones para determinadas funciones hoja y llamadas de cola. Windows utiliza <code>x18</code> como puntero al TEB en modo usuario y exige <code>x29</code> para facilitar el recorrido de pila. Tratar <code>x18</code> como simplemente preservado no autoriza su uso temporal. [APPLE-ARM64], [MS-ARM64]</p>
+<p>Los veneers solucionan, entre otros problemas, destinos fuera del alcance de una instrucción de salto. El enlazador puede introducirlos y utilizar <code>x16/x17</code> como temporales. Cambiar la convención entre nuestras funciones no cambia automáticamente el contrato del enlazador. [ARM-AAPCS64]</p>
+<h3 id="cap-registros-aarch64--4-un-presupuesto-conservador-no-un-límite-del-procesador">4. Un presupuesto conservador, no un límite del procesador</h3>
+<p>Para investigar sobre un sistema anfitrión podemos separar los GPR así:</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Categoría provisional</th>
+<th>Registros</th>
+<th align="right">Cantidad</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Reparto ordinario</td>
+<td><code>x0–x15</code>, <code>x19–x28</code></td>
+<td align="right">26</td>
+</tr>
+<tr>
+<td>Temporales de enlace</td>
+<td><code>x16–x17</code></td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>Plataforma, frame y enlace de retorno</td>
+<td><code>x18</code>, <code>x29</code>, <code>x30</code></td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td>Total de GPR</td>
+<td><code>x0–x30</code></td>
+<td align="right"><strong>31</strong></td>
+</tr>
+<tr>
+<td>Pila, fuera de esa suma</td>
+<td><code>SP</code></td>
+<td align="right"><strong>1 adicional</strong></td>
+</tr>
+</tbody></table>
+</div>
+<p>Esta tabla es una <strong>derivación de trabajo</strong> de las restricciones anteriores, no una distribución prescrita por Arm. Fuentes de sus premisas: [ARM-AAPCS64], [APPLE-ARM64], [MS-ARM64].</p>
+<p>La descomposición <strong>26 + 2 + 3</strong> no implica que los 26 primeros deban dedicarse a parámetros ni que los otros cinco sean físicamente inutilizables. Indica qué recursos podemos repartir sin alterar, inicialmente, esas funciones del entorno. En un perfil controlado habría que justificar cada excepción y registrar su coste.</p>
+<p>Tampoco conviene reservar para siempre cada posición de argumento. Cuando su valor deja de estar vivo, el asignador puede reutilizarla. Un contrato de entrada describe dónde llega un valor; no obliga a mantenerlo allí durante toda la función. El análisis debe seguir intervalos de vida e interferencias, además de contar registros.</p>
+<h3 id="cap-registros-aarch64--5-registros-altos-preferencia-condicionada">5. Registros altos: preferencia condicionada</h3>
+<p>La hipótesis <em>high-first</em> propone preferir números altos cuando las restricciones lo permitan. Su prueba debe compararse con una asignación equivalente que mantenga iguales firmas, operaciones, preservación y optimizaciones. Si también cambia el reparto entre volátiles y preservados, ya no se está midiendo únicamente la preferencia por números altos.</p>
+<p>Hay dos límites concretos que el asignador necesita modelar:</p>
+<ul>
+<li>Muchas instrucciones SVE solo admiten <code>p0–p7</code> como predicado gobernante. Situar todos los predicados en <code>p8–p15</code> puede añadir movimientos hacia el subconjunto permitido. [ARM-SVE]</li>
+<li>En NEON, <code>MLA (by element)</code> restringe el operando indexado <code>Vm</code> a <code>v0–v15</code> cuando opera con elementos <code>H</code>, de 16 bits. La restricción afecta a ese operando y esa forma de instrucción, no a todo el banco NEON. [ARM-ISA]</li>
+</ul>
+<p>Por ello, la preferencia debe poder ceder ante clases de registros más estrechas. Una política que añada movimientos, prolongue vidas o impida una instrucción conveniente debe contabilizar esos efectos. El criterio de aceptación es el resultado observado, no el porcentaje de nombres altos en el ensamblador.</p>
+<h3 id="cap-registros-aarch64--6-simd-de-primera-clase-y-preservación-completa">6. SIMD de primera clase y preservación completa</h3>
+<p>La tesis propone representar explícitamente valores escalares, vectoriales y predicados en el modelo de asignación. Tener SIMD de primera clase permite estudiar su transferencia y conservación sin convertir toda firma en un contenedor genérico de bits.</p>
+<p>No se deduce de ello que mover punteros o enteros escalares a SIMD siempre resulte útil. Hay que contar transferencias entre bancos, extracción de elementos y conversiones exigidas por las operaciones posteriores. El experimento debe mantener la misma cantidad de argumentos y la misma semántica.</p>
+<p>Un contraste relevante es la preservación parcial de las ABI habituales: en la convención ARM64 de Windows solo los 64 bits bajos de <code>v8–v15</code> son no volátiles; los 64 altos son volátiles. Preservar un <code>dN</code> no preserva todo un <code>qN</code>. [MS-ARM64]</p>
+<p>Podemos evaluar una política que preserve 128 bits completos en determinados registros SIMD, guardando únicamente aquellos que la función modifique. Es una hipótesis sobre el coste total de llamadas: podría evitar guardados en llamadores y trasladar trabajo a llamados. Debe medirse especialmente con funciones pequeñas, cadenas de llamadas y vectores vivos durante varias llamadas.</p>
+<h3 id="cap-registros-aarch64--7-sve-y-sme-necesitan-contratos-explícitos">7. SVE y SME necesitan contratos explícitos</h3>
+<p>SVE dispone de longitudes vectoriales dentro del rango arquitectónico de <strong>128 a 2048 bits</strong>. El tamaño efectivo depende de la implementación y del entorno; este borrador no presupone una lista universal de longitudes intermedias. Para un perfil escalable, preservar un registro significa concretar si se preserva todo <code>VL</code> o solo una vista inferior. [ARM-SVE]</p>
+<p>Linux publica disponibilidad mediante <code>HWCAP_SVE</code> y administra el estado y la longitud por hilo. Sus llamadas al sistema preservan los 128 bits bajos de cada <code>zN</code>, pero ponen a cero los bits superiores, los predicados y FFR. Los adaptadores de SABI64 tendrían que incorporar ese contrato al calcular qué valores sobreviven. [LINUX-SVE]</p>
+<p>SME incorpora modo streaming y almacenamiento matricial <code>ZA</code>; SME2 incorpora también <code>ZT0</code>. Linux rastrea estos estados por hilo. <code>ZA</code> es una matriz cuyo lado, en bytes, corresponde a la longitud vectorial de streaming. Esto amplía estado especializado, <strong>no la cantidad de GPR ordinarios</strong>. [LINUX-SME]</p>
+<p>La investigación debería mantener SME como extensión separada: modos de entrada y salida, propiedad de <code>ZA</code>, preservación y coste de transición necesitan experimentos propios. No se propone guardar toda la matriz alrededor de cualquier llamada.</p>
+<h3 id="cap-registros-aarch64--8-experimentos-y-cuestiones-abiertas">8. Experimentos y cuestiones abiertas</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Experimento propuesto</th>
+<th>Variable que se cambia</th>
+<th>Qué se mantiene constante</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Preferencia alta frente a neutral</td>
+<td>Orden de preferencia del asignador</td>
+<td>Firma, cantidad de argumentos y registros preservados.</td>
+</tr>
+<tr>
+<td>SIMD con preservación completa</td>
+<td>Política de conservación vectorial</td>
+<td>Cálculo y valores de entrada/salida.</td>
+</tr>
+<tr>
+<td>Operandos restringidos</td>
+<td>Política de colocación y movimientos</td>
+<td>Operación NEON/SVE exacta.</td>
+</tr>
+<tr>
+<td>Llamadas anidadas</td>
+<td>Distribución de valores vivos</td>
+<td>Trabajo total y estructura de llamadas.</td>
+</tr>
+<tr>
+<td>Cruce hacia el anfitrión</td>
+<td>Estrategia del adaptador</td>
+<td>Servicio externo y datos transferidos.</td>
+</tr>
+</tbody></table>
+</div>
+<p>La tabla describe experimentos originales propuestos; no contiene resultados ni afirmaciones derivadas de una medición.</p>
+<p>Se registrarán tiempo y ciclos, instrucciones, derrames y recargas, movimientos entre registros, tamaño de código y coste de prólogos/epílogos. La inspección del ensamblador debe comprobar que el compilador no eliminó las llamadas o el trabajo que se pretendía medir. Las pruebas de conformidad verificarán valores completos, incluidos los bits superiores preservados.</p>
+<p>Quedan abiertas la primera plataforma AArch64 de prueba, las reservas del runtime, la política de frames y los perfiles vectoriales que podrán cruzar una frontera binaria. Esas decisiones deben preceder a una tabla definitiva de argumentos, retornos y preservación. Los resultados de AArch64 servirán para contrastar SABI64; no demostrarán automáticamente una ventaja en x86-64.</p>
+<h3 id="cap-registros-aarch64--referencias">Referencias</h3>
+<p>Fuentes consultadas el 2026-12-06. Las páginas enlazadas pueden evolucionar; antes de una especificación normativa deberán fijarse versiones o revisiones concretas.</p>
+<ul>
+<li><strong>[ARM-AAPCS64]</strong> Arm, <a href="https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst" rel="noopener noreferrer">Procedure Call Standard for the Arm 64-bit Architecture</a>, especialmente §§6.1 y 6.5.</li>
+<li><strong>[ARM-SVE]</strong> Arm, <a href="https://learn.arm.com/insights/sve/" rel="noopener noreferrer">SVE Insights</a>, inventario, alias y predicados gobernantes.</li>
+<li><strong>[LINUX-SVE]</strong> Linux, <a href="https://www.kernel.org/doc/html/latest/arch/arm64/sve.html" rel="noopener noreferrer">Scalable Vector Extension support for AArch64 Linux</a>, disponibilidad, estado por hilo y syscalls.</li>
+<li><strong>[LINUX-SME]</strong> Linux, <a href="https://www.kernel.org/doc/html/latest/arch/arm64/sme.html" rel="noopener noreferrer">Scalable Matrix Extension support for AArch64 Linux</a>, estado matricial y streaming.</li>
+<li><strong>[APPLE-ARM64]</strong> Apple, <a href="https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms.md" rel="noopener noreferrer">Writing ARM64 code for Apple platforms</a>, reservas y frames.</li>
+<li><strong>[MS-ARM64]</strong> Microsoft, <a href="https://learn.microsoft.com/en-us/cpp/build/arm64-windows-abi-conventions?view=msvc-170" rel="noopener noreferrer">Overview of ARM64 ABI conventions</a>, registros, alias y preservación.</li>
+<li><strong>[ARM-ISA]</strong> Arm, <a href="https://documentation-service.arm.com/static/67e40f3398aa3c3b6eea6a85" rel="noopener noreferrer">A64 Instruction Set Architecture, edición 2025-03</a>, modelo de operandos y <code>MLA (by element)</code>, página impresa 1639.</li>
+</ul>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
+<article class="chapter" id="cap-diseno-de-convencion" data-chapter data-title="04 · Convenciones candidatas y presupuesto de registros" aria-label="Diseño de convención">
+  <div class="chapter-meta"><span>Capítulo 04</span><span>04-diseno-de-convencion.md</span></div>
+  <div class="chapter-content"><h2 id="cap-diseno-de-convencion--04--convenciones-candidatas-y-presupuesto-de-registros">04 · Convenciones candidatas y presupuesto de registros</h2>
+<p><strong>Estado:</strong> propuestas experimentales; ninguna tabla constituye una ABI final.</p>
+<p><strong>Fecha:</strong> 2026-12-06.</p>
+<h3 id="cap-diseno-de-convencion--1-objetivo-del-reparto">1. Objetivo del reparto</h3>
+<p>Se estudia el coste total de transferir valores y ejecutar los cuerpos de las funciones. El criterio de diseño es aprovechar los registros disponibles, reducir interferencias con operandos implícitos y expresar la preservación necesaria. Aumentar la cantidad de argumentos en registros no es un objetivo del proyecto.</p>
+<p>Las posiciones de argumentos son obligaciones en una frontera, no ocupaciones permanentes durante toda la función. Un argumento muerto libera su ubicación. Una posición no utilizada puede servir como temporal. Los registros preservados también son utilizables si la implementación devuelve el estado exigido al caller.</p>
+<h3 id="cap-diseno-de-convencion--2-la-cuenta-debe-cerrar">2. La cuenta debe cerrar</h3>
+<p>Para las tablas iniciales x86-64 se apartan <code>RSP</code> y <code>RBP</code>. Es una política del experimento; liberar <code>RBP</code> será una variable independiente. Los otros catorce GPR deben repartirse sin duplicaciones.</p>
+<p>La pretensión simultánea de tener seis posiciones de argumentos, cinco temporales adicionales, cinco preservados ordinarios y dos registros apartados requiere:</p>
+<pre><code class="language-text">6 argumentos + 5 temporales + 5 preservados + 2 apartados = 18 registros
+</code></pre>
+<p>No cabe en un banco de dieciséis. Esta cuenta es una <strong>derivación</strong>, no una medición. Obliga a elegir qué capacidad reducimos o qué funciones comparten posiciones según la vida de valores. El inventario procede del <a href="#cap-registros-x86-64">capítulo x86-64</a>.</p>
+<h3 id="cap-diseno-de-convencion--3-referencia-x86-64-y-variantes-comparables">3. Referencia x86-64 y variantes comparables</h3>
+<p>La referencia toma el caso ordinario de argumentos enteros escalares de System V AMD64. Con <code>RBP</code> apartado como frame pointer, sus cinco preservados ordinarios son <code>RBX</code> y <code>R12–R15</code>; la referencia completa sigue incluyendo las obligaciones que correspondan a <code>RBP</code> y <code>RSP</code> <a href="#cap-referencias--x86-psabi">X86-PSABI</a>.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Papel</th>
+<th>Referencia System V</th>
+<th>Candidato H6</th>
+<th>Candidato H6T</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>6 posiciones enteras de argumentos</td>
+<td><code>RDI, RSI, RDX, RCX, R8, R9</code></td>
+<td><code>R8–R13</code></td>
+<td><code>R8–R13</code></td>
+</tr>
+<tr>
+<td>Temporales volátiles adicionales</td>
+<td><code>RAX, R10, R11</code></td>
+<td><code>RAX, RCX, RDX</code></td>
+<td><code>RAX, RCX, RDX, RSI, RDI</code></td>
+</tr>
+<tr>
+<td>Preservados ordinarios</td>
+<td><code>RBX, R12–R15</code></td>
+<td><code>RBX, RSI, RDI, R14, R15</code></td>
+<td><code>RBX, R14, R15</code></td>
+</tr>
+<tr>
+<td>Apartados inicialmente</td>
+<td><code>RBP, RSP</code></td>
+<td><code>RBP, RSP</code></td>
+<td><code>RBP, RSP</code></td>
+</tr>
+<tr>
+<td>Cuenta</td>
+<td><code>6 + 3 + 5 + 2 = 16</code></td>
+<td><code>6 + 3 + 5 + 2 = 16</code></td>
+<td><code>6 + 5 + 3 + 2 = 16</code></td>
+</tr>
+</tbody></table>
+</div>
+<p><strong>Fuente de la columna de referencia:</strong> <a href="#cap-referencias--x86-psabi">X86-PSABI</a>. <strong>Las columnas H6 y H6T son diseños de este proyecto.</strong> Sus nombres identifican experimentos, no números oficiales de calling convention.</p>
+<h4 id="cap-diseno-de-convencion--h6-mantener-las-cantidades">H6: mantener las cantidades</h4>
+<p>H6 traslada las posiciones de argumentos a registros altos y mantiene el número de preservados y temporales. Como consecuencia, <code>RSI/RDI</code> cambian de papel. Una función que los necesite para determinadas instrucciones deberá cumplir su nueva obligación de preservación.</p>
+<p>Esto permite estudiar la distribución completa de papeles con cantidades constantes. No permite atribuir todo efecto a la numeración de un único registro: los papeles se desplazan conjuntamente.</p>
+<h4 id="cap-diseno-de-convencion--h6t-mantener-más-registros-bajos-volátiles">H6T: mantener más registros bajos volátiles</h4>
+<p>H6T deja disponibles como volátiles cinco registros asociados a usos frecuentes o implícitos, pero reduce de cinco a tres los preservados ordinarios. Podría ayudar al cuerpo del callee y perjudicar al caller con valores vivos a través de llamadas.</p>
+<p>Debe evaluarse como un cambio de equilibrio entre temporales y preservados. No se presentará una mejora o regresión de H6T frente a System V como prueba aislada de «registros altos».</p>
+<h4 id="cap-diseno-de-convencion--variante-exploratoria-h4">Variante exploratoria H4</h4>
+<p>Otra distribución posible usa <code>R8–R11</code> para cuatro argumentos, cinco temporales bajos y cinco preservados ordinarios. Cabe en el presupuesto, pero cambia la cantidad de argumentos y puede aumentar el paso por pila. Se conserva como experimento secundario; no entra en la comparación principal de presupuesto constante.</p>
+<p>La propuesta preliminar de doce GPR para argumentos queda retirada como elección predeterminada. Solo tendría sentido como control exploratorio posterior, con una pregunta independiente y suficiente capacidad de implementación.</p>
+<h3 id="cap-diseno-de-convencion--4-separar-el-experimento-vectorial">4. Separar el experimento vectorial</h3>
+<p>Para el primer contraste de ubicación en un banco x86 de dieciséis entradas se mantendrán iguales la anchura, el presupuesto de ocho posiciones y la volatilidad:</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Variante vectorial</th>
+<th>Argumentos</th>
+<th>Temporales adicionales</th>
+<th>Preservados de datos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Referencia de ubicación</td>
+<td>Entradas <code>0–7</code></td>
+<td>Entradas <code>8–15</code></td>
+<td>Ninguno</td>
+</tr>
+<tr>
+<td>Altos, misma cantidad</td>
+<td>Entradas <code>8–15</code></td>
+<td>Entradas <code>0–7</code></td>
+<td>Ninguno</td>
+</tr>
+<tr>
+<td>Altos, preservación completa</td>
+<td>Entradas <code>8–15</code></td>
+<td>Entradas <code>0–3</code></td>
+<td>Entradas <code>4–7</code></td>
+</tr>
+</tbody></table>
+</div>
+<p>La tercera fila modifica otra variable. Su utilidad se contrasta en H2 y no se combina inadvertidamente con H1. «Entrada» designa la vista <code>XMM/YMM</code> que corresponda al perfil y al tipo; no es un registro adicional. Estas tres filas describen el diseño del experimento, no toda la clasificación de agregados o variádicos de System V.</p>
+<p>En un perfil AVX2, la tercera variante propondría conservar los 256 bits de cada entrada preservada. Su interacción con <code>VZEROUPPER</code> debe resolverse antes de ejecutar comparaciones <a href="#cap-simd-y-estado-extendido">05 · SIMD</a>.</p>
+<h3 id="cap-diseno-de-convencion--5-contraste-aarch64">5. Contraste AArch64</h3>
+<p>El siguiente candidato preserva el presupuesto de ocho posiciones enteras. Su reparto es experimental y debe compararse con AAPCS64 bajo el mismo entorno <a href="#cap-referencias--arm-aapcs64">ARM-AAPCS64</a>.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Papel</th>
+<th>Candidato AArch64</th>
+<th align="right">Cantidad</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Argumentos enteros, volátiles</td>
+<td><code>X21–X28</code></td>
+<td align="right">8</td>
+</tr>
+<tr>
+<td>Temporales ordinarios, volátiles</td>
+<td><code>X0–X7</code></td>
+<td align="right">8</td>
+</tr>
+<tr>
+<td>Preservados ordinarios</td>
+<td><code>X8–X15, X19–X20</code></td>
+<td align="right">10</td>
+</tr>
+<tr>
+<td>Temporales de enlace</td>
+<td><code>X16–X17</code></td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td>Plataforma, frame y enlace de retorno</td>
+<td><code>X18, X29, X30</code></td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td>Total GPR</td>
+<td></td>
+<td align="right">31</td>
+</tr>
+</tbody></table>
+</div>
+<p><code>SP</code> es adicional. La justificación de las reservas se desarrolla en el <a href="#cap-registros-aarch64">capítulo 03</a>. Los temporales de enlace no se usan como posiciones estables de argumentos.</p>
+<p>Un candidato SIMD usa ocho posiciones altas <code>V24–V31</code>, dieciséis temporales <code>V0–V15</code> y ocho preservados completos <code>V16–V23</code>. En las comparaciones se separarán el cambio de identidad de registros, el cambio de cantidad preservada y la ampliación de la garantía de 64 a 128 bits respecto de las vistas preservadas ordinarias de AAPCS64.</p>
+<h3 id="cap-diseno-de-convencion--6-resultados-y-parámetros-implícitos">6. Resultados y parámetros implícitos</h3>
+<p>Reutilizar el comienzo de los bancos de argumentos para resultados es una <strong>propuesta</strong>, no una condición de los primeros experimentos. La comparación inicial de ubicación de argumentos mantendrá las ubicaciones de resultados constantes o las declarará como un factor separado. De otro modo se mezclarían dos transformaciones.</p>
+<p>La clasificación de firmas deberá incluir los valores implícitos:</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Valor</th>
+<th>Pregunta pendiente</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Puntero a almacenamiento de resultado</td>
+<td>¿Consume una posición ordinaria o tiene una ubicación identificada?</td>
+</tr>
+<tr>
+<td>Entorno de closure</td>
+<td>¿Cómo se representa y qué vida tiene?</td>
+</tr>
+<tr>
+<td>Contexto de runtime</td>
+<td>¿Es parámetro explícito o reserva específica de perfil?</td>
+</tr>
+<tr>
+<td>Información de tipo o despacho</td>
+<td>¿Se transporta por argumento, descriptor o memoria?</td>
+</tr>
+</tbody></table>
+</div>
+<p>No se asigna un registro permanente a cada característica opcional. Una reserva fija se justificará con una necesidad concreta del runtime y se restará del presupuesto.</p>
+<h3 id="cap-diseno-de-convencion--7-clasificación-de-tipos-por-definir">7. Clasificación de tipos por definir</h3>
+<p>El prototipo debe comenzar con una lista acotada de firmas, con reglas deterministas. Las decisiones siguientes se resolverán antes de llamarlo conformante:</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tipo o situación</th>
+<th>Contrato que falta fijar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Enteros pequeños y booleanos</td>
+<td>Bits significativos, extensión y forma canónica</td>
+</tr>
+<tr>
+<td>Enteros de 128 bits</td>
+<td>Dos posiciones o paso indirecto, orden y alineación</td>
+</tr>
+<tr>
+<td>FP y vector fijo</td>
+<td>Banco, anchura y bits no utilizados</td>
+</tr>
+<tr>
+<td>Tupla mixta</td>
+<td>Clasificación de campos y reglas de descomposición</td>
+</tr>
+<tr>
+<td>Agregado que no cabe por completo</td>
+<td>Pasarlo entero por memoria o permitir división, sin ambigüedad</td>
+</tr>
+<tr>
+<td>Argumentos excedentes</td>
+<td>Orden, alineación y propiedad del área de pila</td>
+</tr>
+<tr>
+<td>Resultado indirecto</td>
+<td>Vida, aliasing y obligaciones del almacenamiento</td>
+</tr>
+<tr>
+<td>Variádicos</td>
+<td>Exclusión inicial explícita o descriptor tipado especificado</td>
+</tr>
+</tbody></table>
+</div>
+<p>No inferimos que un <code>struct</code> sea un vector por coincidir en tamaño. Su representación y operaciones pueden requerir otro tratamiento.</p>
+<h3 id="cap-diseno-de-convencion--8-regla-de-implementación">8. Regla de implementación</h3>
+<p>La preferencia por registros altos se aplica al contrato de frontera. Dentro del cuerpo, el asignador podrá elegir ubicaciones según vida de valores, alias y restricciones de instrucciones. Una interfaz pública no cambiará de mapa según la presión de una llamada aislada; caller y callee deben coincidir <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a>.</p>
+<p>No habrá un identificador estable de SABI64 ni una promesa de compatibilidad binaria hasta completar clasificación, preservación, pila, llamadas indirectas y validación. El registro de decisiones conserva las elecciones ya aceptadas y las pendientes <a href="#cap-decisiones-y-preguntas">09 · Decisiones</a>.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
+<article class="chapter" id="cap-simd-y-estado-extendido" data-chapter data-title="05 · SIMD de primera clase y estado extendido" aria-label="SIMD y estado extendido">
+  <div class="chapter-meta"><span>Capítulo 05</span><span>05-simd-y-estado-extendido.md</span></div>
+  <div class="chapter-content"><h2 id="cap-simd-y-estado-extendido--05--simd-de-primera-clase-y-estado-extendido">05 · SIMD de primera clase y estado extendido</h2>
+<p><strong>Estado:</strong> requisitos de investigación y propuestas de contrato.</p>
+<p><strong>Fecha:</strong> 2026-12-06.</p>
+<h3 id="cap-simd-y-estado-extendido--1-definición-operativa">1. Definición operativa</h3>
+<p>En SABI64, SIMD de primera clase significa que los tipos vectoriales tienen una representación de frontera explícita: banco, anchura, posiciones de argumentos/resultados, preservación y camino de desbordamiento a memoria. No significa que todo dato deba empaquetarse en SIMD ni que todas las máquinas tengan la misma anchura.</p>
+<p>Los escalares FP y los vectores compiten por entradas del banco FP/SIMD. Las distintas vistas de una entrada no se cuentan como registros independientes. Los inventarios y sus fuentes se encuentran en <a href="#cap-registros-x86-64">x86-64</a> y <a href="#cap-registros-aarch64">AArch64</a>.</p>
+<h3 id="cap-simd-y-estado-extendido--2-capacidad-ancho-de-tipo-y-ancho-preservado">2. Capacidad, ancho de tipo y ancho preservado</h3>
+<p>Son tres variables diferentes:</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Ejemplo</th>
+<th>Consecuencia</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Capacidad de la arquitectura</td>
+<td>Una entrada admite hasta 256 bits en un perfil AVX2</td>
+<td>Limita las vistas disponibles</td>
+</tr>
+<tr>
+<td>Anchura del valor</td>
+<td><code>vec&lt;f32,4&gt;</code> utiliza 128 bits</td>
+<td>Determina la representación del argumento</td>
+</tr>
+<tr>
+<td>Garantía de preservación</td>
+<td>El callee debe conservar 256 bits de una entrada</td>
+<td>Obliga a respetar también la parte no usada por un cálculo escalar</td>
+</tr>
+</tbody></table>
+</div>
+<p>Una instrucción que escribe una vista pequeña puede afectar otra parte de la entrada según su semántica. La selección de instrucciones y la información de clobber deben respetar la garantía completa, no solo los bits del resultado local <a href="#cap-referencias--intel-sdm1">INTEL-SDM1</a>, <a href="#cap-referencias--arm-aapcs64">ARM-AAPCS64</a>.</p>
+<h3 id="cap-simd-y-estado-extendido--3-propuestas-de-preservación">3. Propuestas de preservación</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Perfil experimental</th>
+<th>Garantía candidata de una entrada preservada</th>
+<th>Estado de la decisión</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>x86 con vectores de 128 bits</td>
+<td>128 bits</td>
+<td>Por comparar con todos volátiles</td>
+</tr>
+<tr>
+<td>x86 AVX2</td>
+<td>256 bits completos</td>
+<td>Hipótesis H2</td>
+</tr>
+<tr>
+<td>AArch64 NEON</td>
+<td>128 bits completos</td>
+<td>Hipótesis H2 y contraste arquitectónico</td>
+</tr>
+<tr>
+<td>x86 con banco de 32 vectores</td>
+<td>Anchura declarada por el perfil</td>
+<td>Presupuesto y transiciones pendientes</td>
+</tr>
+<tr>
+<td>AArch64 SVE</td>
+<td>Contenido completo a la longitud acordada</td>
+<td>Contrato escalable pendiente</td>
+</tr>
+</tbody></table>
+</div>
+<p>Preservación completa es una propuesta para simplificar las obligaciones de los tipos vectoriales; no se presenta como mejora gratuita. Solo los registros modificados necesitan una estrategia de restauración. Si una implementación guarda cuatro YMM completos, transfiere 128 bytes al guardarlos y otros 128 al restaurarlos. La cuenta describe volumen de datos; no equivale a una latencia medida.</p>
+<h3 id="cap-simd-y-estado-extendido--4-caso-x86-vzeroupper">4. Caso x86: VZEROUPPER</h3>
+<p>La instrucción <code>VZEROUPPER</code> borra bits superiores de las entradas vectoriales <code>0–15</code>, conserva sus 128 bits inferiores y no modifica <code>ZMM16–31</code>. Por ello, una política que preserve YMM completos no puede insertar esta instrucción sin atender los valores que siguen vivos <a href="#cap-referencias--intel-sdm2">INTEL-SDM2</a>, entrada VZEROUPPER del volumen 2C.</p>
+<p>La obligación incluye el estado prometido al caller aunque el cuerpo del callee no lo utilice. El backend debe tratar <code>VZEROUPPER</code> como una modificación del estado preservado pertinente; no basta con observar que no queda ningún vector local vivo.</p>
+<h4 id="cap-simd-y-estado-extendido--obligaciones-del-prototipo">Obligaciones del prototipo</h4>
+<ol>
+<li>Modelar correctamente qué bits modifica cada instrucción y llamada.</li>
+<li>Revisar el tratamiento de <code>VZEROUPPER</code> en el backend para la nueva convención.</li>
+<li>Comprobar valores de las partes superiores, no solo la vista XMM, en las pruebas de conformidad.</li>
+<li>Hacer que los adaptadores conserven el estado prometido antes de transiciones que puedan destruirlo.</li>
+<li>Separar el coste de transiciones del coste de llamadas homogéneas.</li>
+</ol>
+<p>El banco 16–31 ofrece una interacción diferente con esa instrucción, pero acceder a él requiere el perfil correspondiente. Esta diferencia justifica un experimento; no demuestra por sí sola superioridad de un perfil más exigente.</p>
+<h3 id="cap-simd-y-estado-extendido--5-caso-arm-neon-y-sve">5. Caso Arm: NEON y SVE</h3>
+<p>En AAPCS64 ordinario, la garantía de ciertos registros FP/SIMD cubre solo su parte baja de 64 bits; no preserva automáticamente un vector NEON de 128 bits completo. La propuesta de SABI64 debe expresar el ancho prometido para evitar que el caller interprete una garantía más amplia <a href="#cap-referencias--arm-aapcs64">ARM-AAPCS64</a>, sección SIMD and Floating-Point registers.</p>
+<p>SVE amplía las entradas vectoriales existentes. Una regla que conserva una vista NEON no establece por sí sola qué sucede con el resto de la vista escalable. En Linux, la longitud vectorial y el estado SVE se gestionan por hilo <a href="#cap-referencias--linux-sve">LINUX-SVE</a>.</p>
+<p>Un perfil escalable deberá especificar al menos:</p>
+<ul>
+<li>Condiciones de entrada y salida relativas a la longitud vectorial.</li>
+<li>Preservación de datos <code>Z</code>, predicados <code>P</code> y estado especial pertinente.</li>
+<li>Compatibilidad de llamadas con funciones que solo conocen el perfil fijo.</li>
+<li>Representación de tipos escalables y resultados.</li>
+<li>Adaptación ante syscalls y otras fronteras cuyo contrato no sea SABI64.</li>
+</ul>
+<p>No se establece una lista propia de longitudes permitidas en esta versión documental. Se remite a la arquitectura y al entorno concretos de cada experimento.</p>
+<h3 id="cap-simd-y-estado-extendido--6-máscaras-y-predicados">6. Máscaras y predicados</h3>
+<p>Los predicados forman otra clase de recursos. No sustituyen a los GPR ni a los registros de datos y no deben sumarse a esos presupuestos. En AVX-512, <code>K0</code> tiene restricciones como predicado; en SVE, numerosas instrucciones restringen el predicado gobernante a <code>P0–P7</code> <a href="#cap-referencias--intel-sdm1">INTEL-SDM1</a>, <a href="#cap-referencias--arm-sve">ARM-SVE</a>.</p>
+<p><strong>Propuesta:</strong> mantener una clasificación propia de máscaras y sus restricciones de operandos. La preferencia por números altos para argumentos de datos no se trasladará automáticamente a los predicados.</p>
+<h3 id="cap-simd-y-estado-extendido--7-estado-matricial-y-de-control">7. Estado matricial y de control</h3>
+<p>AMX y SME se tratarán como extensiones de estado especializado. No se incorporan como una reserva de GPR ordinarios. En SME, el estado ZA y el modo de ejecución requieren contratos específicos; la documentación de Linux describe interfaces propias para gestionarlos <a href="#cap-referencias--linux-sme">LINUX-SME</a>.</p>
+<p>La versión inicial de la investigación debe decidir también qué sucede con el control de punto flotante: modo de redondeo, tratamiento de excepciones y otros campos relevantes del perfil. Un registro de datos preservado no define por sí solo esas reglas.</p>
+<p>La política candidata será describir el control y los indicadores de estado por separado, evitando promesas de conservación que ninguna prueba compruebe. No se presupone que todas las configuraciones FP sean equivalentes para la semántica del programa.</p>
+<h3 id="cap-simd-y-estado-extendido--8-ejemplo-de-clasificación-todavía-no-normativa">8. Ejemplo de clasificación, todavía no normativa</h3>
+<p>Para una función conceptual con un puntero, un entero de 64 bits, un escalar FP y un vector fijo, proponemos consumir dos posiciones GPR y dos posiciones FP/SIMD. El escalar y el vector no comparten automáticamente una misma entrada.</p>
+<p>Esto permite expresar independencia entre clases sin imponer conversiones a memoria por el mero hecho de que un valor sea vectorial. Cuando un valor exceda la capacidad o las posiciones disponibles, la especificación deberá determinar de forma única si usa pila, paso indirecto o descomposición.</p>
+<h3 id="cap-simd-y-estado-extendido--9-condiciones-para-aceptar-una-política">9. Condiciones para aceptar una política</h3>
+<p>Una política vectorial candidata debe superar pruebas de bits superiores, alias, llamadas anidadas y adaptación externa antes de medirse. Después se evaluará si reduce el coste total en cargas con estado vivo entre llamadas, y cuánto cuesta en funciones que no necesitan ese beneficio.</p>
+<p>La metodología evita atribuir a la ABI la mejora que proceda de cambiar simultáneamente ISA, ancho, optimización o algoritmo <a href="#cap-metodologia-experimental">07 · Metodología</a>.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
+<article class="chapter" id="cap-interoperabilidad-y-toolchain" data-chapter data-title="06 · Interoperabilidad, compilador y entorno" aria-label="Interoperabilidad y toolchain">
+  <div class="chapter-meta"><span>Capítulo 06</span><span>06-interoperabilidad-y-toolchain.md</span></div>
+  <div class="chapter-content"><h2 id="cap-interoperabilidad-y-toolchain--06--interoperabilidad-compilador-y-entorno">06 · Interoperabilidad, compilador y entorno</h2>
+<p><strong>Estado:</strong> arquitectura de integración propuesta; implementación pendiente.</p>
+<p><strong>Fecha:</strong> 2026-12-06.</p>
+<h3 id="cap-interoperabilidad-y-toolchain--1-una-convención-propia-necesita-fronteras-explícitas">1. Una convención propia necesita fronteras explícitas</h3>
+<p>Una llamada SABI64 y una llamada del host pueden tener los mismos tipos en el lenguaje y ubicaciones distintas en máquina. Caller y callee deben coincidir en la convención. Esto también se aplica a punteros de función y callbacks <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a>.</p>
+<p>El diseño usará una identidad explícita de perfil y convención en las representaciones del compilador. No se supondrá que un símbolo puede llamarse indistintamente con cualquier contrato.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Frontera</th>
+<th>Obligación del adaptador</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SABI64 → función del host</td>
+<td>Preparar argumentos del host y proteger todo estado que SABI64 prometa conservar</td>
+</tr>
+<tr>
+<td>Host → función SABI64</td>
+<td>Preservar lo exigido por el host y preparar las posiciones SABI64</td>
+</tr>
+<tr>
+<td>Callback del host</td>
+<td>Exponer una entrada del host y traducir al contrato interno</td>
+</tr>
+<tr>
+<td>Llamada indirecta</td>
+<td>Usar la identidad correcta del destino y sus reglas de preservación</td>
+</tr>
+<tr>
+<td>Perfil vectorial → otro perfil</td>
+<td>Adaptar anchura, estado, argumentos y resultados cuando sea representable</td>
+</tr>
+</tbody></table>
+</div>
+<p>Un adaptador bidireccional no consiste solo en intercambiar algunos registros. Incluye pila, resultados indirectos, estado preservado y retorno al contrato original.</p>
+<h3 id="cap-interoperabilidad-y-toolchain--2-ejemplo-del-coste-que-no-debemos-ocultar">2. Ejemplo del coste que no debemos ocultar</h3>
+<p>Si una entrada del host considera <code>R12/R13</code> preservados y el cuerpo SABI64 los usa como argumentos volátiles, la entrada adaptadora tiene que devolver al host sus valores originales. Esa obligación existe aunque el cuerpo SABI64 sea correcto conforme a su propia convención.</p>
+<p>En sentido contrario, si SABI64 promete conservar un vector completo y el host puede destruir su parte superior, el adaptador debe protegerlo. La medición de interoperabilidad debe incluir esas transferencias.</p>
+<p>La psABI x86-64 y la documentación de Microsoft describen contratos diferentes que el adaptador debe respetar de forma concreta; no existe una única «ABI de C» universal <a href="#cap-referencias--x86-psabi">X86-PSABI</a>, <a href="#cap-referencias--ms-x64">MS-X64</a>.</p>
+<h3 id="cap-interoperabilidad-y-toolchain--3-enlace-y-resolución-de-símbolos">3. Enlace y resolución de símbolos</h3>
+<p>Las llamadas pueden atravesar PLT, trampolines, resolución dinámica o veneers. Estas rutas forman parte del experimento. No se asumirá que un intermediario diseñado para otra convención conserva todos los argumentos de SABI64.</p>
+<p>En AArch64, el enlazador puede utilizar <code>X16/X17</code> en veneers. La reserva de estos registros debe respetarse mientras se use esa infraestructura <a href="#cap-referencias--arm-aapcs64">ARM-AAPCS64</a>, sección Use of IP0 and IP1 by the linker.</p>
+<p>El primer prototipo puede acotar sus llamadas a enlaces directos controlados. Antes de ampliar el alcance se especificarán importaciones, exportaciones, visibilidad, resolución indirecta y el mecanismo que impida mezclar perfiles incompatibles.</p>
+<h3 id="cap-interoperabilidad-y-toolchain--4-pila-y-reconstrucción-de-marcos">4. Pila y reconstrucción de marcos</h3>
+<p>La especificación mínima tendrá que resolver:</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Decisión necesaria</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Alineación de pila</td>
+<td>Valor exigido y punto exacto de la frontera donde se mide</td>
+</tr>
+<tr>
+<td>Dirección de retorno</td>
+<td>Ubicación y reglas de conservación</td>
+</tr>
+<tr>
+<td>Argumentos excedentes</td>
+<td>Orden, alineación y responsabilidad sobre el área</td>
+</tr>
+<tr>
+<td>Frame pointer</td>
+<td>Cuándo se reserva y cuándo puede omitirse</td>
+</tr>
+<tr>
+<td>Registros guardados</td>
+<td>Ubicación y descripción del estado recuperable</td>
+</tr>
+<tr>
+<td>Tail calls</td>
+<td>Condiciones de compatibilidad y transformación</td>
+</tr>
+<tr>
+<td>Unwind</td>
+<td>Formato y cobertura de las secuencias que genera el backend</td>
+</tr>
+<tr>
+<td>Excepciones y saltos no locales</td>
+<td>Política explícita de cruce o exclusión del prototipo</td>
+</tr>
+</tbody></table>
+</div>
+<p>No se fija una alineación universal para todos los perfiles por analogía. El primer perfil debe elegirla y verificarla, junto con los requisitos del host en sus fronteras. Windows x64, por ejemplo, tiene obligaciones concretas de pila, shadow space y descripción de unwind <a href="#cap-referencias--ms-x64">MS-X64</a>.</p>
+<h3 id="cap-interoperabilidad-y-toolchain--5-integración-con-el-compilador">5. Integración con el compilador</h3>
+<p>El contrato debe llegar hasta la generación de código máquina. Es necesario representar argumentos, resultados, clobbers, registros preservados y reglas de pila en el backend. La documentación de LLVM distingue estas responsabilidades de la representación de alto nivel <a href="#cap-referencias--llvm-codegen">LLVM-CODEGEN</a>.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Ruta de prototipo</th>
+<th>Qué permite estudiar</th>
+<th>Límite que debe declararse</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ensamblador acotado</td>
+<td>Movimientos, preservación y fronteras concretas</td>
+<td>No reproduce automáticamente un asignador de un compilador general</td>
+</tr>
+<tr>
+<td>Convención existente del compilador</td>
+<td>Evaluar una política ya implementada</td>
+<td>No equivale necesariamente a SABI64</td>
+</tr>
+<tr>
+<td>Extensión del backend</td>
+<td>Controlar el contrato y evaluar código generado</td>
+<td>Requiere implementar y verificar todas las reglas del subconjunto</td>
+</tr>
+<tr>
+<td>Generación de C/Rust y adaptadores</td>
+<td>Conectar herramientas y probar fronteras</td>
+<td>Emitir esos lenguajes no determina por sí solo registros arbitrarios</td>
+</tr>
+</tbody></table>
+</div>
+<p>Clang ofrece convenciones como <code>preserve_none</code>, pero su documentación indica que esa ABI sigue siendo inestable y que no modifica el tratamiento FP/SIMD como lo requeriría una política vectorial propia. Se considerará un antecedente o control, no una especificación sustituta <a href="#cap-referencias--clang-attr">CLANG-ATTR</a>.</p>
+<h3 id="cap-interoperabilidad-y-toolchain--6-relación-con-gram">6. Relación con Gram</h3>
+<p>En un compilador construido con Gram, el análisis del lenguaje puede producir las firmas y atributos que más tarde usará el backend. La decisión de ubicarlas en registros concretos pertenece al lowering de llamadas y a la generación de código máquina.</p>
+<p>La investigación no presupone que una representación de AST o un backend que emite Rust ya establezcan una convención binaria nueva. El prototipo de SABI64 debe identificar qué componente materializa cada regla y qué compilador final interviene.</p>
+<h3 id="cap-interoperabilidad-y-toolchain--7-estado-del-proceso-y-llamadas-al-sistema">7. Estado del proceso y llamadas al sistema</h3>
+<p>Una ABI interna no cambia el contrato de una syscall ni las reservas de la plataforma. La detección de extensiones debe comprobar las capacidades utilizables por el proceso, no únicamente el nombre comercial de la CPU.</p>
+<p>En x86, APX requiere habilitación del estado extendido; en AArch64 Linux, las interfaces SVE incluyen una longitud vectorial asociada al hilo <a href="#cap-referencias--intel-apx">INTEL-APX</a>, <a href="#cap-referencias--linux-sve">LINUX-SVE</a>.</p>
+<p>El registro experimental debe incluir sistema operativo, versión, características habilitadas y configuración de estado relevante. Las pruebas de syscalls, señales y callbacks se incorporarán cuando esos caminos formen parte del alcance declarado.</p>
+<h3 id="cap-interoperabilidad-y-toolchain--8-secuencia-de-integración-propuesta">8. Secuencia de integración propuesta</h3>
+<ol>
+<li>Implementar un subconjunto de firmas con llamadas directas y resultados simples.</li>
+<li>Verificar registros, anchuras, pila y memoria con llamadas anidadas.</li>
+<li>Incorporar llamadas indirectas identificadas por convención.</li>
+<li>Añadir adaptadores de entrada, salida y callback para un host concreto.</li>
+<li>Verificar la política de unwind y excepciones elegida.</li>
+<li>Medir por separado llamadas homogéneas, primera resolución y régimen estable con fronteras.</li>
+</ol>
+<p>Cada etapa declara capacidades soportadas y casos rechazados. Un caso fuera del subconjunto no puede transformarse silenciosamente en una llamada de otro contrato.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
+<article class="chapter" id="cap-metodologia-experimental" data-chapter data-title="Metodología experimental de SABI64" aria-label="Metodología experimental">
+  <div class="chapter-meta"><span>Capítulo 07</span><span>07-metodologia-experimental.md</span></div>
+  <div class="chapter-content"><h2 id="cap-metodologia-experimental--metodología-experimental-de-sabi64">Metodología experimental de SABI64</h2>
+<p><strong>Estado:</strong> diseño experimental pendiente de ejecución. <strong>Fecha:</strong> 2026-12-06.</p>
+<p>Este documento define cómo evaluar SABI64. No contiene resultados, aceleraciones demostradas ni una asignación definitiva de registros. Las hipótesis, los controles y los artefactos deberán permitir que otra persona reproduzca tanto una mejora como un resultado negativo.</p>
+<h3 id="cap-metodologia-experimental--1-pregunta-de-investigación-y-alcance">1. Pregunta de investigación y alcance</h3>
+<p>¿Asignar argumentos a registros altos, manteniendo su cantidad, y preservar vistas vectoriales completas reduce el coste total de las llamadas bajo las cargas objetivo de SABI64?</p>
+<p>La pregunta comprende al llamador, al llamado y, cuando corresponda, al adaptador de interoperabilidad. Reducir instrucciones en el prólogo no basta si el llamador necesita más derrames, movimientos o restauraciones. LLVM modela las llamadas mediante conjuntos de registros preservados y asigna valores virtuales a recursos finitos, introduciendo almacenamiento cuando hace falta. Ese modelo justifica observar el código completo alrededor de cada llamada. <a href="https://llvm.org/docs/CodeGenerator.html#register-allocation" rel="noopener noreferrer">LLVM-CODEGEN</a></p>
+<p>La unidad principal será una carga ejecutada en una máquina y configuración concretas. Los microbenchmarks ayudarán a explicar mecanismos; las conclusiones de utilidad procederán también de cargas representativas. No se extrapolarán resultados de una microarquitectura a toda una ISA.</p>
+<h3 id="cap-metodologia-experimental--2-hipótesis-falsables">2. Hipótesis falsables</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Hipótesis</th>
+<th>Intervención y predicción</th>
+<th>Evidencia que la debilitaría o refutaría en el dominio estudiado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>H1. Ubicación alta</strong></td>
+<td>Con igual cantidad de argumentos, anchos, cantidad de preservados y código fuente, cambiar la distribución hacia argumentos altos reduce el coste total en las cargas preregistradas.</td>
+<td>Ausencia de mejora práctica reproducible, regresión o ventaja explicada por otro cambio del compilador.</td>
+</tr>
+<tr>
+<td><strong>H2. Preservación vectorial completa</strong></td>
+<td>Con igual ubicación y cantidad de argumentos, preservar la vista vectorial completa beneficia cargas que mantienen vectores vivos a través de llamadas.</td>
+<td>Los guardados del llamado compensan o superan el ahorro del llamador; las cargas objetivo no mantienen suficientes valores vivos.</td>
+</tr>
+<tr>
+<td><strong>H3. Restricciones de instrucciones</strong></td>
+<td>Una asignación que considere operandos implícitos y restricciones del ISA reduce movimientos y derrames en funciones que los utilizan.</td>
+<td>El asignador elimina ya esos movimientos, aparecen otros costes o la mejora sólo existe en ejemplos artificiales.</td>
+</tr>
+<tr>
+<td><strong>H4. Interoperabilidad</strong></td>
+<td>A la densidad de llamadas externas preregistrada, la mejora interna permanece al incluir adaptadores, callbacks y resolución de símbolos.</td>
+<td>El coste completo de las fronteras elimina la ventaja o introduce regresiones incompatibles con los criterios de adopción.</td>
+</tr>
+</tbody></table>
+</div>
+<p>H1 no supone que el número del registro determine su velocidad. H2 tampoco supone que preservar siempre más estado sea mejor. Cada hipótesis requiere identificar cargas, comparación primaria y margen práctico antes de medir.</p>
+<h3 id="cap-metodologia-experimental--3-controles-y-diseño-factorial">3. Controles y diseño factorial</h3>
+<p>El primer experimento de ubicación fijará <strong>6 ubicaciones GPR y 8 vectoriales en x86-64</strong>, y <strong>8 GPR y 8 vectoriales en AArch64</strong>, para las firmas seleccionadas. Son límites del experimento, no una afirmación sobre todos los agregados o extensiones. La variante alta conservará esas cantidades. Los resultados indirectos, entornos de cierre y demás parámetros adicionales tendrán el mismo tratamiento en ambas variantes.</p>
+<p>También se conservarán la cantidad de preservados y el ancho que deben conservar. La comparación principal x86-64 mantendrá cinco GPR preservados ordinarios, contabilizando el frame aparte. Reubicar los argumentos puede desplazar qué registros desempeñan otros papeles: H1 estudia esa distribución completa, no una supuesta velocidad intrínseca de su numeración. Una variante que reduzca preservados para aumentar temporales se analizará aparte, aunque conserve seis argumentos. No se contabilizará un registro en dos papeles simultáneos para aparentar un presupuesto mayor.</p>
+<p>En la comparación primaria de ubicación, los registros de retorno se mantendrán idénticos. Reubicar los resultados será un factor separado: así no se atribuirá a los argumentos un ahorro o coste procedente del retorno.</p>
+<p>Se distinguirán estas comparaciones:</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Comparación</th>
+<th>Factor modificado</th>
+<th>Controles esenciales</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Ubicación de argumentos</td>
+<td>Distribución de papeles y argumentos</td>
+<td>Cantidades de argumentos y preservados, retornos, anchos, semántica y límites de agregados.</td>
+</tr>
+<tr>
+<td>Ubicación de resultados</td>
+<td>Registros de retorno</td>
+<td>Mapa de argumentos, preservación, tipos y operaciones que producen el resultado.</td>
+</tr>
+<tr>
+<td>Preservación</td>
+<td>Política y número de entradas preservadas</td>
+<td>Mapa de argumentos, ISA habilitada y ancho de valores.</td>
+</tr>
+<tr>
+<td>Ancho</td>
+<td>Vista vectorial y operaciones utilizadas</td>
+<td>Hardware compatible, trabajo matemático equivalente y política declarada.</td>
+</tr>
+<tr>
+<td>Operandos implícitos</td>
+<td>Preferencias de asignación justificadas</td>
+<td>Presupuesto de registros y operaciones de la carga.</td>
+</tr>
+<tr>
+<td>Fronteras</td>
+<td>Frecuencia y dirección de llamadas externas</td>
+<td>Trabajo útil, adaptadores y política de enlace.</td>
+</tr>
+</tbody></table>
+</div>
+<p>Primero se aislará cada factor. Después podrá utilizarse un factorial preregistrado para medir interacciones entre ubicación, ancho y preservación. Cambiar simultáneamente el mapa, la cantidad de parámetros y el ISA produciría una comparación de paquetes de decisiones, no una prueba de H1.</p>
+<p>No se atribuirá a SABI64 una diferencia obtenida comparando AVX2 con AVX-512, ni NEON con SVE, sin controles específicos. Los perfiles escalables deberán registrar su longitud vectorial efectiva. Las comparaciones entre ISA se presentarán como estudios separados; no tendrán interpretación causal directa sobre el mapa de registros.</p>
+<h3 id="cap-metodologia-experimental--4-corrección-antes-de-rendimiento">4. Corrección antes de rendimiento</h3>
+<p>Cada variante deberá superar una puerta de conformidad antes de participar en mediciones confirmatorias:</p>
+<ul>
+<li><strong>Registros y canarios:</strong> inicializar patrones distintos, comprobar los registros preservados después de llamadas anidadas y permitir que los volátiles sean destruidos. Guardar todo por accidente también deberá detectarse mediante inspección del código.</li>
+<li><strong>Ancho y alias:</strong> verificar todas las partes de la vista prometida, incluidos bits superiores y vistas solapadas. Dos nombres de un mismo registro no cuentan como almacenamiento independiente.</li>
+<li><strong>Stack y memoria:</strong> comprobar alineación en cada frontera, argumentos excedentes, retornos indirectos, límites de buffers y ausencia de escrituras fuera de las áreas acordadas.</li>
+<li><strong>Firmas y control:</strong> probar llamadas directas, indirectas, recursión y callbacks en ambos sentidos; comprobar resultados contra una implementación de referencia.</li>
+<li><strong>Unwinding:</strong> validar recuperación de frames y registros para los mecanismos admitidos. Si una modalidad excluye excepciones, se comprobará esa exclusión y su frontera, sin presentarla como soporte de unwinding completo.</li>
+<li><strong>Semántica:</strong> incluir aliasing válido, solapamiento permitido, valores extremos y las condiciones de coma flotante definidas por la carga. El programa de prueba no puede depender de comportamiento indefinido.</li>
+</ul>
+<p>LLVM exige coincidencia de convención entre llamador y llamado; las llamadas indirectas y las restricciones de <code>musttail</code> forman parte de esta obligación. Una función invocada mediante un tipo incompatible no constituye una medición válida. <a href="https://llvm.org/docs/LangRef.html#calling-conventions" rel="noopener noreferrer">LLVM-LANGREF</a></p>
+<h3 id="cap-metodologia-experimental--5-corpus-de-cargas">5. Corpus de cargas</h3>
+<p>El corpus incluirá funciones hoja y no hoja; pocos y muchos parámetros; valores que mueren antes de una llamada y valores que sobreviven a ella; retornos simples, múltiples e indirectos. Los tamaños y semillas se fijarán por adelantado.</p>
+<p>Para SIMD se usarán tanto cálculos independientes como bucles con acumuladores vivos que llaman a helpers. Se incluirán casos donde el llamado utiliza pocos registros y otros donde necesita muchos. Esto permite observar quién paga la preservación. Habrá cargas con divisiones, desplazamientos u otras restricciones de selección de instrucciones para H3.</p>
+<p>Se distinguirán una modalidad con llamadas conservadas, mediante <code>noinline</code> y verificación del ensamblador, y otra con optimizaciones normales. No se desactivará el inlining en una variante mientras se permite en la otra. La modalidad optimizada muestra utilidad de aplicación; la modalidad sin inlining permite estudiar el contrato de llamada.</p>
+<p>Las fronteras comprenderán enlace directo, ruta externa mediante PLT cuando exista y callbacks. Se medirán primera llamada y régimen estable por separado cuando la resolución diferida pueda intervenir. El trabajo de adaptación quedará dentro de la región medida para H4.</p>
+<h3 id="cap-metodologia-experimental--6-métricas-y-observabilidad">6. Métricas y observabilidad</h3>
+<p><strong>Latencia y rendimiento sostenido serán experimentos distintos.</strong> Una cadena dependiente permite estudiar latencia; varias operaciones independientes y trabajo suficientemente largo permiten estudiar throughput. No se inferirá una magnitud de la otra ni se mezclará tiempo de arranque con coste estable por llamada.</p>
+<p>Se recogerán tiempo transcurrido, unidades de trabajo y, si están disponibles, ciclos e instrucciones retiradas. También tamaño de código, movimientos asociados a argumentos, guardados y restauraciones, spills y recargas. Los recuentos estáticos del ensamblador se distinguirán de recuentos dinámicos. Una carga o almacenamiento cualquiera no demuestra un spill: se correlacionará con información del asignador y desensamblado.</p>
+<p>Los contadores PMU servirán para explicar el resultado, utilizando eventos adecuados para la CPU concreta. <code>perf stat</code> permite repetir ejecuciones y recoger estadísticas; su salida debe conservarse junto con la configuración. Se registrarán fallos de eventos, tiempo efectivo de medición y escalado, sin convertir eventos no soportados en ceros. <a href="https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-stat.txt" rel="noopener noreferrer">PERF-STAT</a></p>
+<p>Se preferirán grupos pequeños y ejecuciones adicionales cuando la disponibilidad de contadores lo requiera. La multiplexación puede introducir error si cambia el comportamiento de la carga; los cocientes entre eventos necesitan mediciones comparables. <a href="https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-list.txt" rel="noopener noreferrer">PERF-LIST</a></p>
+<h3 id="cap-metodologia-experimental--7-entorno-y-protocolo-de-ejecución">7. Entorno y protocolo de ejecución</h3>
+<p>Las conclusiones de rendimiento se obtendrán en <strong>hardware real</strong>. Emulación y análisis estático pueden ayudar a comprobar corrección o formular explicaciones, pero no sustituyen tiempos medidos en el procesador objetivo.</p>
+<p>Los metadatos identificarán CPU y revisión, microcódigo cuando sea accesible, memoria, sistema operativo, kernel, compilador, enlazador, herramientas de medición, commits y opciones completas. También afinidad, SMT, política de frecuencia, condiciones térmicas observables y actividad de fondo. En procesadores heterogéneos se especificará el tipo de núcleo.</p>
+<p>Cada par utilizará la misma entrada y semilla. El orden de las variantes se aleatorizará o contrabalanceará con semilla registrada, para evitar que temperatura, calentamiento o deriva temporal favorezcan sistemáticamente una de ellas. Se definirán calentamiento, repeticiones, duración y reglas de exclusión antes de la fase confirmatoria.</p>
+<p>Los pilotos servirán para estimar ruido y ajustar el diseño; sus datos se etiquetarán y no se reutilizarán como confirmación independiente. No se detendrá una campaña al aparecer un resultado favorable. Tampoco se cambiarán después los tamaños de entrada para ocultar regresiones.</p>
+<p>Se mantendrán iguales nivel de optimización, LTO, opciones de arquitectura y semántica numérica en los pares pertinentes. No se aplicará <code>-ffast-math</code> automáticamente. Si se estudia, será un factor separado con su propia semántica y verificación.</p>
+<p>Los atributos experimentales del compilador se registrarán con versión exacta. <code>preserve_none</code> no constituye por sí mismo una implementación estable de SABI64: Clang advierte que su ABI puede cambiar y que no redefine la política de registros de coma flotante. <a href="https://clang.llvm.org/docs/AttributeReference.html#preserve-none" rel="noopener noreferrer">CLANG-ATTR</a></p>
+<h3 id="cap-metodologia-experimental--8-análisis-y-criterios-de-decisión">8. Análisis y criterios de decisión</h3>
+<p>La plantilla de <a href="../plantillas/experimento.md">preregistro del experimento</a> deberá fijar métricas primarias, cargas objetivo, análisis estadístico, márgenes prácticos y límites aceptables de regresión. <strong>Este protocolo no inventa un porcentaje de mejora suficiente.</strong> Los márgenes deberán justificarse por necesidades de uso y precisión alcanzable, antes de observar los resultados confirmatorios.</p>
+<p>Se analizarán diferencias o razones pareadas, dispersión e intervalos de incertidumbre, conservando las observaciones individuales. Se explicará cómo se manejan comparaciones múltiples y cómo se distinguen análisis primarios de exploratorios. Un intervalo compatible con beneficio y perjuicio se considerará inconcluso.</p>
+<p>Una variante sólo será candidata a adopción si supera conformidad, satisface el criterio preregistrado sobre coste total y respeta los límites de regresión. Menos movimientos, menor tamaño o mejor IPC aislados no demuestran menor tiempo. Se reportarán regresiones, cargas neutras, costes de puentes y ausencia de reproducción en otras máquinas.</p>
+<h3 id="cap-metodologia-experimental--9-artefactos-reproducibles">9. Artefactos reproducibles</h3>
+<p>Cada experimento tendrá identificador inmutable y un directorio con preregistro, metadatos, fuentes, entradas o generador, comandos, logs, binarios identificados por hash, ensamblador, resultados crudos y análisis. Las correcciones posteriores conservarán trazabilidad; no se sobrescribirán observaciones para cambiar conclusiones.</p>
+<p>La <a href="../datos/plantilla-metadatos.json">plantilla de metadatos</a> describirá entorno, versiones, factores, variantes, controles y criterios. La <a href="../datos/plantilla-resultados.csv">plantilla de resultados</a> utilizará formato largo, una observación por fila:</p>
+<pre><code class="language-text">experiment_id,variant_id,pair_id,run_id,execution_order,workload,input_id,seed,metric,value,unit,status,artifact_ref
+</code></pre>
+<p><code>pair_id</code> vincula observaciones comparables; <code>execution_order</code> conserva el orden real; <code>metric</code> y <code>unit</code> evitan mezclar magnitudes. <code>status</code> distinguirá medición válida, exclusión justificada, error y evento no disponible. Los valores ausentes quedarán vacíos, nunca como ceros inventados. <code>artifact_ref</code> remitirá al log o evidencia correspondiente.</p>
+<p>La campaña concluirá con una tabla de decisiones por hipótesis: apoyada dentro del dominio estudiado, refutada allí o inconclusa. La publicación incluirá los resultados negativos y las limitaciones de generalización. Hasta disponer de esos artefactos, SABI64 mantiene sus decisiones de rendimiento como hipótesis.</p>
+<h3 id="cap-metodologia-experimental--fuentes-primarias">Fuentes primarias</h3>
+<ul>
+<li><strong><a href="https://llvm.org/docs/CodeGenerator.html#register-allocation" rel="noopener noreferrer">LLVM-CODEGEN</a></strong> LLVM, <em>The LLVM Target-Independent Code Generator</em>, apartados sobre asignación y registros destruidos por llamadas.</li>
+<li><strong><a href="https://llvm.org/docs/LangRef.html#calling-conventions" rel="noopener noreferrer">LLVM-LANGREF</a></strong> LLVM, <em>Language Reference Manual</em>, convenciones y llamada <code>musttail</code>.</li>
+<li><strong><a href="https://clang.llvm.org/docs/AttributeReference.html#preserve-none" rel="noopener noreferrer">CLANG-ATTR</a></strong> Clang, <em>Attribute Reference</em>, <code>preserve_none</code>.</li>
+<li><strong><a href="https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-stat.txt" rel="noopener noreferrer">PERF-STAT</a></strong> Linux, documentación fuente de <code>perf stat</code>.</li>
+<li><strong><a href="https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-list.txt" rel="noopener noreferrer">PERF-LIST</a></strong> Linux, documentación fuente de grupos y multiplexación de eventos.</li>
+</ul>
+<p>Las versiones concretas de estas herramientas y documentos se fijarán en cada experimento; los enlaces anteriores permiten consultar su documentación mantenida.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
+<article class="chapter" id="cap-hoja-de-ruta" data-chapter data-title="08 · Hoja de ruta y criterios de salida" aria-label="Hoja de ruta">
+  <div class="chapter-meta"><span>Capítulo 08</span><span>08-hoja-de-ruta.md</span></div>
+  <div class="chapter-content"><h2 id="cap-hoja-de-ruta--08--hoja-de-ruta-y-criterios-de-salida">08 · Hoja de ruta y criterios de salida</h2>
+<p><strong>Estado:</strong> planificación de investigación, sin calendario comprometido.</p>
+<p><strong>Fecha:</strong> 2026-12-06.</p>
+<h3 id="cap-hoja-de-ruta--1-avanzar-por-evidencia">1. Avanzar por evidencia</h3>
+<p>El proyecto separa documentación, especificación, implementación y evaluación. Completar una fase no sustituye las obligaciones de la siguiente. En esta entrega existe una base documental; no hay un binario SABI64 validado ni mediciones de rendimiento.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Fase</th>
+<th>Entregable</th>
+<th>Criterio de salida</th>
+<th>Estado inicial</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0 · Fundamentos</td>
+<td>Inventario, fuentes, preguntas y registro de decisiones</td>
+<td>Afirmaciones trazables y variantes con presupuestos coherentes</td>
+<td>Base documental disponible</td>
+</tr>
+<tr>
+<td>1 · Revisión de antecedentes</td>
+<td>Búsqueda sistemática y matriz de trabajos relacionados</td>
+<td>Alcance, criterios de búsqueda y posibles aportes contrastados</td>
+<td>Pendiente</td>
+</tr>
+<tr>
+<td>2 · Especificación experimental</td>
+<td>Un perfil y un subconjunto de firmas completos</td>
+<td>Dos implementadores pueden determinar las mismas ubicaciones sin acuerdos implícitos</td>
+<td>Pendiente</td>
+</tr>
+<tr>
+<td>3 · Prototipo</td>
+<td>Generación de llamadas/retornos y adaptadores mínimos</td>
+<td>Produce programas para el subconjunto y rechaza los casos no soportados</td>
+<td>Pendiente</td>
+</tr>
+<tr>
+<td>4 · Conformidad</td>
+<td>Casos verificables de registros, pila, anchuras y fronteras</td>
+<td>Resultados correctos y garantías de preservación comprobadas</td>
+<td>Pendiente</td>
+</tr>
+<tr>
+<td>5 · Piloto</td>
+<td>Medición exploratoria del ruido y coste de ejecución</td>
+<td>Protocolo final preregistrado antes de medir el conjunto confirmatorio</td>
+<td>Pendiente</td>
+</tr>
+<tr>
+<td>6 · Evaluación</td>
+<td>Datos brutos, metadatos y análisis reproducible</td>
+<td>Conclusiones limitadas por la evidencia, incluidos resultados negativos</td>
+<td>Pendiente</td>
+</tr>
+<tr>
+<td>7 · Tesis</td>
+<td>Manuscrito con diseño, implementación, resultados y discusión</td>
+<td>Cada afirmación empírica conecta con artefactos identificables</td>
+<td>Pendiente</td>
+</tr>
+</tbody></table>
+</div>
+<h3 id="cap-hoja-de-ruta--2-qué-decidir-en-la-fase-de-especificación">2. Qué decidir en la fase de especificación</h3>
+<p>El primer perfil se seleccionará por la disponibilidad real de hardware y herramientas para ejecutar los experimentos. x86-64 es el objeto principal de este borrador. AVX2 es un candidato de perfil vectorial fijo; no se presupone que el equipo que lo mida lo soporte.</p>
+<p>Antes de escribir un identificador ABI estable se cerrarán:</p>
+<ul>
+<li>ISA y extensiones requeridas, con detección de capacidades utilizables.</li>
+<li>Tipos y firmas del subconjunto admitido.</li>
+<li>Ubicaciones de argumentos, resultados y parámetros implícitos.</li>
+<li>Máscaras de clobber y garantías de preservación por anchura.</li>
+<li>Pila, alineación, frame y representación de argumentos excedentes.</li>
+<li>Llamadas indirectas, callbacks y adaptación al host.</li>
+<li>Política de unwind, excepciones y funcionalidades excluidas.</li>
+<li>Identidad de perfil y comportamiento ante incompatibilidades.</li>
+</ul>
+<p>Las decisiones deben aparecer en una tabla de reglas completa, no depender de ejemplos aislados.</p>
+<h3 id="cap-hoja-de-ruta--3-revisión-de-antecedentes-pendiente">3. Revisión de antecedentes pendiente</h3>
+<p>La bibliografía inicial reúne documentación primaria necesaria para comprender la máquina y las convenciones. No sustituye una revisión académica de propuestas anteriores de asignación interprocedimental, especialización de convenciones, lenguajes con múltiples retornos o preservación adaptativa.</p>
+<p>Se registrarán consultas, bases consultadas, criterios de inclusión y exclusión, y la relación entre cada antecedente y las preguntas RQ1–RQ5. Las similitudes encontradas deben limitar las reclamaciones de novedad. No se descartarán antecedentes porque contradigan la dirección inicial.</p>
+<h3 id="cap-hoja-de-ruta--4-reglas-de-publicación-de-resultados">4. Reglas de publicación de resultados</h3>
+<p>Una futura tabla de rendimiento deberá indicar el perfil, procesador, sistema, compilador, variante, entradas, número de repeticiones y referencia a los datos originales. También distinguirá observaciones estáticas de instrucciones y mediciones dinámicas.</p>
+<p>La expresión «más rápido» requiere un ámbito: carga, tamaño, entorno y comparación. No se extrapolará un resultado de un microbenchmark a todos los programas ni de una microarquitectura a toda la ISA.</p>
+<p>El lector HTML puede mostrar resultados cuando existan, pero no generará números de demostración que parezcan observaciones reales. Las plantillas permanecen vacías hasta que el experimento tenga identidad y metadatos completos.</p>
+<h3 id="cap-hoja-de-ruta--5-próximo-paso-operativo">5. Próximo paso operativo</h3>
+<p>El siguiente documento normativo experimental será una especificación del subconjunto de firmas del primer perfil, derivada de <a href="#cap-diseno-de-convencion">04 · Diseño</a>. Debe preceder al backend y a las pruebas de conformidad. La construcción se guiará por la <a href="#cap-metodologia-experimental">metodología</a> y por las preguntas abiertas del <a href="#cap-decisiones-y-preguntas">registro de decisiones</a>.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
+<article class="chapter" id="cap-decisiones-y-preguntas" data-chapter data-title="09 · Decisiones, rectificaciones y preguntas abiertas" aria-label="Decisiones y preguntas">
+  <div class="chapter-meta"><span>Capítulo 09</span><span>09-decisiones-y-preguntas.md</span></div>
+  <div class="chapter-content"><h2 id="cap-decisiones-y-preguntas--09--decisiones-rectificaciones-y-preguntas-abiertas">09 · Decisiones, rectificaciones y preguntas abiertas</h2>
+<p><strong>Estado:</strong> registro vivo de investigación.</p>
+<p><strong>Fecha de esta revisión:</strong> 2026-12-06.</p>
+<h3 id="cap-decisiones-y-preguntas--1-decisiones-de-alcance-y-método">1. Decisiones de alcance y método</h3>
+<p>«Aceptada» significa adoptada para dirigir la investigación. No significa que exista una implementación o un beneficio demostrado.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Decisión</th>
+<th>Estado</th>
+<th>Razón</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>D001</td>
+<td>Priorizar mejor aprovechamiento; no aumentar argumentos como objetivo</td>
+<td>Aceptada</td>
+<td>Dirección explícita del proyecto</td>
+</tr>
+<tr>
+<td>D002</td>
+<td>Estudiar posiciones altas como preferencia de frontera</td>
+<td>Aceptada como objeto de estudio</td>
+<td>Su efecto se medirá; el asignador interno conserva libertad</td>
+</tr>
+<tr>
+<td>D003</td>
+<td>Mantener el presupuesto de argumentos en las comparaciones principales</td>
+<td>Aceptada</td>
+<td>Permite estudiar distribución sin confundirla con más capacidad de paso</td>
+</tr>
+<tr>
+<td>D004</td>
+<td>Tratar SIMD como clase explícita, con anchura de preservación</td>
+<td>Aceptada como requisito de diseño</td>
+<td>Evita ambigüedades de vistas y transiciones</td>
+</tr>
+<tr>
+<td>D005</td>
+<td>Separar ISA, microarquitectura, plataforma y convención</td>
+<td>Aceptada</td>
+<td>Cada restricción exige una explicación y solución diferentes</td>
+</tr>
+<tr>
+<td>D006</td>
+<td>Usar x86-64 como objeto principal y AArch64 como contraste</td>
+<td>Alcance inicial</td>
+<td>Mantiene un foco implementable sin asumir idénticos presupuestos</td>
+</tr>
+<tr>
+<td>D007</td>
+<td>No prometer cero spills ni superioridad universal</td>
+<td>Aceptada</td>
+<td>La vida de valores y las restricciones pueden exceder cualquier banco finito</td>
+</tr>
+<tr>
+<td>D008</td>
+<td>Mantener Markdown como fuente y generar HTML</td>
+<td>Aceptada</td>
+<td>Reduce divergencias editoriales y permite lectura offline</td>
+</tr>
+<tr>
+<td>D009</td>
+<td>Publicar datos negativos y protocolos reproducibles</td>
+<td>Aceptada</td>
+<td>Una refutación es un resultado válido</td>
+</tr>
+<tr>
+<td>D010</td>
+<td>Tratar APX, AVX-512, AVX10 y SVE como capacidades de perfiles explícitos</td>
+<td>Aceptada</td>
+<td>No asumir extensiones o estado habilitado sin verificarlos</td>
+</tr>
+</tbody></table>
+</div>
+<h3 id="cap-decisiones-y-preguntas--2-rectificaciones-respecto-de-la-ideación-inicial">2. Rectificaciones respecto de la ideación inicial</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Idea preliminar</th>
+<th>Tratamiento actual</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Doce GPR para argumentos como posible base x86</td>
+<td>Retirado como predeterminado; no hay evidencia que lo justifique</td>
+</tr>
+<tr>
+<td>Usar altos implica más velocidad</td>
+<td>Reemplazado por una hipótesis dependiente de instrucciones, asignador y carga</td>
+</tr>
+<tr>
+<td>Evitar tocar todo registro «usado por el procesador»</td>
+<td>Precisado: reducir interferencias con operandos implícitos y respetar recursos especiales o de plataforma</td>
+</tr>
+<tr>
+<td>Seis argumentos altos, cinco temporales y tres preservados como reparto moderado</td>
+<td>Conservado como H6T, explicitando que reduce preservados frente a la referencia con frame apartado</td>
+</tr>
+<tr>
+<td>Toda mejora de ese reparto demostraría el beneficio de los altos</td>
+<td>Rechazado: deben separarse ubicación y cantidad de preservados</td>
+</tr>
+<tr>
+<td>SIMD preservado sin indicar ancho</td>
+<td>Reemplazado por garantías explícitas por perfil y vista</td>
+</tr>
+<tr>
+<td>Eliminar retrocompatibilidad permite ignorar el host</td>
+<td>Precisado: no habrá legado propio que heredar, pero sí contratos externos que respetar</td>
+</tr>
+</tbody></table>
+</div>
+<p>El mapa H6 se añade para comparar cantidades constantes. La cuenta <code>6 + 5 + 5 + 2 = 18</code> explica por qué no es posible conservar simultáneamente todas las ventajas pretendidas en dieciséis GPR <a href="#cap-diseno-de-convencion">04 · Diseño</a>.</p>
+<h3 id="cap-decisiones-y-preguntas--3-preguntas-que-bloquean-una-especificación-completa">3. Preguntas que bloquean una especificación completa</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Pregunta</th>
+<th>Evidencia o trabajo necesario</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Q001</td>
+<td>¿Cuál será el primer host y procesador de evaluación?</td>
+<td>Inventario del entorno real y disponibilidad de herramientas</td>
+</tr>
+<tr>
+<td>Q002</td>
+<td>¿Qué firmas entran en el primer subconjunto?</td>
+<td>Casos de uso y reglas de clasificación completas</td>
+</tr>
+<tr>
+<td>Q003</td>
+<td>¿Qué identidad tendrán los perfiles en objetos y punteros de función?</td>
+<td>Diseño de backend, símbolos y enlace</td>
+</tr>
+<tr>
+<td>Q004</td>
+<td>¿Cuántos y cuáles registros preservados resultan convenientes?</td>
+<td>Experimentos con cantidades y cargas controladas</td>
+</tr>
+<tr>
+<td>Q005</td>
+<td>¿Qué argumentos implícitos se necesitan?</td>
+<td>Modelo del lenguaje/runtime y presupuesto explícito</td>
+</tr>
+<tr>
+<td>Q006</td>
+<td>¿Cómo se representan agregados que no caben en registros?</td>
+<td>Regla única de pila, paso indirecto o descomposición</td>
+</tr>
+<tr>
+<td>Q007</td>
+<td>¿Se preserva estado vectorial completo y en qué banco?</td>
+<td>Prototipo conforme y análisis H2</td>
+</tr>
+<tr>
+<td>Q008</td>
+<td>¿Qué reglas de FP, flags, syscalls y señales se admiten?</td>
+<td>Especificación de estado y fronteras del host</td>
+</tr>
+<tr>
+<td>Q009</td>
+<td>¿Qué garantías de unwind y excepciones son obligatorias?</td>
+<td>Necesidades del runtime y soporte del formato de objetos</td>
+</tr>
+<tr>
+<td>Q010</td>
+<td>¿Compensa una convención específica frente a especialización interna?</td>
+<td>Comparación con mismo compilador, optimizaciones y LTO</td>
+</tr>
+<tr>
+<td>Q011</td>
+<td>¿Qué novedad permanece tras revisar antecedentes?</td>
+<td>Revisión bibliográfica sistemática</td>
+</tr>
+</tbody></table>
+</div>
+<h3 id="cap-decisiones-y-preguntas--4-cómo-registrar-una-decisión-nueva">4. Cómo registrar una decisión nueva</h3>
+<p>Una entrada deberá contener ID, fecha, problema, alternativas, evidencia disponible, elección y criterio de reconsideración. Si se modifica una decisión, se conserva su antecedente y se explica el motivo. Las hipótesis no se cierran como aceptadas solo por coherencia teórica.</p>
+<p>Los hechos documentales se registran en <a href="../datos/registro-de-evidencia.csv">datos/registro-de-evidencia.csv</a>. Las conclusiones empíricas futuras deberán incluir referencias a experimento, variante y artefactos brutos.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
+<article class="chapter" id="cap-referencias" data-chapter data-title="Bibliografía primaria y trazabilidad de SABI64" aria-label="Referencias">
+  <div class="chapter-meta"><span>Fuentes y documentación</span><span>referencias/README.md</span></div>
+  <div class="chapter-content"><h2 id="cap-referencias--bibliografía-primaria-y-trazabilidad-de-sabi64">Bibliografía primaria y trazabilidad de SABI64</h2>
+<p><strong>Estado:</strong> base documental de investigación. <strong>Fecha de consulta de las fuentes:</strong> 2026-12-06.</p>
+<p>Este catálogo reúne documentación primaria de arquitectura, convenciones, plataformas, compiladores y medición utilizada por la investigación. <strong>No constituye una revisión bibliográfica completa ni demuestra la novedad o superioridad de SABI64.</strong> Las hipótesis del proyecto requieren experimentos independientes de lo que especifican estos documentos.</p>
+<p>Los identificadores de los encabezados corresponden a las citas de los capítulos y a las claves de <a href="../referencias/fuentes.bib">fuentes.bib</a>. Las secciones indicadas acotan el material relevante; no sustituyen la lectura de sus condiciones y excepciones.</p>
+<p>Los documentos con número de edición se identifican por esa edición. Las URLs que contienen <code>main</code>, <code>master</code> o <code>latest</code>, y las páginas mantenidas de LLVM, Apple y Microsoft, son referencias vivas. Una fecha de consulta no convierte su contenido en una revisión inmutable. Antes de una campaña reproducible deberán fijarse commits, versiones o copias identificadas mediante hash, según corresponda. El parámetro <code>view=msvc-170</code> tampoco identifica una instantánea inmutable.</p>
+<h3 id="cap-referencias--intel-sdm1">INTEL-SDM1</h3>
+<p><strong>Autor corporativo:</strong> Intel Corporation. <strong>Título:</strong> <em>Intel 64 and IA-32 Architectures Software Developer&#39;s Manual, Volume 1: Basic Architecture</em>. <strong>Edición verificada:</strong> 253665-093US, septiembre de 2026. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> §3.4, especialmente §3.4.1.1 sobre registros generales de 64 bits; capítulo 6 sobre llamadas y pila; §15.6.1.1 sobre máscaras. <strong>URL:</strong> <a href="https://cdrdv2-public.intel.com/929351/253665-093-sdm-vol-1.pdf" rel="noopener noreferrer">PDF oficial del volumen 1</a>.</p>
+<p><strong>Aporta:</strong> el modelo arquitectónico de registros, vistas y estado especializado necesario para contabilizar recursos y restricciones. <strong>No demuestra:</strong> que todos los recursos estén habilitados en una máquina concreta, que un registro alto ejecute más rápido ni que una partición de ABI sea óptima.</p>
+<h3 id="cap-referencias--intel-sdm2">INTEL-SDM2</h3>
+<p><strong>Autor corporativo:</strong> Intel Corporation. <strong>Título:</strong> <em>Intel 64 and IA-32 Architectures Software Developer&#39;s Manual, Instruction Set Reference</em>, volúmenes 2A, 2B y 2C. <strong>Edición verificada:</strong> revisión 093, septiembre de 2026. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Entradas pertinentes:</strong> <code>CALL</code>, <code>RET</code>, <code>IDIV</code>, <code>SAL/SAR/SHL/SHR</code>, <code>MOVS</code>, <code>REP</code> y <code>VZEROUPPER</code>. <strong>URLs:</strong> <a href="https://cdrdv2-public.intel.com/929353/253666-093-sdm-vol-2a.pdf" rel="noopener noreferrer">2A, A–L, 253666-093US</a>; <a href="https://cdrdv2-public.intel.com/929354/253667-093-sdm-vol-2b.pdf" rel="noopener noreferrer">2B, M–U, 253667-093US</a>; <a href="https://cdrdv2-public.intel.com/929355/326018-093-sdm-vol-2c.pdf" rel="noopener noreferrer">2C, V, 326018-093US</a>.</p>
+<p><strong>Aporta:</strong> operandos, efectos y condiciones de las instrucciones citadas, incluidos registros implícitos y efectos sobre vistas vectoriales. <strong>No demuestra:</strong> latencias universales ni el balance de rendimiento de SABI64. La referencia agrupa estas tres partes; no afirma abarcar todos los volúmenes del manual.</p>
+<h3 id="cap-referencias--x86-psabi">X86-PSABI</h3>
+<p><strong>Autor corporativo:</strong> proyecto x86 psABIs y colaboradores de la ABI x86-64. <strong>Título:</strong> <em>System V Application Binary Interface, AMD64 Architecture Processor Supplement</em>, fuente del capítulo <em>Low Level System Information</em>. <strong>Versión:</strong> rama <code>master</code> consultada; commit no fijado. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> <em>Registers</em>, transferencia de parámetros y resultados, y <em>Micro-Architecture Levels</em>. <strong>URL:</strong> <a href="https://gitlab.com/x86-psABIs/x86-64-ABI/-/raw/master/x86-64-ABI/low-level-sys-info.tex" rel="noopener noreferrer">fuente oficial del capítulo</a>.</p>
+<p><strong>Aporta:</strong> el contrato de referencia System V y requisitos de sus niveles de arquitectura, necesarios para controles y fronteras externas. <strong>No demuestra:</strong> que sus compromisos sean errores generales, que Windows use ese contrato ni que sustituirlo produzca una mejora.</p>
+<h3 id="cap-referencias--intel-apx">INTEL-APX</h3>
+<p><strong>Autor corporativo:</strong> Intel Corporation. <strong>Título:</strong> <em>Intel Advanced Performance Extensions Architecture Specification</em>. <strong>Edición verificada:</strong> 355828-009US, revisión 9.0, agosto de 2026. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> §§3.1.2 y 3.1.4, habilitación y registros generales extendidos. <strong>URL:</strong> <a href="https://cdrdv2-public.intel.com/926860/355828-009-intel-apx-arch-spec.pdf" rel="noopener noreferrer">PDF oficial de APX</a>.</p>
+<p><strong>Aporta:</strong> extensión del banco GPR y condiciones arquitectónicas para utilizar APX. <strong>No demuestra:</strong> disponibilidad en el procesador del lector, soporte completo de su sistema o toolchain, ni una reducción medida de derrames en SABI64.</p>
+<h3 id="cap-referencias--intel-avx10">INTEL-AVX10</h3>
+<p><strong>Autor corporativo:</strong> Intel Corporation. <strong>Título:</strong> <em>Intel Advanced Vector Extensions 10.2 Architecture Specification</em>. <strong>Edición verificada:</strong> 361050-007US, revisión 7.0, abril de 2026. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> capítulo 1 e historial de cambios; §3.1.1 sobre registros y capacidades. <strong>URL:</strong> <a href="https://cdrdv2-public.intel.com/919693/361050-007-intel-avx10.2-arch-spec.pdf" rel="noopener noreferrer">PDF oficial de AVX10.2</a>.</p>
+<p><strong>Aporta:</strong> el perfil descrito en esta revisión y la evolución respecto de borradores anteriores. <strong>No demuestra:</strong> que los perfiles históricos sigan vigentes, que APX esté implícitamente disponible ni que mayor anchura produzca mayor rendimiento para cualquier carga.</p>
+<h3 id="cap-referencias--arm-aapcs64">ARM-AAPCS64</h3>
+<p><strong>Autor corporativo:</strong> Arm Limited. <strong>Título:</strong> <em>Procedure Call Standard for the Arm 64-bit Architecture (AArch64)</em>. <strong>Versión observada:</strong> 2026Q3, con fecha de emisión 2026-11-03. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> §6.1, bancos y preservación; §6.5, llamadas, retorno y temporales del enlazador; apartados de estado escalable y SME cuando corresponda. <strong>URL:</strong> <a href="https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst" rel="noopener noreferrer">documento mantenido en <code>main</code></a>.</p>
+<p><strong>Trazabilidad:</strong> la identificación 2026Q3 fue observada en el contenido. Se conserva el enlace <code>main</code>; no se verificó un enlace accesible al tag y no se presenta esta URL como instantánea inmutable.</p>
+<p><strong>Aporta:</strong> el contrato AAPCS64 y las responsabilidades de plataforma que condicionan los adaptadores. <strong>No demuestra:</strong> que una ABI propia deba adoptar todo su reparto ni que apartarse de él sea más eficiente.</p>
+<h3 id="cap-referencias--arm-sve">ARM-SVE</h3>
+<p><strong>Autor corporativo:</strong> Arm Limited. <strong>Título:</strong> <em>SVE Insights</em>. <strong>Versión:</strong> guía técnica web mantenida, sin revisión inmutable fijada. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> estado arquitectónico, longitud vectorial, predicación, alias entre Z y V y restricciones de predicados gobernantes. <strong>URL:</strong> <a href="https://learn.arm.com/insights/sve/" rel="noopener noreferrer">guía oficial SVE Insights</a>.</p>
+<p><strong>Aporta:</strong> explicaciones del modelo SVE/SVE2 útiles para interpretar el inventario y las restricciones de colocación. <strong>No demuestra:</strong> el soporte de una máquina particular ni una política de preservación óptima. Es una guía técnica oficial; no sustituye por sí sola la referencia normativa de cada instrucción.</p>
+<h3 id="cap-referencias--linux-sve">LINUX-SVE</h3>
+<p><strong>Autor corporativo:</strong> proyecto Linux y colaboradores del kernel. <strong>Título:</strong> <em>Scalable Vector Extension support for AArch64 Linux</em>. <strong>Versión:</strong> documentación <code>latest</code>; revisión del kernel no fijada. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> <em>General</em>, terminología de longitud, comportamiento de syscalls, señales y control mediante <code>prctl</code>. <strong>URL:</strong> <a href="https://www.kernel.org/doc/html/latest/arch/arm64/sve.html" rel="noopener noreferrer">documentación oficial de SVE en Linux</a>.</p>
+<p><strong>Aporta:</strong> la interfaz Linux con el estado SVE por hilo, la detección de capacidades y las fronteras del kernel. <strong>No demuestra:</strong> que otro sistema operativo tenga el mismo comportamiento ni que esos efectos sean la convención de toda llamada entre funciones.</p>
+<h3 id="cap-referencias--linux-sme">LINUX-SME</h3>
+<p><strong>Autor corporativo:</strong> proyecto Linux y colaboradores del kernel. <strong>Título:</strong> <em>Scalable Matrix Extension support for AArch64 Linux</em>. <strong>Versión:</strong> documentación <code>latest</code>; revisión del kernel no fijada. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> <em>General</em>, <em>Vector lengths</em>, <em>System call behaviour</em> y <em>Signal handling</em>. <strong>URL:</strong> <a href="https://www.kernel.org/doc/html/latest/arch/arm64/sme.html" rel="noopener noreferrer">documentación oficial de SME en Linux</a>.</p>
+<p><strong>Aporta:</strong> estado streaming, ZA y estado adicional cuando está disponible, con sus interfaces y comportamiento por hilo. <strong>No demuestra:</strong> que el estado matricial equivalga a GPR adicionales ni que guardar toda la matriz en cada llamada sea una política eficiente.</p>
+<h3 id="cap-referencias--apple-arm64">APPLE-ARM64</h3>
+<p><strong>Autor corporativo:</strong> Apple Inc. <strong>Título:</strong> <em>Writing ARM64 code for Apple platforms</em>. <strong>Versión:</strong> documentación web de Xcode mantenida, sin edición fija verificada. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> <em>Respect the purpose of specific CPU registers</em>, alineación, zona roja y diferencias de transferencia de parámetros. <strong>URL:</strong> <a href="https://developer.apple.com/documentation/xcode/writing-arm64-code-for-apple-platforms.md" rel="noopener noreferrer">artículo oficial en formato Markdown</a>.</p>
+<p><strong>Aporta:</strong> requisitos específicos de las plataformas Apple, incluidos registros reservados y frames. <strong>No demuestra:</strong> reglas universales para AArch64 ni que una reserva pueda ignorarse temporalmente por restaurarla antes de una llamada externa. La versión de metadatos del artículo no se trata como versión de la ABI.</p>
+<h3 id="cap-referencias--ms-arm64">MS-ARM64</h3>
+<p><strong>Autor corporativo:</strong> Microsoft Corporation. <strong>Título:</strong> <em>Overview of ARM64 ABI conventions</em>. <strong>Versión:</strong> documentación Microsoft Learn seleccionada con <code>view=msvc-170</code>; contenido mantenido. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> registros enteros y FP/SIMD, registros volátiles y no volátiles, stack y desenrollado. <strong>URL:</strong> <a href="https://learn.microsoft.com/en-us/cpp/build/arm64-windows-abi-conventions?view=msvc-170" rel="noopener noreferrer">convenciones ARM64 de Windows</a>.</p>
+<p><strong>Aporta:</strong> restricciones del anfitrión Windows ARM64, uso de X18 y preservación por vistas. <strong>No demuestra:</strong> el comportamiento de Linux o Apple ni que un wrapper de registros sea suficiente para resolver todas las obligaciones de unwinding.</p>
+<h3 id="cap-referencias--arm-isa">ARM-ISA</h3>
+<p><strong>Autor corporativo:</strong> Arm Limited. <strong>Título:</strong> <em>A64 Instruction Set Architecture</em>. <strong>Edición verificada:</strong> 2025-03. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> modelo de operandos y entrada <code>MLA (by element)</code>, página impresa 1639, sobre el registro indexado en la forma de elementos de 16 bits. <strong>URL:</strong> <a href="https://documentation-service.arm.com/static/67e40f3398aa3c3b6eea6a85" rel="noopener noreferrer">documento oficial de la ISA A64</a>.</p>
+<p><strong>Aporta:</strong> restricciones de codificación y operandos de las formas concretas citadas. <strong>No demuestra:</strong> que todos los operandos NEON tengan la misma restricción ni que la preferencia por registros altos sea siempre ventajosa. La referencia identifica la edición consultada, no presupone que sea la más reciente.</p>
+<h3 id="cap-referencias--llvm-codegen">LLVM-CODEGEN</h3>
+<p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>The LLVM Target-Independent Code Generator</em>. <strong>Versión:</strong> documentación web mantenida; versión de compilador y commit no fijados. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> representación de registros e instrucciones, <em>Call-clobbered registers</em> y <em>Register Allocation</em>. <strong>URL:</strong> <a href="https://llvm.org/docs/CodeGenerator.html#register-allocation" rel="noopener noreferrer">documentación del generador de código</a>.</p>
+<p><strong>Aporta:</strong> el modelo de asignación, restricciones, máscaras de preservación y generación de derrames con el que puede plantearse una implementación. <strong>No demuestra:</strong> una implementación ya existente de SABI64, un umbral universal de saturación ni que una heurística mejore todas las cargas.</p>
+<h3 id="cap-referencias--llvm-langref">LLVM-LANGREF</h3>
+<p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>LLVM Language Reference Manual</em>. <strong>Versión:</strong> documentación web mantenida; no asociada aquí a una release inmutable. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> <em>Calling Conventions</em>, instrucción <code>call</code>, <code>musttail</code> y atributos que afectan la ABI, incluido <code>sret</code>. <strong>URL:</strong> <a href="https://llvm.org/docs/LangRef.html#calling-conventions" rel="noopener noreferrer">manual del lenguaje intermedio</a>.</p>
+<p><strong>Aporta:</strong> condiciones de compatibilidad de llamadas y representación de atributos relevantes para un lowering correcto. <strong>No demuestra:</strong> que elegir una convención existente implemente una ABI propia, ni que los nombres internos de LLVM definan por sí solos un contrato público estable entre toolchains.</p>
+<h3 id="cap-referencias--clang-attr">CLANG-ATTR</h3>
+<p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>Attributes in Clang</em>. <strong>Versión:</strong> documentación web mantenida; no fija una versión estable de sus convenciones experimentales. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> <code>preserve_none</code>, <code>preserve_most</code>, <code>preserve_all</code>, <code>regcall</code> y atributos vectoriales AArch64. <strong>URL:</strong> <a href="https://clang.llvm.org/docs/AttributeReference.html#preserve-none" rel="noopener noreferrer">referencia oficial de atributos</a>.</p>
+<p><strong>Aporta:</strong> contratos y límites de atributos disponibles para prototipos. <strong>No demuestra:</strong> que <code>preserve_none</code> sea una ABI estable ni que redefina por sí solo la política FP/SIMD. Tampoco prueba que maximizar argumentos en registros minimice el coste total.</p>
+<h3 id="cap-referencias--perf-stat">PERF-STAT</h3>
+<p><strong>Autor corporativo:</strong> proyecto Linux y colaboradores de perf. <strong>Título:</strong> <em>perf-stat(1): Run a command and gather performance counter statistics</em>. <strong>Versión:</strong> fuente en <code>master</code>; commit y versión de perf no fijados. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> selección de eventos, repeticiones, escalado, salida con separadores y tiempos. <strong>URL:</strong> <a href="https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-stat.txt" rel="noopener noreferrer">manual fuente de perf stat</a>.</p>
+<p><strong>Aporta:</strong> opciones y significado de las observaciones de la herramienta de medición. <strong>No demuestra:</strong> que todos los eventos existan en todas las CPUs ni que un contador de cargas identifique automáticamente derrames del asignador.</p>
+<h3 id="cap-referencias--perf-list">PERF-LIST</h3>
+<p><strong>Autor corporativo:</strong> proyecto Linux y colaboradores de perf. <strong>Título:</strong> <em>perf-list(1): List all symbolic event types</em>. <strong>Versión:</strong> fuente en <code>master</code>; commit y versión de perf no fijados. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> <em>Event Groups</em> y limitaciones de programación y multiplexación de eventos. <strong>URL:</strong> <a href="https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-list.txt" rel="noopener noreferrer">manual fuente de perf list</a>.</p>
+<p><strong>Aporta:</strong> condiciones para interpretar grupos y contadores multiplexados. <strong>No demuestra:</strong> que agrupar eventos elimine todo sesgo experimental ni que la misma selección de PMU sea comparable directamente entre microarquitecturas.</p>
+<h3 id="cap-referencias--ms-x64">MS-X64</h3>
+<p><strong>Autor corporativo:</strong> Microsoft Corporation. <strong>Título:</strong> <em>x64 calling convention</em>. <strong>Versión:</strong> documentación Microsoft Learn seleccionada con <code>view=msvc-170</code>; contenido mantenido. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> transferencia de parámetros, <em>Alignment</em>, <em>Unwindability</em> y <em>Caller/callee saved registers</em>. <strong>URL:</strong> <a href="https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170" rel="noopener noreferrer">convención x64 oficial de Microsoft</a>.</p>
+<p><strong>Aporta:</strong> contrato externo de Windows x64, áreas de stack y condiciones de preservación y desenrollado que deben respetar los adaptadores. <strong>No demuestra:</strong> que System V comparta ese contrato ni que un programa con convención interna propia pueda omitir los requisitos del anfitrión.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article></div>
+      <footer class="document-footer">
+        <p><strong>SABI64</strong> · Borrador de investigación · Sin benchmarks ejecutados</p>
+        <p>Edición HTML derivada de los documentos Markdown. Huella de las fuentes: <code>a075328aca3f525e</code>.</p>
+        <a href="#contenido">Volver al comienzo ↑</a>
+      </footer>
+    </main>
+  </div>
+  <script>(() => {
+  'use strict';
+  const input = document.getElementById('search-input');
+  const clearButton = document.getElementById('clear-search');
+  const emptyClearButton = document.getElementById('empty-clear-search');
+  const status = document.getElementById('search-status');
+  const emptyState = document.getElementById('empty-state');
+  const contents = document.getElementById('contents');
+  const chapters = [...document.querySelectorAll('[data-chapter]')];
+  const navLinks = [...document.querySelectorAll('[data-chapter-link]')];
+  const progress = document.getElementById('reading-progress-fill');
+  const normalize = (value) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const corpus = chapters.map((chapter) => normalize(`${chapter.dataset.title}\n${chapter.querySelector('.chapter-content').textContent}`));
+  const chapterById = new Map(chapters.map((chapter, index) => [chapter.id, { chapter, index }]));
+  let filtering = false;
+
+  document.querySelectorAll('[data-js-only]').forEach((element) => { element.hidden = false; });
+  if (window.matchMedia('(max-width: 760px)').matches) contents.open = false;
+
+  function updateProgress() {
+    const available = document.documentElement.scrollHeight - window.innerHeight;
+    const amount = available > 0 ? Math.max(0, Math.min(100, window.scrollY / available * 100)) : 0;
+    progress.style.width = `${amount}%`;
+  }
+
+  function filterChapters() {
+    const query = input.value.trim();
+    const words = normalize(query).split(/\s+/).filter(Boolean);
+    filtering = words.length > 0;
+    let count = 0;
+    chapters.forEach((chapter, index) => {
+      const matches = words.every((word) => corpus[index].includes(word));
+      chapter.hidden = !matches;
+      const item = navLinks[index].closest('[data-nav-item]');
+      item.hidden = !matches;
+      if (!matches) navLinks[index].removeAttribute('aria-current');
+      if (matches) count += 1;
+    });
+    clearButton.disabled = input.value.length === 0;
+    emptyState.hidden = count > 0;
+    if (!filtering) {
+      status.textContent = `${chapters.length} documentos disponibles. Búsqueda en títulos y texto completo.`;
+    } else if (count === 0) {
+      status.textContent = `Sin resultados para «${query}».`;
+    } else {
+      status.textContent = `${count} de ${chapters.length} documentos ${count === 1 ? 'coincide' : 'coinciden'} con «${query}».`;
+      contents.open = true;
+    }
+    updateProgress();
+  }
+
+  function clearSearch({ focus = true } = {}) {
+    input.value = '';
+    filterChapters();
+    if (focus) input.focus();
+  }
+
+  function findAnchor(hash) {
+    if (!hash || hash === '#') return null;
+    let id = hash.slice(1);
+    try { id = decodeURIComponent(id); } catch { /* Keep the original ID. */ }
+    return document.getElementById(id);
+  }
+
+  function revealTarget(hash, { scroll = false } = {}) {
+    const target = findAnchor(hash);
+    const chapter = target?.closest('[data-chapter]');
+    if (chapter?.hidden) {
+      clearSearch({ focus: false });
+      if (scroll) requestAnimationFrame(() => target.scrollIntoView({ block: 'start' }));
+    }
+    return target;
+  }
+
+  input.addEventListener('input', filterChapters);
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      clearSearch();
+    }
+  });
+  clearButton.addEventListener('click', () => clearSearch());
+  emptyClearButton.addEventListener('click', () => clearSearch());
+  document.getElementById('print-document').addEventListener('click', () => window.print());
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    revealTarget(link.getAttribute('href'));
+    if (link.hasAttribute('data-chapter-link') && window.matchMedia('(max-width: 760px)').matches) {
+      contents.open = false;
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    revealTarget(window.location.hash, { scroll: true });
+  });
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress, { passive: true });
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || entry.target.hidden) continue;
+        const selected = chapterById.get(entry.target.id);
+        navLinks.forEach((link, index) => {
+          if (index === selected.index) link.setAttribute('aria-current', 'location');
+          else link.removeAttribute('aria-current');
+        });
+      }
+    }, { rootMargin: '-8% 0px -67% 0px', threshold: 0 });
+    chapters.forEach((chapter) => observer.observe(chapter));
+  }
+
+  filterChapters();
+  revealTarget(window.location.hash);
+  updateProgress();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+# Metodología experimental de SABI64
+
+**Estado:** diseño experimental pendiente de ejecución. **Fecha:** 2026-12-06.
+
+Este documento define cómo evaluar SABI64. No contiene resultados, aceleraciones demostradas ni una asignación definitiva de registros. Las hipótesis, los controles y los artefactos deberán permitir que otra persona reproduzca tanto una mejora como un resultado negativo.
+
+## 1. Pregunta de investigación y alcance
+
+¿Asignar argumentos a registros altos, manteniendo su cantidad, y preservar vistas vectoriales completas reduce el coste total de las llamadas bajo las cargas objetivo de SABI64?
+
+La pregunta comprende al llamador, al llamado y, cuando corresponda, al adaptador de interoperabilidad. Reducir instrucciones en el prólogo no basta si el llamador necesita más derrames, movimientos o restauraciones. LLVM modela las llamadas mediante conjuntos de registros preservados y asigna valores virtuales a recursos finitos, introduciendo almacenamiento cuando hace falta. Ese modelo justifica observar el código completo alrededor de cada llamada. [LLVM-CODEGEN]
+
+La unidad principal será una carga ejecutada en una máquina y configuración concretas. Los microbenchmarks ayudarán a explicar mecanismos; las conclusiones de utilidad procederán también de cargas representativas. No se extrapolarán resultados de una microarquitectura a toda una ISA.
+
+## 2. Hipótesis falsables
+
+| Hipótesis | Intervención y predicción | Evidencia que la debilitaría o refutaría en el dominio estudiado |
+|---|---|---|
+| **H1. Ubicación alta** | Con igual cantidad de argumentos, anchos, cantidad de preservados y código fuente, cambiar la distribución hacia argumentos altos reduce el coste total en las cargas preregistradas. | Ausencia de mejora práctica reproducible, regresión o ventaja explicada por otro cambio del compilador. |
+| **H2. Preservación vectorial completa** | Con igual ubicación y cantidad de argumentos, preservar la vista vectorial completa beneficia cargas que mantienen vectores vivos a través de llamadas. | Los guardados del llamado compensan o superan el ahorro del llamador; las cargas objetivo no mantienen suficientes valores vivos. |
+| **H3. Restricciones de instrucciones** | Una asignación que considere operandos implícitos y restricciones del ISA reduce movimientos y derrames en funciones que los utilizan. | El asignador elimina ya esos movimientos, aparecen otros costes o la mejora sólo existe en ejemplos artificiales. |
+| **H4. Interoperabilidad** | A la densidad de llamadas externas preregistrada, la mejora interna permanece al incluir adaptadores, callbacks y resolución de símbolos. | El coste completo de las fronteras elimina la ventaja o introduce regresiones incompatibles con los criterios de adopción. |
+
+H1 no supone que el número del registro determine su velocidad. H2 tampoco supone que preservar siempre más estado sea mejor. Cada hipótesis requiere identificar cargas, comparación primaria y margen práctico antes de medir.
+
+## 3. Controles y diseño factorial
+
+El primer experimento de ubicación fijará **6 ubicaciones GPR y 8 vectoriales en x86-64**, y **8 GPR y 8 vectoriales en AArch64**, para las firmas seleccionadas. Son límites del experimento, no una afirmación sobre todos los agregados o extensiones. La variante alta conservará esas cantidades. Los resultados indirectos, entornos de cierre y demás parámetros adicionales tendrán el mismo tratamiento en ambas variantes.
+
+También se conservarán la cantidad de preservados y el ancho que deben conservar. La comparación principal x86-64 mantendrá cinco GPR preservados ordinarios, contabilizando el frame aparte. Reubicar los argumentos puede desplazar qué registros desempeñan otros papeles: H1 estudia esa distribución completa, no una supuesta velocidad intrínseca de su numeración. Una variante que reduzca preservados para aumentar temporales se analizará aparte, aunque conserve seis argumentos. No se contabilizará un registro en dos papeles simultáneos para aparentar un presupuesto mayor.
+
+En la comparación primaria de ubicación, los registros de retorno se mantendrán idénticos. Reubicar los resultados será un factor separado: así no se atribuirá a los argumentos un ahorro o coste procedente del retorno.
+
+Se distinguirán estas comparaciones:
+
+| Comparación | Factor modificado | Controles esenciales |
+|---|---|---|
+| Ubicación de argumentos | Distribución de papeles y argumentos | Cantidades de argumentos y preservados, retornos, anchos, semántica y límites de agregados. |
+| Ubicación de resultados | Registros de retorno | Mapa de argumentos, preservación, tipos y operaciones que producen el resultado. |
+| Preservación | Política y número de entradas preservadas | Mapa de argumentos, ISA habilitada y ancho de valores. |
+| Ancho | Vista vectorial y operaciones utilizadas | Hardware compatible, trabajo matemático equivalente y política declarada. |
+| Operandos implícitos | Preferencias de asignación justificadas | Presupuesto de registros y operaciones de la carga. |
+| Fronteras | Frecuencia y dirección de llamadas externas | Trabajo útil, adaptadores y política de enlace. |
+
+Primero se aislará cada factor. Después podrá utilizarse un factorial preregistrado para medir interacciones entre ubicación, ancho y preservación. Cambiar simultáneamente el mapa, la cantidad de parámetros y el ISA produciría una comparación de paquetes de decisiones, no una prueba de H1.
+
+No se atribuirá a SABI64 una diferencia obtenida comparando AVX2 con AVX-512, ni NEON con SVE, sin controles específicos. Los perfiles escalables deberán registrar su longitud vectorial efectiva. Las comparaciones entre ISA se presentarán como estudios separados; no tendrán interpretación causal directa sobre el mapa de registros.
+
+## 4. Corrección antes de rendimiento
+
+Cada variante deberá superar una puerta de conformidad antes de participar en mediciones confirmatorias:
+
+- **Registros y canarios:** inicializar patrones distintos, comprobar los registros preservados después de llamadas anidadas y permitir que los volátiles sean destruidos. Guardar todo por accidente también deberá detectarse mediante inspección del código.
+- **Ancho y alias:** verificar todas las partes de la vista prometida, incluidos bits superiores y vistas solapadas. Dos nombres de un mismo registro no cuentan como almacenamiento independiente.
+- **Stack y memoria:** comprobar alineación en cada frontera, argumentos excedentes, retornos indirectos, límites de buffers y ausencia de escrituras fuera de las áreas acordadas.
+- **Firmas y control:** probar llamadas directas, indirectas, recursión y callbacks en ambos sentidos; comprobar resultados contra una implementación de referencia.
+- **Unwinding:** validar recuperación de frames y registros para los mecanismos admitidos. Si una modalidad excluye excepciones, se comprobará esa exclusión y su frontera, sin presentarla como soporte de unwinding completo.
+- **Semántica:** incluir aliasing válido, solapamiento permitido, valores extremos y las condiciones de coma flotante definidas por la carga. El programa de prueba no puede depender de comportamiento indefinido.
+
+LLVM exige coincidencia de convención entre llamador y llamado; las llamadas indirectas y las restricciones de `musttail` forman parte de esta obligación. Una función invocada mediante un tipo incompatible no constituye una medición válida. [LLVM-LANGREF]
+
+## 5. Corpus de cargas
+
+El corpus incluirá funciones hoja y no hoja; pocos y muchos parámetros; valores que mueren antes de una llamada y valores que sobreviven a ella; retornos simples, múltiples e indirectos. Los tamaños y semillas se fijarán por adelantado.
+
+Para SIMD se usarán tanto cálculos independientes como bucles con acumuladores vivos que llaman a helpers. Se incluirán casos donde el llamado utiliza pocos registros y otros donde necesita muchos. Esto permite observar quién paga la preservación. Habrá cargas con divisiones, desplazamientos u otras restricciones de selección de instrucciones para H3.
+
+Se distinguirán una modalidad con llamadas conservadas, mediante `noinline` y verificación del ensamblador, y otra con optimizaciones normales. No se desactivará el inlining en una variante mientras se permite en la otra. La modalidad optimizada muestra utilidad de aplicación; la modalidad sin inlining permite estudiar el contrato de llamada.
+
+Las fronteras comprenderán enlace directo, ruta externa mediante PLT cuando exista y callbacks. Se medirán primera llamada y régimen estable por separado cuando la resolución diferida pueda intervenir. El trabajo de adaptación quedará dentro de la región medida para H4.
+
+## 6. Métricas y observabilidad
+
+**Latencia y rendimiento sostenido serán experimentos distintos.** Una cadena dependiente permite estudiar latencia; varias operaciones independientes y trabajo suficientemente largo permiten estudiar throughput. No se inferirá una magnitud de la otra ni se mezclará tiempo de arranque con coste estable por llamada.
+
+Se recogerán tiempo transcurrido, unidades de trabajo y, si están disponibles, ciclos e instrucciones retiradas. También tamaño de código, movimientos asociados a argumentos, guardados y restauraciones, spills y recargas. Los recuentos estáticos del ensamblador se distinguirán de recuentos dinámicos. Una carga o almacenamiento cualquiera no demuestra un spill: se correlacionará con información del asignador y desensamblado.
+
+Los contadores PMU servirán para explicar el resultado, utilizando eventos adecuados para la CPU concreta. `perf stat` permite repetir ejecuciones y recoger estadísticas; su salida debe conservarse junto con la configuración. Se registrarán fallos de eventos, tiempo efectivo de medición y escalado, sin convertir eventos no soportados en ceros. [PERF-STAT]
+
+Se preferirán grupos pequeños y ejecuciones adicionales cuando la disponibilidad de contadores lo requiera. La multiplexación puede introducir error si cambia el comportamiento de la carga; los cocientes entre eventos necesitan mediciones comparables. [PERF-LIST]
+
+## 7. Entorno y protocolo de ejecución
+
+Las conclusiones de rendimiento se obtendrán en **hardware real**. Emulación y análisis estático pueden ayudar a comprobar corrección o formular explicaciones, pero no sustituyen tiempos medidos en el procesador objetivo.
+
+Los metadatos identificarán CPU y revisión, microcódigo cuando sea accesible, memoria, sistema operativo, kernel, compilador, enlazador, herramientas de medición, commits y opciones completas. También afinidad, SMT, política de frecuencia, condiciones térmicas observables y actividad de fondo. En procesadores heterogéneos se especificará el tipo de núcleo.
+
+Cada par utilizará la misma entrada y semilla. El orden de las variantes se aleatorizará o contrabalanceará con semilla registrada, para evitar que temperatura, calentamiento o deriva temporal favorezcan sistemáticamente una de ellas. Se definirán calentamiento, repeticiones, duración y reglas de exclusión antes de la fase confirmatoria.
+
+Los pilotos servirán para estimar ruido y ajustar el diseño; sus datos se etiquetarán y no se reutilizarán como confirmación independiente. No se detendrá una campaña al aparecer un resultado favorable. Tampoco se cambiarán después los tamaños de entrada para ocultar regresiones.
+
+Se mantendrán iguales nivel de optimización, LTO, opciones de arquitectura y semántica numérica en los pares pertinentes. No se aplicará `-ffast-math` automáticamente. Si se estudia, será un factor separado con su propia semántica y verificación.
+
+Los atributos experimentales del compilador se registrarán con versión exacta. `preserve_none` no constituye por sí mismo una implementación estable de SABI64: Clang advierte que su ABI puede cambiar y que no redefine la política de registros de coma flotante. [CLANG-ATTR]
+
+## 8. Análisis y criterios de decisión
+
+La plantilla de [preregistro del experimento](plantillas/experimento.md) deberá fijar métricas primarias, cargas objetivo, análisis estadístico, márgenes prácticos y límites aceptables de regresión. **Este protocolo no inventa un porcentaje de mejora suficiente.** Los márgenes deberán justificarse por necesidades de uso y precisión alcanzable, antes de observar los resultados confirmatorios.
+
+Se analizarán diferencias o razones pareadas, dispersión e intervalos de incertidumbre, conservando las observaciones individuales. Se explicará cómo se manejan comparaciones múltiples y cómo se distinguen análisis primarios de exploratorios. Un intervalo compatible con beneficio y perjuicio se considerará inconcluso.
+
+Una variante sólo será candidata a adopción si supera conformidad, satisface el criterio preregistrado sobre coste total y respeta los límites de regresión. Menos movimientos, menor tamaño o mejor IPC aislados no demuestran menor tiempo. Se reportarán regresiones, cargas neutras, costes de puentes y ausencia de reproducción en otras máquinas.
+
+## 9. Artefactos reproducibles
+
+Cada experimento tendrá identificador inmutable y un directorio con preregistro, metadatos, fuentes, entradas o generador, comandos, logs, binarios identificados por hash, ensamblador, resultados crudos y análisis. Las correcciones posteriores conservarán trazabilidad; no se sobrescribirán observaciones para cambiar conclusiones.
+
+La [plantilla de metadatos](datos/plantilla-metadatos.json) describirá entorno, versiones, factores, variantes, controles y criterios. La [plantilla de resultados](datos/plantilla-resultados.csv) utilizará formato largo, una observación por fila:
+
+```text
+experiment_id,variant_id,pair_id,run_id,execution_order,workload,input_id,seed,metric,value,unit,status,artifact_ref
+```
+
+`pair_id` vincula observaciones comparables; `execution_order` conserva el orden real; `metric` y `unit` evitan mezclar magnitudes. `status` distinguirá medición válida, exclusión justificada, error y evento no disponible. Los valores ausentes quedarán vacíos, nunca como ceros inventados. `artifact_ref` remitirá al log o evidencia correspondiente.
+
+La campaña concluirá con una tabla de decisiones por hipótesis: apoyada dentro del dominio estudiado, refutada allí o inconclusa. La publicación incluirá los resultados negativos y las limitaciones de generalización. Hasta disponer de esos artefactos, SABI64 mantiene sus decisiones de rendimiento como hipótesis.
+
+## Fuentes primarias
+
+- **[LLVM-CODEGEN]** LLVM, *The LLVM Target-Independent Code Generator*, apartados sobre asignación y registros destruidos por llamadas.
+- **[LLVM-LANGREF]** LLVM, *Language Reference Manual*, convenciones y llamada `musttail`.
+- **[CLANG-ATTR]** Clang, *Attribute Reference*, `preserve_none`.
+- **[PERF-STAT]** Linux, documentación fuente de `perf stat`.
+- **[PERF-LIST]** Linux, documentación fuente de grupos y multiplexación de eventos.
+
+Las versiones concretas de estas herramientas y documentos se fijarán en cada experimento; los enlaces anteriores permiten consultar su documentación mantenida.
+
+[LLVM-CODEGEN]: https://llvm.org/docs/CodeGenerator.html#register-allocation
+[LLVM-LANGREF]: https://llvm.org/docs/LangRef.html#calling-conventions
+[CLANG-ATTR]: https://clang.llvm.org/docs/AttributeReference.html#preserve-none
+[PERF-STAT]: https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-stat.txt
+[PERF-LIST]: https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-list.txt

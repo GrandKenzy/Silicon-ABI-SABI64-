@@ -1,0 +1,17 @@
+{
+  "name": "sabi64-investigacion-lector",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Generador del lector HTML autónomo de la investigación SABI64",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node generar-html.mjs",
+    "check": "node generar-html.mjs --check"
+  },
+  "dependencies": {
+    "marked": "17.0.5"
+  }
+}
