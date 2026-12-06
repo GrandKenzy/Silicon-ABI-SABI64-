@@ -2,7 +2,7 @@
 
 El lector reúne la investigación Markdown en un único archivo, `../web/index.html`. El resultado incluye sus estilos y JavaScript, usa fuentes del sistema y se puede abrir sin servidor ni conexión. Las referencias externas requieren conexión cuando se visitan.
 
-La edición actual incluye los capítulos 00–12, la guía de lectura, la explicación de los ejemplos de ensamblador y la bibliografía. El código C, las salidas `.s` y sus metadatos permanecen como archivos enlazados del repositorio.
+La edición actual incluye los capítulos 00–13, la guía de lectura, la explicación de los ejemplos de ensamblador y la bibliografía. El código C, las salidas `.s` y sus metadatos permanecen como archivos enlazados del repositorio.
 
 **Fuente de verdad:** los documentos Markdown de `investigacion/`. No edites a mano el contenido generado en `web/index.html`.
 

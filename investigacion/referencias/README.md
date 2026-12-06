@@ -118,7 +118,7 @@ Los documentos con número de edición se identifican por esa edición. Las URLs
 
 **Autor corporativo:** LLVM Project. **Título:** *LLVM Language Reference Manual*. **Versión:** documentación web mantenida; no asociada aquí a una release inmutable. **Consulta:** 2026-12-06.
 
-**Secciones pertinentes:** *Calling Conventions*, instrucción `call`, `musttail` y atributos que afectan la ABI, incluido `sret`; tipos vectoriales y de puntero, `insertelement`, `extractelement`, `bitcast`, `ptrtoint`, `inttoptr`, `poison` y `freeze` para describir representaciones empaquetadas sin confundir transporte de bits y conversión numérica. **URL:** [manual del lenguaje intermedio](https://llvm.org/docs/LangRef.html#calling-conventions).
+**Secciones pertinentes:** *Calling Conventions*, instrucción `call`, `musttail` y atributos que afectan la ABI, incluidos `sret` y `byval`; atributos de parámetros `readonly`, `noalias` y `dereferenceable`; tipos vectoriales y de puntero, `insertelement`, `extractelement`, `bitcast`, `ptrtoint`, `inttoptr`, `poison` y `freeze` para describir representaciones empaquetadas sin confundir transporte de bits y conversión numérica. **URL:** [manual del lenguaje intermedio](https://llvm.org/docs/LangRef.html#calling-conventions).
 
 **Aporta:** condiciones de compatibilidad de llamadas y representación de atributos relevantes para un lowering correcto. **No demuestra:** que elegir una convención existente implemente una ABI propia, ni que los nombres internos de LLVM definan por sí solos un contrato público estable entre toolchains.
 
@@ -281,3 +281,19 @@ Los documentos con número de edición se identifican por esa edición. Las URLs
 **Secciones pertinentes:** `RetCC_X86Common`, cuya regla para `i64` enumera `RAX`, `RDX` y `RCX` y cuyo comentario permite más de dos resultados enteros para código que no requiere conformidad con la ABI externa; `RetCC_X86_64_Swift`, que define registros adicionales de retorno para esa convención. **URL:** [fuente oficial de las convenciones x86 de LLVM](https://github.com/llvm/llvm-project/blob/main/llvm/lib/Target/X86/X86CallingConv.td).
 
 **Aporta:** precedentes de lowering de retornos múltiples en GPR, incluidos contratos específicos como Swift. **No demuestra:** que tres resultados GPR formen parte del contrato System V de C, que cualquier frontend exponga directamente esas reglas ni que SABI64 ya esté implementada. La existencia de una regla interna no sustituye la definición completa de clasificación, preservación, llamadas y fronteras de la ABI propuesta.
+
+## LLVM-PASSES
+
+**Autor corporativo:** LLVM Project. **Título:** *LLVM's Analysis and Transform Passes*. **Versión:** documentación web mantenida; release y commit no fijados. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** `argpromotion`, promoción de argumentos por referencia de funciones internas elegibles, y `sroa`, descomposición de agregados y promoción de almacenamiento a valores SSA cuando es posible. **URL:** [catálogo oficial de pases](https://llvm.org/docs/Passes.html).
+
+**Aporta:** antecedentes de optimizaciones que pueden eliminar una representación de struct en memoria o sustituir una dirección por campos escalares. **No demuestra:** que todos los structs se transformen, que una frontera pública pueda cambiar su ABI unilateralmente ni que un umbral mencionado por la documentación sea óptimo para SABI64. Las condiciones y heurísticas deberán verificarse en la versión de compilador utilizada.
+
+## LLVM-ALIAS
+
+**Autor corporativo:** LLVM Project. **Título:** *LLVM Alias Analysis Infrastructure*. **Versión:** documentación web mantenida; release y commit no fijados. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** interfaces `alias` y `getModRefInfo`; respuestas `NoAlias`, `MayAlias`, `PartialAlias` y `MustAlias`; dependencias entre accesos y llamadas. **URL:** [documentación oficial de análisis de alias](https://llvm.org/docs/AliasAnalysis.html).
+
+**Aporta:** el papel de la información de alias y lectura/escritura al decidir qué transformaciones de memoria son válidas. **No demuestra:** una penalización temporal fija de los punteros, que todo acceso deba repetirse ni que `const` o un nombre de struct garanticen memoria disjunta. Los atributos concretos de argumentos se definen en [LLVM-LANGREF](#llvm-langref).

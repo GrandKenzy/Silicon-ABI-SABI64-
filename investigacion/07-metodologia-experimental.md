@@ -10,6 +10,8 @@ Este documento define cómo evaluar SABI64. No contiene resultados, aceleracione
 
 La [prioridad vigente del capítulo 12](12-perfil-base-dominios-y-energia.md) sitúa los retornos directos en la comparación principal y el empaquetado como alternativa secundaria. Las hipótesis H1–H4 siguen separando ubicación, preservación, restricciones de instrucciones e interoperabilidad; ninguna se considera demostrada por adoptar esa dirección.
 
+El [capítulo 13](13-cinco-vs-seis-argumentos-y-structs.md) conserva H6 como referencia y añade controles de cinco posiciones, cantidad de resultados y representación de structs. Estos contrastes cambian factores declarados; no modifican la exigencia de cantidades constantes de H1.
+
 La pregunta comprende al llamador, al llamado y, cuando corresponda, al adaptador de interoperabilidad. Reducir instrucciones en el prólogo no basta si el llamador necesita más derrames, movimientos o restauraciones. LLVM modela las llamadas mediante conjuntos de registros preservados y asigna valores virtuales a recursos finitos, introduciendo almacenamiento cuando hace falta. Ese modelo justifica observar el código completo alrededor de cada llamada. [LLVM-CODEGEN]
 
 La unidad principal será una carga ejecutada en una máquina y configuración concretas. Los microbenchmarks ayudarán a explicar mecanismos; las conclusiones de utilidad procederán también de cargas representativas. No se extrapolarán resultados de una microarquitectura a toda una ISA.
@@ -145,6 +147,23 @@ Se recogerán conjuntamente `tiempo / trabajo` y `delta_energia / trabajo`. Cada
 La frecuencia durante actividad, como `Bzy_MHz`, se distinguirá del promedio que incluye inactividad. Los intervalos muy cortos y las lecturas no atómicas limitan su interpretación; el TSC invariante no se tratará como frecuencia instantánea del núcleo. Una menor frecuencia o mayor potencia no bastan para concluir mayor tiempo o energía por trabajo. [LINUX-TURBOSTAT]
 
 El [capítulo 12](12-perfil-base-dominios-y-energia.md) detalla mecanismos, matriz y criterios. Si faltan contadores o resolución, se registrará esa limitación en lugar de inferir una mejora energética a partir del ensamblador.
+
+## 12. Comparación acotada de cinco posiciones y structs
+
+La campaña del [capítulo 13](13-cinco-vs-seis-argumentos-y-structs.md) separará las siguientes comparaciones. Cada camino deberá estar implementado y superar conformidad antes de medirlo; el primer prototipo con cero a dos resultados rechazará las firmas adicionales todavía no implementadas.
+
+| Comparación | Factor que se estudia | Control y costes incluidos |
+|---|---|---|
+| H6 frente a H5V | Seis o cinco posiciones de entrada | Mismas máscaras y resultados; contar la ruta del sexto componente cuando exista |
+| H5V frente a H5P | Volatilidad o preservación de `R13` | Cinco posiciones y mismos resultados; incluir conservación del callee y valores vivos del caller |
+| Máximo dos frente a tres resultados | Transporte directo de ternas o fallback completo | Mismo mapa y trabajo lógico; contar buffer, puntero implícito, preparación, consumo y exceso de entradas |
+| Struct por valor frente a puntero | Representación de la interfaz | Semántica compatible; separar objeto preexistente de temporal construido para llamar |
+
+Se registrará la distribución dinámica de posiciones efectivas de entrada en las llamadas restantes después de las optimizaciones, incluyendo receptor, entorno y puntero de resultado cuando correspondan. El número de parámetros de las declaraciones fuente no sustituye esa medida. Se relacionará con vidas a través de llamadas, uso de `R13`, spills y guardados/restauraciones observados.
+
+Los casos de cero a dos resultados sirven también como control: permitir un máximo de tres no exige un tercer valor vivo ni cambia por sí solo la máscara. Para ternas reales se observarán producción, coexistencia de resultados y campos consumidos; no se compararán trabajos lógicos distintos para atribuir una ventaja al límite de retorno.
+
+En structs se incluirán materialización, campos leídos, reutilización, vida y garantías justificadas de aliasing. Se distinguirán funciones cuya frontera sigue presente de aquellas eliminadas por inlining o especialización. H6 frente a H5P podrá medirse como diseño completo, sin atribuir su diferencia a una sola variable. La decisión se cerrará con el conjunto acotado de evidencias del capítulo 13 y los criterios de tiempo y energía ya definidos.
 
 ## Fuentes primarias
 

@@ -56,6 +56,12 @@ Otra distribución posible usa `R8–R11` para cuatro argumentos, cinco temporal
 
 La propuesta preliminar de doce GPR para argumentos queda retirada como elección predeterminada. Solo tendría sentido como control exploratorio posterior, con una pregunta independiente y suficiente capacidad de implementación.
 
+### Contrastes H5V y H5P
+
+El [capítulo 13](13-cinco-vs-seis-argumentos-y-structs.md) compara reducir a cinco posiciones `R8–R12` conservando `R13` como volátil (**H5V**) o convirtiéndolo en preservado (**H5P**). H5V mantiene nueve volátiles ordinarios: en una llamada H6 con hasta cinco posiciones, `R13` ya puede utilizarse como temporal. H5P cambia el equilibrio a ocho volátiles y seis preservados; su utilidad depende de los valores vivos del caller y del uso del registro en el callee.
+
+Son controles adicionales que cambian el presupuesto de entrada o la preservación. No sustituyen H1 ni su comparación con cantidades constantes. La recomendación actual mantiene H6 como referencia; los presupuestos completos y los costes del sexto componente figuran en el capítulo 13.
+
 ## 4. Separar el experimento vectorial
 
 La tabla siguiente conserva un diseño de control de ubicación con ocho posiciones vectoriales. **No es el presupuesto adoptado del perfil base.** Su uso exigiría justificar ese contraste y completar la regla de firmas mixtas; no se deducen ocho posiciones adicionales por adoptar SIMD de primera clase. Dentro de este control se mantendrían iguales anchura, cantidad y volatilidad:
@@ -95,6 +101,8 @@ El candidato principal de retornos enteros reutiliza `R8/R9/R10`, sin añadir re
 
 El transporte empaquetado en 128/256 bits se conserva como alternativa secundaria, sin mezclar inicialmente representación y ubicación alta. El [capítulo 10](10-retornos-empaquetados.md) distingue capacidad, formación, consumo y memoria; el [capítulo 11](11-ideas-y-agenda-de-experimentos.md) define las hipótesis R1–R5. Esas alternativas no obligan al camino escalar a realizar transferencias GPR↔SIMD.
 
+El [análisis de dos frente a tres resultados](13-cinco-vs-seis-argumentos-y-structs.md) recomienda implementar primero cero, uno o dos resultados GPR y rechazar explícitamente las firmas aún no implementadas. El máximo de tres permanece como referencia de diseño: `R10` ya es volátil y permitir un tercer resultado no obliga a producirlo en otras firmas. Esta etapa del prototipo no establece una ABI de dos resultados ni un fallback provisional que deba conservarse como contrato estable.
+
 La clasificación de firmas deberá incluir los valores implícitos:
 
 | Valor | Pregunta pendiente |
@@ -122,6 +130,8 @@ El prototipo debe comenzar con una lista acotada de firmas, con reglas determini
 | Variádicos | Exclusión inicial explícita o descriptor tipado especificado |
 
 No inferimos que un `struct` sea un vector por coincidir en tamaño. Su representación y operaciones pueden requerir otro tratamiento.
+
+Un struct lógico tampoco obliga al paso por puntero. Su semántica y transporte se definirán por separado; se compararán objetos preexistentes y temporales construidos para la llamada. El [capítulo 13](13-cinco-vs-seis-argumentos-y-structs.md) explica cómo materialización, accesos, aliasing y reutilización condicionan esa elección.
 
 ## 8. Regla de implementación
 

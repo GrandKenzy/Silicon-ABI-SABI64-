@@ -226,7 +226,7 @@ td code, th code { font-size: .92em; }
       <div class="search-tools" data-js-only hidden>
         <label for="search-input">Buscar en el documento</label>
         <div class="search-field"><input id="search-input" type="search" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Registro, tema o decisión…" aria-describedby="search-status"><button id="clear-search" type="button" aria-label="Limpiar búsqueda" disabled>×</button></div>
-        <p id="search-status" class="search-status" role="status" aria-live="polite">16 documentos disponibles.</p>
+        <p id="search-status" class="search-status" role="status" aria-live="polite">17 documentos disponibles.</p>
       </div>
       <details class="contents" id="contents" open>
         <summary>Contenido <span aria-hidden="true">⌄</span></summary>
@@ -244,6 +244,7 @@ td code, th code { font-size: .92em; }
 <li data-nav-item><a href="#cap-retornos-empaquetados" data-chapter-link><span class="toc-number" aria-hidden="true">10</span><span>Retornos empaquetados</span></a></li>
 <li data-nav-item><a href="#cap-ideas-y-experimentos" data-chapter-link><span class="toc-number" aria-hidden="true">11</span><span>Ideas y experimentos</span></a></li>
 <li data-nav-item><a href="#cap-perfil-base-dominios-y-energia" data-chapter-link><span class="toc-number" aria-hidden="true">12</span><span>Perfil base, dominios y energía</span></a></li>
+<li data-nav-item><a href="#cap-cinco-vs-seis-argumentos-y-structs" data-chapter-link><span class="toc-number" aria-hidden="true">13</span><span>Cinco o seis argumentos y structs</span></a></li>
 <li data-nav-item><a href="#cap-ejemplos-retornos" data-chapter-link><span class="toc-number" aria-hidden="true">E</span><span>Ejemplos de ensamblador</span></a></li>
 <li data-nav-item><a href="#cap-referencias" data-chapter-link><span class="toc-number" aria-hidden="true">↗</span><span>Referencias</span></a></li></ol></nav>
       </details>
@@ -258,7 +259,7 @@ td code, th code { font-size: .92em; }
         <h1>Diseñar desde<br>el hardware.</h1>
         <p class="lead">Registros, convenciones de llamada y un método para poner las decisiones a prueba.</p>
         <p class="research-status"><span class="status-dot" aria-hidden="true"></span>Borrador de investigación · Sin benchmarks ejecutados</p>
-        <div class="document-facts"><span>16 documentos</span><span>Fuentes primarias</span><span>Hipótesis verificables</span></div>
+        <div class="document-facts"><span>17 documentos</span><span>Fuentes primarias</span><span>Hipótesis verificables</span></div>
       </header>
       <noscript><p class="no-script">Puedes leer todos los capítulos y usar el índice sin JavaScript. Para buscar en el texto utiliza la búsqueda del navegador; para imprimir, su menú de impresión.</p></noscript>
       <section class="empty-state" id="empty-state" aria-labelledby="empty-heading" hidden>
@@ -270,11 +271,12 @@ td code, th code { font-size: .92em; }
       <div id="chapters"><article class="chapter" id="cap-inicio" data-chapter data-title="Investigación de Silicon ABI · SABI64" aria-label="Guía de lectura">
   <div class="chapter-meta"><span>Antes de comenzar</span><span>README.md</span></div>
   <div class="chapter-content"><h2 id="cap-inicio--investigación-de-silicon-abi--sabi64">Investigación de Silicon ABI · SABI64</h2>
-<p><strong>Versión documental:</strong> 0.3 · <strong>Fecha:</strong> 2026-12-06 · <strong>Estado:</strong> borrador de investigación.</p>
+<p><strong>Versión documental:</strong> 0.4 · <strong>Fecha:</strong> 2026-12-06 · <strong>Estado:</strong> borrador de investigación.</p>
 <h3 id="cap-inicio--propósito">Propósito</h3>
 <p>Construir una base argumentada y reproducible para una tesis sobre convenciones de llamada y aprovechamiento de registros. La meta es reducir el coste total de llamadas y cálculos bajo cargas definidas, manteniendo explícitos los requisitos del hardware, del sistema operativo y de las herramientas.</p>
 <p>La dirección del proyecto es <strong>usar mejor los registros, sin convertir el aumento de argumentos en el objetivo de la ABI</strong>. Se estudiarán posiciones altas para argumentos, disponibilidad de registros con operandos implícitos, preservación vectorial completa e interoperabilidad mediante fronteras definidas.</p>
 <p>La prioridad vigente se concreta en el <a href="#cap-perfil-base-dominios-y-energia">capítulo 12</a>: seis posiciones en el primer subconjunto de argumentos enteros, hasta tres componentes de resultado en total clasificados por banco y evaluación de transferencias, frecuencia y energía. El empaquetado de tuplas queda como alternativa secundaria; los mapas previos de ocho posiciones son controles comparativos y no un presupuesto adoptado para la base.</p>
+<p>El <a href="#cap-cinco-vs-seis-argumentos-y-structs">capítulo 13</a> compara cinco frente a seis posiciones y dos frente a tres resultados, incluyendo structs por puntero. Recomienda conservar H6 y la capacidad de tres resultados, comenzar el prototipo con cero a dos y medir la variante de cinco que añade un preservado. El análisis distingue una recomendación de ingeniería de una superioridad medida.</p>
 <p>Esta entrega contiene investigación documental, diseño de experimentos e inspección reproducible de ensamblador generado bajo una ABI existente. <strong>No contiene benchmarks ejecutados, resultados de conformidad binaria de SABI64 ni una especificación normativa final.</strong></p>
 <h3 id="cap-inicio--recorrido-de-lectura">Recorrido de lectura</h3>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
@@ -349,6 +351,11 @@ td code, th code { font-size: .92em; }
 <td><a href="#cap-perfil-base-dominios-y-energia">12 · Perfil base y energía</a></td>
 <td>Seis argumentos, retornos por clase, dominios y medición energética</td>
 <td>¿Cómo reducir adaptación y anchura innecesaria sin añadir mecanismos complejos?</td>
+</tr>
+<tr>
+<td><a href="#cap-cinco-vs-seis-argumentos-y-structs">13 · Cinco o seis argumentos y structs</a></td>
+<td>Comparación H6/H5, dos o tres retornos, representación de structs y recomendación</td>
+<td>¿Qué cambio aporta una ventaja estructural y qué necesita medición?</td>
 </tr>
 <tr>
 <td><a href="#cap-referencias">Referencias</a></td>
@@ -1248,6 +1255,9 @@ td code, th code { font-size: .92em; }
 <h4 id="cap-diseno-de-convencion--variante-exploratoria-h4">Variante exploratoria H4</h4>
 <p>Otra distribución posible usa <code>R8–R11</code> para cuatro argumentos, cinco temporales bajos y cinco preservados ordinarios. Cabe en el presupuesto, pero cambia la cantidad de argumentos y puede aumentar el paso por pila. Se conserva como experimento secundario; no entra en la comparación principal de presupuesto constante.</p>
 <p>La propuesta preliminar de doce GPR para argumentos queda retirada como elección predeterminada. Solo tendría sentido como control exploratorio posterior, con una pregunta independiente y suficiente capacidad de implementación.</p>
+<h4 id="cap-diseno-de-convencion--contrastes-h5v-y-h5p">Contrastes H5V y H5P</h4>
+<p>El <a href="#cap-cinco-vs-seis-argumentos-y-structs">capítulo 13</a> compara reducir a cinco posiciones <code>R8–R12</code> conservando <code>R13</code> como volátil (<strong>H5V</strong>) o convirtiéndolo en preservado (<strong>H5P</strong>). H5V mantiene nueve volátiles ordinarios: en una llamada H6 con hasta cinco posiciones, <code>R13</code> ya puede utilizarse como temporal. H5P cambia el equilibrio a ocho volátiles y seis preservados; su utilidad depende de los valores vivos del caller y del uso del registro en el callee.</p>
+<p>Son controles adicionales que cambian el presupuesto de entrada o la preservación. No sustituyen H1 ni su comparación con cantidades constantes. La recomendación actual mantiene H6 como referencia; los presupuestos completos y los costes del sexto componente figuran en el capítulo 13.</p>
 <h3 id="cap-diseno-de-convencion--4-separar-el-experimento-vectorial">4. Separar el experimento vectorial</h3>
 <p>La tabla siguiente conserva un diseño de control de ubicación con ocho posiciones vectoriales. <strong>No es el presupuesto adoptado del perfil base.</strong> Su uso exigiría justificar ese contraste y completar la regla de firmas mixtas; no se deducen ocho posiciones adicionales por adoptar SIMD de primera clase. Dentro de este control se mantendrían iguales anchura, cantidad y volatilidad:</p>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
@@ -1329,6 +1339,7 @@ td code, th code { font-size: .92em; }
 <p>Reutilizar el comienzo de los bancos de argumentos para resultados es una <strong>propuesta</strong>, no una condición de los primeros experimentos. La comparación inicial de ubicación de argumentos mantendrá las ubicaciones de resultados constantes o las declarará como un factor separado. De otro modo se mezclarían dos transformaciones.</p>
 <p>El candidato principal de retornos enteros reutiliza <code>R8/R9/R10</code>, sin añadir reservas al presupuesto H6. El control <code>RAX/RDX/RCX</code> permitirá estudiar movimientos dentro del mismo banco con argumentos y preservación constantes. Los resultados mixtos se clasifican por clase y con un máximo total de tres componentes, según <a href="#cap-perfil-base-dominios-y-energia">12 · Perfil base</a>.</p>
 <p>El transporte empaquetado en 128/256 bits se conserva como alternativa secundaria, sin mezclar inicialmente representación y ubicación alta. El <a href="#cap-retornos-empaquetados">capítulo 10</a> distingue capacidad, formación, consumo y memoria; el <a href="#cap-ideas-y-experimentos">capítulo 11</a> define las hipótesis R1–R5. Esas alternativas no obligan al camino escalar a realizar transferencias GPR↔SIMD.</p>
+<p>El <a href="#cap-cinco-vs-seis-argumentos-y-structs">análisis de dos frente a tres resultados</a> recomienda implementar primero cero, uno o dos resultados GPR y rechazar explícitamente las firmas aún no implementadas. El máximo de tres permanece como referencia de diseño: <code>R10</code> ya es volátil y permitir un tercer resultado no obliga a producirlo en otras firmas. Esta etapa del prototipo no establece una ABI de dos resultados ni un fallback provisional que deba conservarse como contrato estable.</p>
 <p>La clasificación de firmas deberá incluir los valores implícitos:</p>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
 <thead>
@@ -1400,6 +1411,7 @@ td code, th code { font-size: .92em; }
 </tbody></table>
 </div>
 <p>No inferimos que un <code>struct</code> sea un vector por coincidir en tamaño. Su representación y operaciones pueden requerir otro tratamiento.</p>
+<p>Un struct lógico tampoco obliga al paso por puntero. Su semántica y transporte se definirán por separado; se compararán objetos preexistentes y temporales construidos para la llamada. El <a href="#cap-cinco-vs-seis-argumentos-y-structs">capítulo 13</a> explica cómo materialización, accesos, aliasing y reutilización condicionan esa elección.</p>
 <h3 id="cap-diseno-de-convencion--8-regla-de-implementación">8. Regla de implementación</h3>
 <p>La preferencia por registros altos se aplica al contrato de frontera. Dentro del cuerpo, el asignador podrá elegir ubicaciones según vida de valores, alias y restricciones de instrucciones. Una interfaz pública no cambiará de mapa según la presión de una llamada aislada; caller y callee deben coincidir <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a>.</p>
 <p>No habrá un identificador estable de SABI64 ni una promesa de compatibilidad binaria hasta completar clasificación, preservación, pila, llamadas indirectas y validación. El registro de decisiones conserva las elecciones ya aceptadas y las pendientes <a href="#cap-decisiones-y-preguntas">09 · Decisiones</a>.</p>
@@ -1672,6 +1684,7 @@ td code, th code { font-size: .92em; }
 <h3 id="cap-metodologia-experimental--1-pregunta-de-investigación-y-alcance">1. Pregunta de investigación y alcance</h3>
 <p>¿Conservar seis posiciones de argumentos y devolver hasta tres componentes escalares en sus bancos naturales reduce el tiempo y la energía por trabajo, al evitar adaptación innecesaria, bajo las cargas objetivo de SABI64?</p>
 <p>La <a href="#cap-perfil-base-dominios-y-energia">prioridad vigente del capítulo 12</a> sitúa los retornos directos en la comparación principal y el empaquetado como alternativa secundaria. Las hipótesis H1–H4 siguen separando ubicación, preservación, restricciones de instrucciones e interoperabilidad; ninguna se considera demostrada por adoptar esa dirección.</p>
+<p>El <a href="#cap-cinco-vs-seis-argumentos-y-structs">capítulo 13</a> conserva H6 como referencia y añade controles de cinco posiciones, cantidad de resultados y representación de structs. Estos contrastes cambian factores declarados; no modifican la exigencia de cantidades constantes de H1.</p>
 <p>La pregunta comprende al llamador, al llamado y, cuando corresponda, al adaptador de interoperabilidad. Reducir instrucciones en el prólogo no basta si el llamador necesita más derrames, movimientos o restauraciones. LLVM modela las llamadas mediante conjuntos de registros preservados y asigna valores virtuales a recursos finitos, introduciendo almacenamiento cuando hace falta. Ese modelo justifica observar el código completo alrededor de cada llamada. <a href="https://llvm.org/docs/CodeGenerator.html#register-allocation" rel="noopener noreferrer">LLVM-CODEGEN</a></p>
 <p>La unidad principal será una carga ejecutada en una máquina y configuración concretas. Los microbenchmarks ayudarán a explicar mecanismos; las conclusiones de utilidad procederán también de cargas representativas. No se extrapolarán resultados de una microarquitectura a toda una ISA.</p>
 <h3 id="cap-metodologia-experimental--2-hipótesis-falsables">2. Hipótesis falsables</h3>
@@ -1807,6 +1820,41 @@ td code, th code { font-size: .92em; }
 <p>Se recogerán conjuntamente <code>tiempo / trabajo</code> y <code>delta_energia / trabajo</code>. Cada lectura de energía identificará su dominio —por ejemplo, paquete—, intervalo, rango y tratamiento de desbordamientos. La energía de paquete no se atribuirá automáticamente al proceso. Se usarán lotes suficientes para la resolución del contador y se registrará actividad ajena. La potencia media se derivará de energía y duración cuando corresponda. <a href="#cap-referencias--linux-powercap">LINUX-POWERCAP</a></p>
 <p>La frecuencia durante actividad, como <code>Bzy_MHz</code>, se distinguirá del promedio que incluye inactividad. Los intervalos muy cortos y las lecturas no atómicas limitan su interpretación; el TSC invariante no se tratará como frecuencia instantánea del núcleo. Una menor frecuencia o mayor potencia no bastan para concluir mayor tiempo o energía por trabajo. <a href="#cap-referencias--linux-turbostat">LINUX-TURBOSTAT</a></p>
 <p>El <a href="#cap-perfil-base-dominios-y-energia">capítulo 12</a> detalla mecanismos, matriz y criterios. Si faltan contadores o resolución, se registrará esa limitación en lugar de inferir una mejora energética a partir del ensamblador.</p>
+<h3 id="cap-metodologia-experimental--12-comparación-acotada-de-cinco-posiciones-y-structs">12. Comparación acotada de cinco posiciones y structs</h3>
+<p>La campaña del <a href="#cap-cinco-vs-seis-argumentos-y-structs">capítulo 13</a> separará las siguientes comparaciones. Cada camino deberá estar implementado y superar conformidad antes de medirlo; el primer prototipo con cero a dos resultados rechazará las firmas adicionales todavía no implementadas.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Comparación</th>
+<th>Factor que se estudia</th>
+<th>Control y costes incluidos</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>H6 frente a H5V</td>
+<td>Seis o cinco posiciones de entrada</td>
+<td>Mismas máscaras y resultados; contar la ruta del sexto componente cuando exista</td>
+</tr>
+<tr>
+<td>H5V frente a H5P</td>
+<td>Volatilidad o preservación de <code>R13</code></td>
+<td>Cinco posiciones y mismos resultados; incluir conservación del callee y valores vivos del caller</td>
+</tr>
+<tr>
+<td>Máximo dos frente a tres resultados</td>
+<td>Transporte directo de ternas o fallback completo</td>
+<td>Mismo mapa y trabajo lógico; contar buffer, puntero implícito, preparación, consumo y exceso de entradas</td>
+</tr>
+<tr>
+<td>Struct por valor frente a puntero</td>
+<td>Representación de la interfaz</td>
+<td>Semántica compatible; separar objeto preexistente de temporal construido para llamar</td>
+</tr>
+</tbody></table>
+</div>
+<p>Se registrará la distribución dinámica de posiciones efectivas de entrada en las llamadas restantes después de las optimizaciones, incluyendo receptor, entorno y puntero de resultado cuando correspondan. El número de parámetros de las declaraciones fuente no sustituye esa medida. Se relacionará con vidas a través de llamadas, uso de <code>R13</code>, spills y guardados/restauraciones observados.</p>
+<p>Los casos de cero a dos resultados sirven también como control: permitir un máximo de tres no exige un tercer valor vivo ni cambia por sí solo la máscara. Para ternas reales se observarán producción, coexistencia de resultados y campos consumidos; no se compararán trabajos lógicos distintos para atribuir una ventaja al límite de retorno.</p>
+<p>En structs se incluirán materialización, campos leídos, reutilización, vida y garantías justificadas de aliasing. Se distinguirán funciones cuya frontera sigue presente de aquellas eliminadas por inlining o especialización. H6 frente a H5P podrá medirse como diseño completo, sin atribuir su diferencia a una sola variable. La decisión se cerrará con el conjunto acotado de evidencias del capítulo 13 y los criterios de tiempo y energía ya definidos.</p>
 <h3 id="cap-metodologia-experimental--fuentes-primarias">Fuentes primarias</h3>
 <ul>
 <li><strong><a href="https://llvm.org/docs/CodeGenerator.html#register-allocation" rel="noopener noreferrer">LLVM-CODEGEN</a></strong> LLVM, <em>The LLVM Target-Independent Code Generator</em>, apartados sobre asignación y registros destruidos por llamadas.</li>
@@ -1860,8 +1908,8 @@ td code, th code { font-size: .92em; }
 </tr>
 <tr>
 <td>3 · Prototipo</td>
-<td>Generación de llamadas/retornos y adaptadores mínimos</td>
-<td>Produce programas para el subconjunto y rechaza los casos no soportados</td>
+<td>Generación inicial de llamadas, cero a dos resultados GPR y adaptadores mínimos</td>
+<td>Produce programas para el subconjunto y rechaza explícitamente las firmas aún no implementadas</td>
 <td>Pendiente</td>
 </tr>
 <tr>
@@ -1928,6 +1976,7 @@ td code, th code { font-size: .92em; }
 </tbody></table>
 </div>
 <p>Los mapas previos de ocho posiciones GPR/SIMD permanecen como controles comparativos. No definen el presupuesto de la base. La preferencia por registros altos tampoco cierra su identidad antes de medir los costes de movimientos, preservación y operandos fijados.</p>
+<p>La recomendación comparativa del <a href="#cap-cinco-vs-seis-argumentos-y-structs">capítulo 13</a> mantiene H6 y hasta tres resultados GPR como referencia de diseño. Implementar inicialmente cero a dos resultados es una etapa, no una selección definitiva contra las ternas. H5V y H5P serán controles adicionales; los structs se admitirán por su semántica y se evaluará su transporte, sin imponer un contenedor por puntero para reducir la aridad visible.</p>
 <p>Antes de escribir un identificador ABI estable se cerrarán:</p>
 <ul>
 <li>ISA y extensiones requeridas, con detección de capacidades utilizables.</li>
@@ -1952,6 +2001,7 @@ td code, th code { font-size: .92em; }
 <h3 id="cap-hoja-de-ruta--5-próximo-paso-operativo">5. Próximo paso operativo</h3>
 <p>El siguiente documento normativo experimental será una especificación del subconjunto de firmas del primer perfil, derivada de <a href="#cap-diseno-de-convencion">04 · Diseño</a> y de la prioridad del <a href="#cap-perfil-base-dominios-y-energia">capítulo 12</a>. Debe concretar seis posiciones para el subconjunto entero/puntero y hasta tres resultados en total, asignados por clase, sin exigir empaquetado ni 256/512 bits para esos escalares. Las firmas mixtas de argumentos se excluirán del subconjunto hasta cerrar su presupuesto, sin impedir estudiar resultados mixtos con reglas explícitas.</p>
 <p>La especificación debe preceder al backend y a las pruebas de conformidad. La construcción se guiará por la <a href="#cap-metodologia-experimental">metodología</a> y por las preguntas abiertas del <a href="#cap-decisiones-y-preguntas">registro de decisiones</a>. Ninguna de estas decisiones de prioridad sustituye la selección medida de registros ni constituye una ABI estable.</p>
+<p>El alcance inicial de implementación será entero/puntero y de cero a dos resultados GPR. Las firmas aún no implementadas se rechazarán; no se publicará para ellas una representación provisional que después cambie silenciosamente. Antes de estabilidad se resolverán las ternas y las extensiones de tipos. Para elegir entre los candidatos bastará centrar la siguiente campaña en aridad dinámica con parámetros implícitos, vidas y uso de <code>R13</code>, consumo de ternas y structs preexistentes frente a temporales, como delimita el <a href="#cap-cinco-vs-seis-argumentos-y-structs">capítulo 13</a>.</p>
 </div>
   <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
 </article>
@@ -2103,9 +2153,34 @@ td code, th code { font-size: .92em; }
 <td>Fallback candidato; detalles pendientes</td>
 <td>Evita añadir un séptimo argumento oculto o reservar permanentemente otro registro</td>
 </tr>
+<tr>
+<td>D023</td>
+<td>Mantener H6 y hasta tres resultados GPR como referencia frente a H5</td>
+<td>Recomendación de ingeniería; no selección medida</td>
+<td>Retirar una posición volátil no crea capacidad para las llamadas de hasta cinco posiciones; H5V y H5P siguen como controles</td>
+</tr>
+<tr>
+<td>D024</td>
+<td>Implementar primero cero a dos resultados GPR y rechazar firmas todavía no implementadas</td>
+<td>Recomendación para el prototipo</td>
+<td>Separa capacidad prevista de soporte inicial y evita convertir un fallback provisional en legado</td>
+</tr>
+<tr>
+<td>D025</td>
+<td>Separar structs lógicos, semántica y transporte</td>
+<td>Criterio de comparación</td>
+<td>El puntero puede ser apropiado para contextos existentes; un temporal construido para llamar introduce otros costes que deben incluirse</td>
+</tr>
+<tr>
+<td>D026</td>
+<td>Evaluar por separado límite de entrada, preservación de <code>R13</code>, retornos y representación</td>
+<td>Criterio metodológico</td>
+<td>H6/H5V, H5V/H5P y dos/tres resultados responden preguntas diferentes; no modifican el control de cantidades de H1</td>
+</tr>
 </tbody></table>
 </div>
 <p>Las entradas D016–D022 se incorporan en esta revisión del 2026-12-06 y se desarrollan en el <a href="#cap-perfil-base-dominios-y-energia">capítulo 12</a>. Se reconsiderarán mediante los criterios preregistrados de tiempo, energía y regresión de la <a href="#cap-metodologia-experimental">metodología</a>. Las identidades de registros y los contratos aún incompletos no quedan fijados por estas decisiones de prioridad.</p>
+<p>D023–D026 registran la comparación del <a href="#cap-cinco-vs-seis-argumentos-y-structs">capítulo 13</a>, también del 2026-12-06. La propuesta de cinco argumentos no se registra como adopción del proyecto; la recomendación conserva H6 y define qué evidencia podría cambiarla. No hay ABI estable ni prototipo conforme.</p>
 <h3 id="cap-decisiones-y-preguntas--2-rectificaciones-y-precisiones-de-diseño">2. Rectificaciones y precisiones de diseño</h3>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
 <thead>
@@ -2173,6 +2248,18 @@ td code, th code { font-size: .92em; }
 <tr>
 <td>Una posición de retorno sin resultado válido queda preservada</td>
 <td>Rechazado en el candidato: la firma define resultados y la máscara de llamada define clobbers; no se exige inicializar posiciones no utilizadas</td>
+</tr>
+<tr>
+<td>Reducir de seis a cinco argumentos libera siempre un temporal</td>
+<td>Precisado: con <code>R13</code> volátil, H6 ya permite usarlo como temporal cuando no transporta un argumento; preservarlo sí cambia el reparto</td>
+</tr>
+<tr>
+<td>Permitir tres retornos obliga a todas las funciones a ocupar tres registros de resultado</td>
+<td>Precisado: las firmas con cero a dos no producen un tercero; una terna real sí exige sus tres valores disponibles al retornar</td>
+</tr>
+<tr>
+<td>Pasar un puntero a un struct elimina el coste de transportar sus campos</td>
+<td>Precisado: los campos siguen en el objeto; se deben incluir materialización, accesos, aliasing y reutilización según el caso</td>
 </tr>
 </tbody></table>
 </div>
@@ -2297,9 +2384,30 @@ td code, th code { font-size: .92em; }
 <td>¿Qué bits válidos, reglas FP y tipos vectoriales reales admite el primer contrato de resultados?</td>
 <td>Clasificación completa de hasta tres componentes totales, sin contar dos veces vistas solapadas ni convertir candidatos en reglas implícitas</td>
 </tr>
+<tr>
+<td>Q023</td>
+<td>¿Cuántas llamadas efectivas requieren una sexta posición contando parámetros implícitos?</td>
+<td>Distribución dinámica después de optimizaciones y coste de la ruta excedente en H5V</td>
+</tr>
+<tr>
+<td>Q024</td>
+<td>¿Cuándo compensa preservar <code>R13</code> en H5P?</td>
+<td>Vidas del caller, uso del registro por el callee y coste total frente a H5V</td>
+</tr>
+<tr>
+<td>Q025</td>
+<td>¿Qué ternas se producen y qué campos se consumen?</td>
+<td>Comparación de tres GPR con fallback completo, incluyendo su puntero dentro del presupuesto de entrada</td>
+</tr>
+<tr>
+<td>Q026</td>
+<td>¿Qué structs ya existen y cuáles se construyen para agrupar argumentos?</td>
+<td>Preparación y accesos incluidos, vida, aliasing, reutilización y frontera realmente presente</td>
+</tr>
 </tbody></table>
 </div>
 <p>Q012–Q016 conservan la agenda de empaquetado y especialización como investigación secundaria. Q017–Q022 se añaden el 2026-12-06 para concretar el perfil base y su evaluación; no implican que ya exista evidencia experimental.</p>
+<p>Q023–Q026 delimitan la siguiente comparación del capítulo 13. No requieren ampliar el catálogo de ideas antes de completar el subconjunto y observar esos casos.</p>
 <h3 id="cap-decisiones-y-preguntas--4-cómo-registrar-una-decisión-nueva">4. Cómo registrar una decisión nueva</h3>
 <p>Una entrada deberá contener ID, fecha, problema, alternativas, evidencia disponible, elección y criterio de reconsideración. Si se modifica una decisión, se conserva su antecedente y se explica el motivo. Las hipótesis no se cierran como aceptadas solo por coherencia teórica.</p>
 <p>Los hechos documentales se registran en <a href="../datos/registro-de-evidencia.csv">datos/registro-de-evidencia.csv</a>. Las conclusiones empíricas futuras deberán incluir referencias a experimento, variante y artefactos brutos.</p>
@@ -2648,6 +2756,7 @@ segundo_del_par:
 <p><strong>Fecha:</strong> 2026-12-06.</p>
 <h3 id="cap-perfil-base-dominios-y-energia--1-prioridad-vigente">1. Prioridad vigente</h3>
 <p>El proyecto fija como dirección conservar <strong>seis posiciones de argumentos</strong> y permitir <strong>dos o tres resultados directos</strong>, evitando transferencias entre bancos y anchuras que el trabajo no justifique. La meta es reducir adaptación, instrucciones y dependencias impuestas por la convención, junto con su coste energético y posibles efectos sobre frecuencia.</p>
+<p>La comparación posterior del <a href="#cap-cinco-vs-seis-argumentos-y-structs">capítulo 13</a> conserva esta referencia frente a cinco argumentos. Distingue la capacidad de tres resultados del alcance del primer prototipo, que se recomienda comenzar con cero a dos, y analiza el coste de agrupar campos detrás de un puntero.</p>
 <p>Para hacer verificable esta primera iteración, el caso principal se acota a seis argumentos enteros o punteros ordinarios de 64 bits en x86-64. Las firmas mixtas necesitan una regla adicional sobre cómo se cuenta su presupuesto; no se interpreta esta decisión como aprobación de seis GPR más ocho posiciones FP. Los mapas de ocho posiciones de capítulos anteriores se conservan como controles comparativos, no como presupuesto adoptado para la base SABI64.</p>
 <p>Los resultados escalares se transportarán por su clase: enteros y punteros en GPR, FP escalar en su banco FP/SIMD. La tupla lógica conserva sus campos sin obligación de construir un vector. Los tipos vectoriales reales mantienen su propia clase. El empaquetado de los capítulos <a href="#cap-retornos-empaquetados">10</a> y <a href="#cap-ideas-y-experimentos">11</a> pasa a ser una alternativa secundaria que debe justificar sus conversiones.</p>
 <p>El contrato limita las posiciones y obligaciones de la frontera. No prohíbe al asignador utilizar otros registros disponibles dentro de la función: hacerlo podría provocar derrames artificiales. «No usar todos los registros para argumentos» y «no permitir que el cuerpo use registros libres» son decisiones diferentes.</p>
@@ -2848,6 +2957,307 @@ ret
 </div>
   <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
 </article>
+<article class="chapter" id="cap-cinco-vs-seis-argumentos-y-structs" data-chapter data-title="13 · Cinco frente a seis argumentos, dos frente a tres retornos y structs" aria-label="Cinco o seis argumentos y structs">
+  <div class="chapter-meta"><span>Capítulo 13</span><span>13-cinco-vs-seis-argumentos-y-structs.md</span></div>
+  <div class="chapter-content"><h2 id="cap-cinco-vs-seis-argumentos-y-structs--13--cinco-frente-a-seis-argumentos-dos-frente-a-tres-retornos-y-structs">13 · Cinco frente a seis argumentos, dos frente a tres retornos y structs</h2>
+<p><strong>Estado:</strong> análisis comparativo y recomendación de diseño. No hay implementación conforme ni mediciones que establezcan una opción universalmente óptima.</p>
+<p><strong>Fecha:</strong> 2026-12-06.</p>
+<h3 id="cap-cinco-vs-seis-argumentos-y-structs--1-recomendación-actual">1. Recomendación actual</h3>
+<p>Mantener <strong>hasta seis posiciones de argumentos enteros/punteros y hasta tres resultados GPR de 64 bits</strong> como referencia de diseño. Implementar inicialmente <strong>cero, uno o dos resultados</strong> es una etapa razonable del prototipo. Los resultados FP/SIMD conservarán su tratamiento por clase cuando se amplíe el subconjunto.</p>
+<p>La propuesta de cinco argumentos se conserva como contraste, distinguiendo dos casos: convertir la sexta posición en un temporal volátil o convertirla en un registro preservado. El segundo cambia una obligación útil del contrato; el primero no añade capacidad de temporales en las llamadas que ya usan cinco posiciones o menos.</p>
+<p>Promover structs y descriptores por razones semánticas es compatible con ese diseño. Pasarlos por puntero conviene evaluarlo según el origen, uso y vida de los datos; no se impondrá como solución general para reducir el número visible de argumentos.</p>
+<p>Esta recomendación mantiene la referencia del <a href="#cap-perfil-base-dominios-y-energia">capítulo 12</a>. No selecciona definitivamente las identidades de registros ni afirma una mejora medida. La comparación ya publicada es de seis argumentos y hasta tres resultados; dos resultados son un subconjunto, no una ampliación desde un límite previo de uno.</p>
+<h3 id="cap-cinco-vs-seis-argumentos-y-structs--2-separar-las-decisiones">2. Separar las decisiones</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Decisión</th>
+<th>Qué cambia</th>
+<th>Qué no se deduce de ella</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Seis o cinco posiciones de entrada</td>
+<td>Ubicaciones disponibles en la frontera y paso del exceso</td>
+<td>Que aparezca un registro físico nuevo</td>
+</tr>
+<tr>
+<td>Volatilidad de la posición retirada</td>
+<td>Quién protege un valor vivo a través de la llamada</td>
+<td>Que reducir argumentos siempre reduzca spills</td>
+</tr>
+<tr>
+<td>Dos o tres resultados directos</td>
+<td>Firmas admitidas y necesidad de fallback</td>
+<td>Que todas las funciones deban producir el máximo</td>
+</tr>
+<tr>
+<td>Struct por valor o por puntero</td>
+<td>Semántica, representación y acceso a campos</td>
+<td>Que todos los campos se transporten gratis</td>
+</tr>
+<tr>
+<td>Tipos admitidos por GPR</td>
+<td>Subconjunto entero/puntero</td>
+<td>Que FP y vectores deban abandonar su banco natural</td>
+</tr>
+</tbody></table>
+</div>
+<p>Un único experimento que cambie las cinco decisiones no identifica cuál causa una mejora. Las máscaras de llamada deben declararse: LLVM representa los registros preservados mediante una máscara y trata los restantes como destruidos por la llamada. <a href="#cap-referencias--llvm-codegen">LLVM-CODEGEN</a></p>
+<h3 id="cap-cinco-vs-seis-argumentos-y-structs--3-presupuesto-de-cinco-argumentos">3. Presupuesto de cinco argumentos</h3>
+<p>Se conserva el supuesto inicial de apartar <code>RSP/RBP</code>. Las categorías disjuntas de cada columna suman dieciséis. <code>H5V</code> y <code>H5P</code> son nombres de experimentos de este proyecto, no identificadores ABI estables.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Papel</th>
+<th>H6: referencia</th>
+<th>H5V: sexta posición volátil</th>
+<th>H5P: sexta posición preservada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Argumentos</td>
+<td><code>R8–R13</code>: 6</td>
+<td><code>R8–R12</code>: 5</td>
+<td><code>R8–R12</code>: 5</td>
+</tr>
+<tr>
+<td>Temporales volátiles adicionales</td>
+<td><code>RAX, RCX, RDX</code>: 3</td>
+<td><code>RAX, RCX, RDX, R13</code>: 4</td>
+<td><code>RAX, RCX, RDX</code>: 3</td>
+</tr>
+<tr>
+<td>Preservados ordinarios</td>
+<td><code>RBX, RSI, RDI, R14, R15</code>: 5</td>
+<td>Los mismos: 5</td>
+<td>Los anteriores y <code>R13</code>: 6</td>
+</tr>
+<tr>
+<td>Pila y marco</td>
+<td><code>RSP, RBP</code>: 2</td>
+<td>Los mismos: 2</td>
+<td>Los mismos: 2</td>
+</tr>
+<tr>
+<td><strong>Cuenta</strong></td>
+<td><strong>6 + 3 + 5 + 2 = 16</strong></td>
+<td><strong>5 + 4 + 5 + 2 = 16</strong></td>
+<td><strong>5 + 3 + 6 + 2 = 16</strong></td>
+</tr>
+<tr>
+<td>Volátiles ordinarios totales</td>
+<td>9</td>
+<td>9</td>
+<td>8</td>
+</tr>
+</tbody></table>
+</div>
+<p>Los registros de retorno <code>R8/R9</code> y, si procede, <code>R10</code> reutilizan posiciones de estas columnas. No añaden una reserva disjunta.</p>
+<h4 id="cap-cinco-vs-seis-argumentos-y-structs--h5v-cambia-la-entrada-no-la-cantidad-de-volátiles">H5V: cambia la entrada, no la cantidad de volátiles</h4>
+<p>En H6, una llamada con hasta cinco posiciones no transporta un argumento en <code>R13</code>. El contrato ya permite usarlo como temporal y no exige inicializarlo. H5V mantiene los mismos volátiles y preservados. Para firmas que usan como máximo cinco posiciones y el mismo contrato de resultados, ambas variantes pueden generar exactamente el mismo código.</p>
+<p>La diferencia aparece cuando existe un sexto componente de entrada. H6 exige su ubicación en <code>R13</code>; H5V necesita otra ruta, por ejemplo la pila. Esto puede cambiar vidas, cargas y planificación, pero no crea capacidad física. El compilador también puede reutilizar la posición de un argumento después de su último uso.</p>
+<p>No se prueba que H6 gane en todos los programas: las restricciones en la frontera pueden afectar a la asignación. La conclusión más limitada es que <strong>retirar una posición volátil no demuestra por sí solo una ventaja</strong>, mientras que reduce las firmas que caben directamente.</p>
+<h4 id="cap-cinco-vs-seis-argumentos-y-structs--h5p-un-intercambio-real-entre-volátiles-y-preservados">H5P: un intercambio real entre volátiles y preservados</h4>
+<p>H5P permite que el caller mantenga un valor en <code>R13</code> a través de una llamada. Si el callee lo modifica, deberá restaurar el valor recibido. Puede ayudar a callers que conservan estado mientras llaman repetidamente y a callees que no necesitan ese registro; puede perjudicar a cuerpos que necesitan más temporales o a firmas con seis posiciones efectivas.</p>
+<p>La hipótesis consiste en intercambiar una posición de argumento y un volátil por un preservado adicional. La ganancia debe incluir el ahorro del caller, la conservación del callee, el paso del sexto componente y los cambios de asignación. No se atribuirá a «cinco argumentos» un resultado causado por cambiar la preservación.</p>
+<h3 id="cap-cinco-vs-seis-argumentos-y-structs--4-dos-retornos-para-empezar-tres-como-capacidad-del-contrato">4. Dos retornos para empezar; tres como capacidad del contrato</h3>
+<p>En H6, H5V y H5P, <code>R10</code> ya pertenece al conjunto volátil. Permitir que contenga un tercer resultado <strong>no amplía esa máscara</strong>. Una función con cero, uno o dos resultados no debe fabricar un tercero, limpiar <code>R10</code> ni conservarlo.</p>
+<p>Por tanto, el máximo de tres no introduce por sí solo un resultado ficticio vivo en todas las funciones. Cuando realmente existen tres resultados directos, los tres sí deben estar disponibles al retornar: esa presión es real y debe compararse con las alternativas.</p>
+<p>LLVM documenta un precedente de tres resultados <code>i64</code> en <code>RAX/RDX/RCX</code> para código que no sigue una ABI externa. Esto respalda la posibilidad de implementarlo, no su optimalidad ni la existencia de soporte SABI64 en Gram. <a href="#cap-referencias--llvm-x86-cc">LLVM-X86-CC</a></p>
+<h4 id="cap-cinco-vs-seis-argumentos-y-structs--interacción-con-el-retorno-indirecto">Interacción con el retorno indirecto</h4>
+<p>El fallback del capítulo 12 devuelve el resultado completo mediante almacenamiento del caller y cuenta su puntero dentro del presupuesto entero. Si se fija un máximo definitivo de dos, una terna no admitida tomaría ese camino:</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Contrato candidato</th>
+<th>Transporte de una terna <code>u64</code></th>
+<th align="right">Posiciones GPR restantes para entradas explícitas</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>H6, hasta tres resultados</td>
+<td><code>R8/R9/R10</code> al salir</td>
+<td align="right">6</td>
+</tr>
+<tr>
+<td>H6, máximo dos y fallback completo</td>
+<td>Puntero de resultado dentro de las seis entradas</td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>H5, máximo dos y fallback completo</td>
+<td>Puntero de resultado dentro de las cinco entradas</td>
+<td align="right">4</td>
+</tr>
+</tbody></table>
+</div>
+<p>La última columna supone que no hay otros parámetros implícitos. Si existen contexto de cierre, receptor u otros valores, también deben contarse conforme al perfil. El exceso sigue las reglas de pila que se especifiquen.</p>
+<p>Una firma con seis entradas y tres salidas podría pasar directamente bajo H6 con tres retornos. Bajo H5 con dos retornos y ese fallback, el puntero consume una posición y dos entradas explícitas quedan fuera de las cuatro restantes. Esta es una derivación del contrato, no un recuento de instrucciones medido.</p>
+<p>Construir el resultado directamente en memoria puede ser apropiado cuando el productor o consumidor ya lo necesita allí. Esa posibilidad no justifica hacer indirecta toda terna ni convertir en referencia una memoria temporal que no existía.</p>
+<h4 id="cap-cinco-vs-seis-argumentos-y-structs--no-convertir-una-limitación-del-prototipo-en-legado">No convertir una limitación del prototipo en legado</h4>
+<p>Se recomienda que el primer prototipo implemente cero a dos resultados y rechace explícitamente las firmas todavía no implementadas. Antes de prometer estabilidad se cerrará la representación de las ternas.</p>
+<p>Si una firma publicada devuelve hoy por puntero y mañana devuelve por tres GPR, caller y callee dejan de coincidir aunque se conserve el nombre de la función. Requiere una versión o perfil distinto, o recompilar el conjunto correspondiente. Las reglas de compatibilidad de llamadas y atributos de LLVM reflejan la necesidad de ese acuerdo. <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a></p>
+<h3 id="cap-cinco-vs-seis-argumentos-y-structs--5-struct-lógico-semántica-y-transporte">5. Struct lógico, semántica y transporte</h3>
+<p>Hay tres niveles independientes:</p>
+<ol>
+<li><strong>API y tipo lógico:</strong> expresar <code>Parametros</code>, <code>Contexto</code>, <code>Vista</code> u otro struct con campos relacionados.</li>
+<li><strong>Semántica:</strong> recibir un valor, una referencia compartida, acceso mutable o un puntero con obligaciones declaradas.</li>
+<li><strong>Transporte binario:</strong> descomponer campos en registros, pasarlos por memoria o transportar una dirección.</li>
+</ol>
+<p>Un struct pequeño por valor puede clasificarse en varias posiciones de registros sin exigir un objeto intermedio. System V ya clasifica agregados por componentes; las condiciones concretas, los registros disponibles y el tipo importan. Promover structs en el lenguaje no obliga a que todos se pasen por puntero. <a href="#cap-referencias--x86-psabi">X86-PSABI</a></p>
+<p>Por ejemplo, una API puede devolver una pareja lógica <code>(puntero, longitud)</code> y transportar sus dos campos directamente. Esa regla no pretende describir automáticamente la representación de todos los tipos de Rust o C++.</p>
+<h4 id="cap-cinco-vs-seis-argumentos-y-structs--lo-que-permite-un-puntero">Lo que permite un puntero</h4>
+<p>Un puntero ordinario de 64 bits a un struct de tamaño conocido ocupa una posición del subconjunto. Puede dar acceso a muchos campos. Eso reduce las posiciones que transportan valores directamente: los campos siguen en el objeto y deben obtenerse cuando se utilizan.</p>
+<p>No hay un ahorro fijo por campo ni un número fijo de instrucciones. Algunas operaciones pueden consumir operandos de memoria, otros campos pueden no usarse, y el optimizador puede eliminar accesos. Tampoco se requiere una asignación en heap: el objeto puede existir previamente o materializarse en pila.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>Posible beneficio del puntero</th>
+<th>Coste o condición a comprobar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Contexto ya existente y reutilizado</td>
+<td>Transportar una dirección y consultar solo lo necesario</td>
+<td>Accesos a campos, aliasing y localidad</td>
+</tr>
+<tr>
+<td>Callee utiliza pocos campos de un objeto grande</td>
+<td>Evitar preparar muchos valores que no se consumen</td>
+<td>Que la semántica permita diferir esas lecturas</td>
+</tr>
+<tr>
+<td>Valores ya producidos en GPR; se construye un struct para la llamada</td>
+<td>Firma con menos posiciones explícitas</td>
+<td>Materialización, escrituras y lecturas de campos</td>
+</tr>
+<tr>
+<td>Bucle que repite la llamada con un mismo contexto</td>
+<td>Amortizar preparación del objeto</td>
+<td>Si las cargas pueden mantenerse o desplazarse fuera del bucle</td>
+</tr>
+<tr>
+<td>Llamada interna visible al optimizador</td>
+<td>Eliminar el contenedor o promover campos</td>
+<td>Visibilidad, escapes, análisis de alias y transformación efectiva</td>
+</tr>
+</tbody></table>
+</div>
+<p>Si el objeto ya está en memoria, pasar campos por valor también puede exigir cargarlos. No se debe cargar ese coste solamente a la variante por puntero: en ese caso las lecturas pueden desplazarse del caller al callee. El caso que más claramente necesita justificación es fabricar un contenedor a partir de valores ya disponibles en registros solo para reducir la aridad visible.</p>
+<h4 id="cap-cinco-vs-seis-argumentos-y-structs--ejemplo-de-materialización-no-de-latencia">Ejemplo de materialización, no de latencia</h4>
+<pre><code class="language-c">/* Interfaces ilustrativas; no código que implemente SABI64. */
+uint64_t calcular(uint64_t a, uint64_t b, uint64_t c,
+                  uint64_t d, uint64_t e, uint64_t f);
+
+struct Parametros { uint64_t a, b, c, d, e, f; };
+uint64_t calcular_ctx(const struct Parametros *p);
+</code></pre>
+<p>Si <code>Parametros</code> existe antes y se reutiliza, la segunda interfaz puede encajar bien. Si los seis valores acaban de calcularse en registros y se forma un temporal para llamar a una función no optimizable conjuntamente, deben representarse en memoria para que el callee los consulte. Reducir seis posiciones a una no elimina ese trabajo; cambia su ubicación y momento.</p>
+<p>No se deduce que todo acceso llegue a RAM ni que cada campo genere una instrucción separada. El resultado depende del código emitido, la caché, las dependencias y las optimizaciones.</p>
+<h3 id="cap-cinco-vs-seis-argumentos-y-structs--6-aliasing-vida-y-optimización">6. Aliasing, vida y optimización</h3>
+<p>Pasar una dirección introduce preguntas sobre accesos al mismo objeto desde otras direcciones. Las escrituras o llamadas que puedan modificarlo condicionan cuándo pueden adelantarse, eliminarse o reutilizarse las lecturas. El análisis de alias de LLVM distingue respuestas conservadoras y dependencias de lectura/escritura. <a href="#cap-referencias--llvm-alias">LLVM-ALIAS</a></p>
+<p><code>const</code> en una interfaz C no demuestra que el objeto no pueda modificarse a través de otro alias. En LLVM, <code>readonly</code> en un parámetro limita escrituras a través de ese argumento; no equivale a <code>noalias</code>, ni implica por sí solo inmutabilidad global. <code>dereferenceable</code> aporta otra garantía distinta. Solo se emitirán atributos que el lenguaje y el análisis puedan justificar. <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a></p>
+<p>Un puntero compartido al objeto original y un paso por valor no son intercambiables semánticamente. LLVM, por ejemplo, describe <code>byval</code> como una copia oculta, mientras que un puntero ordinario no implica esa copia. También deben definirse vida y escape: un temporal debe sobrevivir a todos los accesos permitidos, y retener su dirección más allá de esa vida no es una implementación válida. <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a></p>
+<p>LLVM dispone de <code>argpromotion</code>, que puede convertir argumentos por referencia de funciones internas elegibles en valores escalares, y de <code>sroa</code>, que puede descomponer almacenamiento de agregados y promover sus partes a SSA. Son antecedentes de que un struct lógico puede desaparecer de la representación ejecutada. No se garantiza que cualquier frontera pública, llamada indirecta o configuración de LTO permita esa transformación. <a href="#cap-referencias--llvm-passes">LLVM-PASSES</a></p>
+<p>La metodología deberá separar llamadas realmente presentes de casos donde inlining o especialización eliminen la frontera. Si la llamada desaparece, no se ha medido el coste de esa convención en una llamada restante.</p>
+<h3 id="cap-cinco-vs-seis-argumentos-y-structs--7-encapsulación-poo-y-orientación-a-datos">7. Encapsulación, POO y orientación a datos</h3>
+<p>Usar un struct o un contexto es compatible con diferentes estilos de programación. La forma <code>actualizar(contexto, datos, cantidad)</code> puede expresar una interfaz coherente y ocupar pocas posiciones bajo H5 o H6.</p>
+<p>La decisión de agrupar campos no determina por sí sola cómo se recorre la memoria. Un objeto por entidad, arrays de campos y procesamiento por lotes plantean accesos diferentes aunque la firma tenga el mismo número de punteros. Por eso se evaluará el layout y el patrón de uso, no la etiqueta de paradigma.</p>
+<p>Recomendación de API: agrupar datos que comparten identidad, vida o responsabilidad; conservar acceso escalar directo cuando los valores son pequeños, independientes y ya están disponibles. Los contextos y structs pueden utilizarse también con seis posiciones. Su utilidad no exige reducir primero el límite a cinco.</p>
+<h3 id="cap-cinco-vs-seis-argumentos-y-structs--8-alcance-de-todos-en-gpr">8. Alcance de «todos en GPR»</h3>
+<p>El primer subconjunto entero/puntero se transporta mediante GPR. Es una delimitación implementable. No se extenderá automáticamente a FP y vectores: si sus operaciones necesitan el banco FP/SIMD, imponerles transporte GPR puede añadir copias entre bancos, contrariando el objetivo del <a href="#cap-perfil-base-dominios-y-energia">capítulo 12</a>. Las instrucciones y el backend distinguen esas representaciones. <a href="#cap-referencias--intel-sdm2">INTEL-SDM2</a>, <a href="#cap-referencias--llvm-x86-cc">LLVM-X86-CC</a></p>
+<p>Ninguna de las variantes H5/H6 para enteros requiere por su propio transporte instrucciones de 256/512 bits. Eliminar una posición GPR tampoco demuestra un ahorro de energía ni una mejora de frecuencia. Si induce más tráfico de memoria o conservación, esos costes deben incluirse.</p>
+<h3 id="cap-cinco-vs-seis-argumentos-y-structs--9-qué-opción-elegir-con-la-evidencia-disponible">9. Qué opción elegir con la evidencia disponible</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Evaluación actual</th>
+<th>Papel recomendado</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>H6, hasta tres resultados GPR</td>
+<td>Conserva transporte directo de sextas entradas y ternas sin ampliar clobbers por el mero máximo</td>
+<td>Referencia de diseño</td>
+</tr>
+<tr>
+<td>H6, cero a dos resultados implementados</td>
+<td>Reduce el alcance inicial sin demostrar que tres sean peores</td>
+<td>Primer prototipo; firmas adicionales rechazadas hasta implementarse</td>
+</tr>
+<tr>
+<td>H5V, dos o tres resultados</td>
+<td>Misma capacidad volátil que H6 para llamadas de hasta cinco posiciones</td>
+<td>Control para aislar el límite de entrada</td>
+</tr>
+<tr>
+<td>H5P, dos o tres resultados</td>
+<td>Intercambio explícito entre un volátil/argumento y un preservado</td>
+<td>Contraste prioritario si abundan valores vivos entre llamadas</td>
+</tr>
+<tr>
+<td>Struct por puntero cuando ya existe y se reutiliza</td>
+<td>Puede reducir preparación y transportar solo una dirección</td>
+<td>Política de API y optimización compatible con H6</td>
+</tr>
+<tr>
+<td>Struct temporal obligatorio para reducir aridad</td>
+<td>Puede trasladar presión a memoria y añadir trabajo</td>
+<td>No adoptado como regla general</td>
+</tr>
+<tr>
+<td>Empaquetado SIMD obligatorio de enteros</td>
+<td>Puede añadir formación y extracción entre bancos</td>
+<td>Sigue como estudio secundario</td>
+</tr>
+</tbody></table>
+</div>
+<p>La recomendación es de ingeniería con supuestos explícitos. No se asignan puntuaciones, porcentajes de ganancia ni un ranking medido que aún no existe.</p>
+<h3 id="cap-cinco-vs-seis-argumentos-y-structs--10-investigación-pendiente-que-puede-cambiar-la-decisión">10. Investigación pendiente que puede cambiar la decisión</h3>
+<p>No hace falta ampliar otra vez el catálogo de ideas para distinguir estas opciones. Las incertidumbres decisivas son acotadas:</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Pregunta</th>
+<th>Evidencia necesaria</th>
+<th>Decisión que puede cambiar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>¿Cuántas llamadas efectivas necesitan seis posiciones?</td>
+<td>Frecuencia dinámica después de optimizaciones, contando parámetros implícitos</td>
+<td>Coste real de H5 frente a H6</td>
+</tr>
+<tr>
+<td>¿Qué valores sobreviven a llamadas y cuánto se usa <code>R13</code>?</td>
+<td>Vidas, spills y conservación observada en caller y callee</td>
+<td>Beneficio de H5P</td>
+</tr>
+<tr>
+<td>¿Cuántas ternas se producen y cómo se consumen?</td>
+<td>Tres resultados directos frente a fallback completo, con consumidores reales</td>
+<td>Capacidad de tres retornos</td>
+</tr>
+<tr>
+<td>¿Los structs ya existen o se materializan para llamar?</td>
+<td>Preparación incluida, campos leídos, alias y reutilización</td>
+<td>Paso por valor o por puntero</td>
+</tr>
+<tr>
+<td>¿Se mantienen las ventajas con el compilador y el host?</td>
+<td>Código emitido, adaptadores, tiempo y energía por trabajo</td>
+<td>Viabilidad de adopción</td>
+</tr>
+</tbody></table>
+</div>
+<p>La campaña mínima separará tres comparaciones: H6 frente a H5V con igual preservación y resultados; H5V frente a H5P para estudiar el cambio de <code>R13</code>; y dos frente a tres resultados dentro de un mapa fijo. La representación por puntero se comparará aparte, con objetos preexistentes y temporales como escenarios distintos. H6 frente a H5P también puede compararse como diseño completo, sin atribuir su resultado a un solo factor.</p>
+<p>El criterio de cierre es completar el subconjunto, implementar y observar esos contrastes. No se promete descubrir un número universalmente óptimo de registros a partir de bibliografía o de contar parámetros fuente. Véanse <a href="#cap-metodologia-experimental">metodología</a> y <a href="#cap-hoja-de-ruta">hoja de ruta</a>.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
 <article class="chapter" id="cap-ejemplos-retornos" data-chapter data-title="Inspección reproducible de retornos empaquetados" aria-label="Ejemplos de ensamblador">
   <div class="chapter-meta"><span>Capítulo E</span><span>ejemplos/retornos-empaquetados/README.md</span></div>
   <div class="chapter-content"><h2 id="cap-ejemplos-retornos--inspección-reproducible-de-retornos-empaquetados">Inspección reproducible de retornos empaquetados</h2>
@@ -3031,7 +3441,7 @@ ret
 <p><strong>Aporta:</strong> el modelo de asignación, restricciones, máscaras de preservación y generación de derrames con el que puede plantearse una implementación. <strong>No demuestra:</strong> una implementación ya existente de SABI64, un umbral universal de saturación ni que una heurística mejore todas las cargas.</p>
 <h3 id="cap-referencias--llvm-langref">LLVM-LANGREF</h3>
 <p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>LLVM Language Reference Manual</em>. <strong>Versión:</strong> documentación web mantenida; no asociada aquí a una release inmutable. <strong>Consulta:</strong> 2026-12-06.</p>
-<p><strong>Secciones pertinentes:</strong> <em>Calling Conventions</em>, instrucción <code>call</code>, <code>musttail</code> y atributos que afectan la ABI, incluido <code>sret</code>; tipos vectoriales y de puntero, <code>insertelement</code>, <code>extractelement</code>, <code>bitcast</code>, <code>ptrtoint</code>, <code>inttoptr</code>, <code>poison</code> y <code>freeze</code> para describir representaciones empaquetadas sin confundir transporte de bits y conversión numérica. <strong>URL:</strong> <a href="https://llvm.org/docs/LangRef.html#calling-conventions" rel="noopener noreferrer">manual del lenguaje intermedio</a>.</p>
+<p><strong>Secciones pertinentes:</strong> <em>Calling Conventions</em>, instrucción <code>call</code>, <code>musttail</code> y atributos que afectan la ABI, incluidos <code>sret</code> y <code>byval</code>; atributos de parámetros <code>readonly</code>, <code>noalias</code> y <code>dereferenceable</code>; tipos vectoriales y de puntero, <code>insertelement</code>, <code>extractelement</code>, <code>bitcast</code>, <code>ptrtoint</code>, <code>inttoptr</code>, <code>poison</code> y <code>freeze</code> para describir representaciones empaquetadas sin confundir transporte de bits y conversión numérica. <strong>URL:</strong> <a href="https://llvm.org/docs/LangRef.html#calling-conventions" rel="noopener noreferrer">manual del lenguaje intermedio</a>.</p>
 <p><strong>Aporta:</strong> condiciones de compatibilidad de llamadas y representación de atributos relevantes para un lowering correcto. <strong>No demuestra:</strong> que elegir una convención existente implemente una ABI propia, ni que los nombres internos de LLVM definan por sí solos un contrato público estable entre toolchains.</p>
 <h3 id="cap-referencias--clang-attr">CLANG-ATTR</h3>
 <p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>Attributes in Clang</em>. <strong>Versión:</strong> documentación web mantenida; no fija una versión estable de sus convenciones experimentales. <strong>Consulta:</strong> 2026-12-06.</p>
@@ -3113,12 +3523,20 @@ ret
 <p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>X86CallingConv.td — X86 Calling Conventions</em>. <strong>Versión:</strong> fuente en <code>main</code>; commit y release de LLVM no fijados. <strong>Consulta:</strong> 2026-12-06.</p>
 <p><strong>Secciones pertinentes:</strong> <code>RetCC_X86Common</code>, cuya regla para <code>i64</code> enumera <code>RAX</code>, <code>RDX</code> y <code>RCX</code> y cuyo comentario permite más de dos resultados enteros para código que no requiere conformidad con la ABI externa; <code>RetCC_X86_64_Swift</code>, que define registros adicionales de retorno para esa convención. <strong>URL:</strong> <a href="https://github.com/llvm/llvm-project/blob/main/llvm/lib/Target/X86/X86CallingConv.td" rel="noopener noreferrer">fuente oficial de las convenciones x86 de LLVM</a>.</p>
 <p><strong>Aporta:</strong> precedentes de lowering de retornos múltiples en GPR, incluidos contratos específicos como Swift. <strong>No demuestra:</strong> que tres resultados GPR formen parte del contrato System V de C, que cualquier frontend exponga directamente esas reglas ni que SABI64 ya esté implementada. La existencia de una regla interna no sustituye la definición completa de clasificación, preservación, llamadas y fronteras de la ABI propuesta.</p>
+<h3 id="cap-referencias--llvm-passes">LLVM-PASSES</h3>
+<p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>LLVM&#39;s Analysis and Transform Passes</em>. <strong>Versión:</strong> documentación web mantenida; release y commit no fijados. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> <code>argpromotion</code>, promoción de argumentos por referencia de funciones internas elegibles, y <code>sroa</code>, descomposición de agregados y promoción de almacenamiento a valores SSA cuando es posible. <strong>URL:</strong> <a href="https://llvm.org/docs/Passes.html" rel="noopener noreferrer">catálogo oficial de pases</a>.</p>
+<p><strong>Aporta:</strong> antecedentes de optimizaciones que pueden eliminar una representación de struct en memoria o sustituir una dirección por campos escalares. <strong>No demuestra:</strong> que todos los structs se transformen, que una frontera pública pueda cambiar su ABI unilateralmente ni que un umbral mencionado por la documentación sea óptimo para SABI64. Las condiciones y heurísticas deberán verificarse en la versión de compilador utilizada.</p>
+<h3 id="cap-referencias--llvm-alias">LLVM-ALIAS</h3>
+<p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>LLVM Alias Analysis Infrastructure</em>. <strong>Versión:</strong> documentación web mantenida; release y commit no fijados. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> interfaces <code>alias</code> y <code>getModRefInfo</code>; respuestas <code>NoAlias</code>, <code>MayAlias</code>, <code>PartialAlias</code> y <code>MustAlias</code>; dependencias entre accesos y llamadas. <strong>URL:</strong> <a href="https://llvm.org/docs/AliasAnalysis.html" rel="noopener noreferrer">documentación oficial de análisis de alias</a>.</p>
+<p><strong>Aporta:</strong> el papel de la información de alias y lectura/escritura al decidir qué transformaciones de memoria son válidas. <strong>No demuestra:</strong> una penalización temporal fija de los punteros, que todo acceso deba repetirse ni que <code>const</code> o un nombre de struct garanticen memoria disjunta. Los atributos concretos de argumentos se definen en <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a>.</p>
 </div>
   <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
 </article></div>
       <footer class="document-footer">
         <p><strong>SABI64</strong> · Borrador de investigación · Sin benchmarks ejecutados</p>
-        <p>Edición HTML derivada de los documentos Markdown. Huella de las fuentes: <code>26d9c2a9f832b4a2</code>.</p>
+        <p>Edición HTML derivada de los documentos Markdown. Huella de las fuentes: <code>ae4398b7c10d19a6</code>.</p>
         <a href="#contenido">Volver al comienzo ↑</a>
       </footer>
     </main>

@@ -8,10 +8,13 @@ La investigación principal se centra en x86-64; AArch64 se estudia como contras
 
 **Dirección actual:** seis posiciones de argumentos en el primer subconjunto entero, hasta tres resultados escalares en su banco natural y ninguna obligación de empaquetarlos en 256/512 bits. Se evaluarán transferencias entre bancos, frecuencia y energía junto con el tiempo de ejecución.
 
+La comparación más reciente recomienda conservar esa referencia y comenzar el prototipo con cero a dos resultados GPR. Bajar a cinco argumentos se estudia según el papel de la sexta posición; usar structs por puntero se evalúa según la existencia, vida y uso de los datos.
+
 ## Comenzar la lectura
 
 - [Índice de investigación](investigacion/README.md).
 - [Perfil base: dominios, retornos directos y energía](investigacion/12-perfil-base-dominios-y-energia.md).
+- [Comparación: cinco o seis argumentos, dos o tres retornos y structs](investigacion/13-cinco-vs-seis-argumentos-y-structs.md).
 - [Propuesta de tesis](investigacion/00-propuesta-de-tesis.md).
 - [Convenciones candidatas y compromisos de diseño](investigacion/04-diseno-de-convencion.md).
 - [Retornos de tuplas empaquetadas en SIMD](investigacion/10-retornos-empaquetados.md) y [agenda de nuevas ideas](investigacion/11-ideas-y-agenda-de-experimentos.md).

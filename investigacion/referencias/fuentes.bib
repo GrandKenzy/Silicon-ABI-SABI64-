@@ -339,3 +339,21 @@
   urldate = {2026-12-06},
   note = {Fuente viva en main; commit y release no fijados. RetCC\_X86Common enumera RAX, RDX y RCX para i64 y permite más de dos enteros para código sin exigencia de conformidad con la ABI externa. RetCC\_X86\_64\_Swift ofrece otro precedente de retornos múltiples. No demuestra que tres resultados GPR sean el contrato System V de C, que cualquier frontend exponga esas reglas ni que SABI64 esté implementada.}
 }
+
+@manual{LLVM-PASSES,
+  author = {{LLVM Project}},
+  organization = {LLVM Project},
+  title = {{LLVM's Analysis and Transform Passes}},
+  url = {https://llvm.org/docs/Passes.html},
+  urldate = {2026-12-06},
+  note = {Documentación viva; release y commit no fijados. argpromotion y sroa describen promoción de referencias internas elegibles a valores y eliminación de almacenamiento de agregados cuando es posible. No garantizan la transformación de cualquier frontera ni un umbral óptimo de argumentos para SABI64.}
+}
+
+@manual{LLVM-ALIAS,
+  author = {{LLVM Project}},
+  organization = {LLVM Project},
+  title = {{LLVM Alias Analysis Infrastructure}},
+  url = {https://llvm.org/docs/AliasAnalysis.html},
+  urldate = {2026-12-06},
+  note = {Documentación viva; release y commit no fijados. Interfaces alias y getModRefInfo, respuestas conservadoras y dependencias de memoria entre accesos y llamadas. No establece una penalización temporal fija ni garantías automáticas de noalias para structs o punteros const.}
+}

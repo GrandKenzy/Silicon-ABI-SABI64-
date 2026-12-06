@@ -32,8 +32,14 @@
 | D020 | Medir conjuntamente tiempo y energía por trabajo; explicar la frecuencia por procesador y carga | Criterio de evaluación | Menos instrucciones, vatios o MHz aislados no determinan el coste total |
 | D021 | Mantener uniformes las máscaras de clobber por perfil | Requisito del candidato | El número o clase de resultados válidos no convierte posiciones volátiles sin resultado en registros preservados |
 | D022 | Contabilizar el puntero de retorno indirecto dentro de las seis posiciones enteras | Fallback candidato; detalles pendientes | Evita añadir un séptimo argumento oculto o reservar permanentemente otro registro |
+| D023 | Mantener H6 y hasta tres resultados GPR como referencia frente a H5 | Recomendación de ingeniería; no selección medida | Retirar una posición volátil no crea capacidad para las llamadas de hasta cinco posiciones; H5V y H5P siguen como controles |
+| D024 | Implementar primero cero a dos resultados GPR y rechazar firmas todavía no implementadas | Recomendación para el prototipo | Separa capacidad prevista de soporte inicial y evita convertir un fallback provisional en legado |
+| D025 | Separar structs lógicos, semántica y transporte | Criterio de comparación | El puntero puede ser apropiado para contextos existentes; un temporal construido para llamar introduce otros costes que deben incluirse |
+| D026 | Evaluar por separado límite de entrada, preservación de `R13`, retornos y representación | Criterio metodológico | H6/H5V, H5V/H5P y dos/tres resultados responden preguntas diferentes; no modifican el control de cantidades de H1 |
 
 Las entradas D016–D022 se incorporan en esta revisión del 2026-12-06 y se desarrollan en el [capítulo 12](12-perfil-base-dominios-y-energia.md). Se reconsiderarán mediante los criterios preregistrados de tiempo, energía y regresión de la [metodología](07-metodologia-experimental.md). Las identidades de registros y los contratos aún incompletos no quedan fijados por estas decisiones de prioridad.
+
+D023–D026 registran la comparación del [capítulo 13](13-cinco-vs-seis-argumentos-y-structs.md), también del 2026-12-06. La propuesta de cinco argumentos no se registra como adopción del proyecto; la recomendación conserva H6 y define qué evidencia podría cambiarla. No hay ABI estable ni prototipo conforme.
 
 ## 2. Rectificaciones y precisiones de diseño
 
@@ -54,6 +60,9 @@ Las entradas D016–D022 se incorporan en esta revisión del 2026-12-06 y se des
 | Cada uso de YMM/ZMM produce una reducción de frecuencia universal | Rechazado: modelo, instrucciones, intensidad, núcleos activos y condiciones de ejecución determinan la respuesta; deben medirse tiempo y energía por trabajo |
 | «Domain crossing» identifica una sola penalización fija | Precisado: separar transporte entre bancos, bypass interno, transiciones AVX/SSE y potencia/frecuencia |
 | Una posición de retorno sin resultado válido queda preservada | Rechazado en el candidato: la firma define resultados y la máscara de llamada define clobbers; no se exige inicializar posiciones no utilizadas |
+| Reducir de seis a cinco argumentos libera siempre un temporal | Precisado: con `R13` volátil, H6 ya permite usarlo como temporal cuando no transporta un argumento; preservarlo sí cambia el reparto |
+| Permitir tres retornos obliga a todas las funciones a ocupar tres registros de resultado | Precisado: las firmas con cero a dos no producen un tercero; una terna real sí exige sus tres valores disponibles al retornar |
+| Pasar un puntero a un struct elimina el coste de transportar sus campos | Precisado: los campos siguen en el objeto; se deben incluir materialización, accesos, aliasing y reutilización según el caso |
 
 El mapa H6 se añade para comparar cantidades constantes. La cuenta `6 + 5 + 5 + 2 = 18` explica por qué no es posible conservar simultáneamente todas las ventajas pretendidas en dieciséis GPR [04 · Diseño](04-diseno-de-convencion.md).
 
@@ -85,8 +94,14 @@ La rectificación sobre frecuencia se apoya en los modelos y condiciones de [INT
 | Q020 | ¿Qué dominio energético, resolución y frecuencia observada permiten distinguir las variantes? | Validar contadores, rangos, intervalos, lotes y actividad ajena; separar energía de paquete de atribución al proceso |
 | Q021 | ¿Qué compromisos entre tiempo, energía y tamaño serán aceptables? | Objetivos, márgenes prácticos y límites de regresión preregistrados antes de la evaluación confirmatoria |
 | Q022 | ¿Qué bits válidos, reglas FP y tipos vectoriales reales admite el primer contrato de resultados? | Clasificación completa de hasta tres componentes totales, sin contar dos veces vistas solapadas ni convertir candidatos en reglas implícitas |
+| Q023 | ¿Cuántas llamadas efectivas requieren una sexta posición contando parámetros implícitos? | Distribución dinámica después de optimizaciones y coste de la ruta excedente en H5V |
+| Q024 | ¿Cuándo compensa preservar `R13` en H5P? | Vidas del caller, uso del registro por el callee y coste total frente a H5V |
+| Q025 | ¿Qué ternas se producen y qué campos se consumen? | Comparación de tres GPR con fallback completo, incluyendo su puntero dentro del presupuesto de entrada |
+| Q026 | ¿Qué structs ya existen y cuáles se construyen para agrupar argumentos? | Preparación y accesos incluidos, vida, aliasing, reutilización y frontera realmente presente |
 
 Q012–Q016 conservan la agenda de empaquetado y especialización como investigación secundaria. Q017–Q022 se añaden el 2026-12-06 para concretar el perfil base y su evaluación; no implican que ya exista evidencia experimental.
+
+Q023–Q026 delimitan la siguiente comparación del capítulo 13. No requieren ampliar el catálogo de ideas antes de completar el subconjunto y observar esos casos.
 
 ## 4. Cómo registrar una decisión nueva
 

@@ -8,6 +8,8 @@
 
 El proyecto fija como dirección conservar **seis posiciones de argumentos** y permitir **dos o tres resultados directos**, evitando transferencias entre bancos y anchuras que el trabajo no justifique. La meta es reducir adaptación, instrucciones y dependencias impuestas por la convención, junto con su coste energético y posibles efectos sobre frecuencia.
 
+La comparación posterior del [capítulo 13](13-cinco-vs-seis-argumentos-y-structs.md) conserva esta referencia frente a cinco argumentos. Distingue la capacidad de tres resultados del alcance del primer prototipo, que se recomienda comenzar con cero a dos, y analiza el coste de agrupar campos detrás de un puntero.
+
 Para hacer verificable esta primera iteración, el caso principal se acota a seis argumentos enteros o punteros ordinarios de 64 bits en x86-64. Las firmas mixtas necesitan una regla adicional sobre cómo se cuenta su presupuesto; no se interpreta esta decisión como aprobación de seis GPR más ocho posiciones FP. Los mapas de ocho posiciones de capítulos anteriores se conservan como controles comparativos, no como presupuesto adoptado para la base SABI64.
 
 Los resultados escalares se transportarán por su clase: enteros y punteros en GPR, FP escalar en su banco FP/SIMD. La tupla lógica conserva sus campos sin obligación de construir un vector. Los tipos vectoriales reales mantienen su propia clase. El empaquetado de los capítulos [10](10-retornos-empaquetados.md) y [11](11-ideas-y-agenda-de-experimentos.md) pasa a ser una alternativa secundaria que debe justificar sus conversiones.
