@@ -1,0 +1,17 @@
+# Silicon ABI · SABI64
+
+Investigación sobre una interfaz binaria de 64 bits orientada al aprovechamiento de registros, los operandos implícitos de la arquitectura y los valores SIMD de primera clase.
+
+**Estado:** base de tesis en desarrollo. Todavía no existe una ABI implementada ni una mejora de rendimiento demostrada.
+
+La investigación principal se centra en x86-64; AArch64 se estudia como contraste arquitectónico y posible perfil adicional. El objetivo no es aumentar el número de registros para argumentos, sino evaluar cómo distribuir mejor los recursos disponibles y reducir movimientos y conservación innecesaria de estado.
+
+## Comenzar la lectura
+
+- [Índice de investigación](investigacion/README.md).
+- [Propuesta de tesis](investigacion/00-propuesta-de-tesis.md).
+- [Convenciones candidatas y compromisos de diseño](investigacion/04-diseno-de-convencion.md).
+- [Metodología experimental](investigacion/07-metodologia-experimental.md).
+- [Lector HTML autónomo](investigacion/web/index.html): descargar y abrir en un navegador; GitHub muestra el archivo fuente, no lo publica como página.
+
+Los documentos distinguen hechos documentados, decisiones de investigación, hipótesis y preguntas abiertas. Las fuentes primarias se reúnen en la [bibliografía](investigacion/referencias/README.md).
