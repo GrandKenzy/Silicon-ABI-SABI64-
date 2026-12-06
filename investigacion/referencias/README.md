@@ -6,7 +6,7 @@ Este catálogo reúne documentación primaria de arquitectura, convenciones, pla
 
 Los identificadores de los encabezados corresponden a las citas de los capítulos y a las claves de [fuentes.bib](fuentes.bib). Las secciones indicadas acotan el material relevante; no sustituyen la lectura de sus condiciones y excepciones.
 
-Los documentos con número de edición se identifican por esa edición. Las URLs que contienen `main`, `master` o `latest`, y las páginas mantenidas de LLVM, Apple y Microsoft, son referencias vivas. Una fecha de consulta no convierte su contenido en una revisión inmutable. Antes de una campaña reproducible deberán fijarse commits, versiones o copias identificadas mediante hash, según corresponda. El parámetro `view=msvc-170` tampoco identifica una instantánea inmutable.
+Los documentos con número de edición se identifican por esa edición. Las URLs que contienen `main`, `master` o `latest`, y las páginas mantenidas de LLVM, Arm, GCC, Rust, Apple y Microsoft, son referencias vivas. Los artículos técnicos web tampoco se tratan aquí como instantáneas inmutables. Una fecha de consulta no convierte su contenido en una revisión inmutable. Antes de una campaña reproducible deberán fijarse commits, versiones o copias identificadas mediante hash, según corresponda. El parámetro `view=msvc-170` tampoco identifica una instantánea inmutable.
 
 ## INTEL-SDM1
 
@@ -20,7 +20,7 @@ Los documentos con número de edición se identifican por esa edición. Las URLs
 
 **Autor corporativo:** Intel Corporation. **Título:** *Intel 64 and IA-32 Architectures Software Developer's Manual, Instruction Set Reference*, volúmenes 2A, 2B y 2C. **Edición verificada:** revisión 093, septiembre de 2026. **Consulta:** 2026-12-06.
 
-**Entradas pertinentes:** `CALL`, `RET`, `IDIV`, `SAL/SAR/SHL/SHR`, `MOVS`, `REP` y `VZEROUPPER`. **URLs:** [2A, A–L, 253666-093US](https://cdrdv2-public.intel.com/929353/253666-093-sdm-vol-2a.pdf); [2B, M–U, 253667-093US](https://cdrdv2-public.intel.com/929354/253667-093-sdm-vol-2b.pdf); [2C, V, 326018-093US](https://cdrdv2-public.intel.com/929355/326018-093-sdm-vol-2c.pdf).
+**Entradas pertinentes:** `CALL`, `RET`, `IDIV`, `SAL/SAR/SHL/SHR`, `MOVS`, `REP` y `VZEROUPPER`; para transporte de tuplas, `MOVQ`, `PINSRQ/VPINSRQ`, `PEXTRQ/VPEXTRQ`, `VINSERTF128` y `VEXTRACTF128`. Las dos últimas operan con bloques de 128 bits; las inserciones y extracciones de qwords permiten campos de 64 bits. **URLs:** [2A, A–L, 253666-093US](https://cdrdv2-public.intel.com/929353/253666-093-sdm-vol-2a.pdf); [2B, M–U, 253667-093US](https://cdrdv2-public.intel.com/929354/253667-093-sdm-vol-2b.pdf); [2C, V, 326018-093US](https://cdrdv2-public.intel.com/929355/326018-093-sdm-vol-2c.pdf).
 
 **Aporta:** operandos, efectos y condiciones de las instrucciones citadas, incluidos registros implícitos y efectos sobre vistas vectoriales. **No demuestra:** latencias universales ni el balance de rendimiento de SABI64. La referencia agrupa estas tres partes; no afirma abarcar todos los volúmenes del manual.
 
@@ -52,7 +52,7 @@ Los documentos con número de edición se identifican por esa edición. Las URLs
 
 **Autor corporativo:** Arm Limited. **Título:** *Procedure Call Standard for the Arm 64-bit Architecture (AArch64)*. **Versión observada:** 2026Q3, con fecha de emisión 2026-11-03. **Consulta:** 2026-12-06.
 
-**Secciones pertinentes:** §6.1, bancos y preservación; §6.5, llamadas, retorno y temporales del enlazador; apartados de estado escalable y SME cuando corresponda. **URL:** [documento mantenido en `main`](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst).
+**Secciones pertinentes:** §6.1, bancos y preservación; §6.5, llamadas y temporales del enlazador; *Parameter passing* y *Result return*, incluidos agregados homogéneos y tipos vectoriales; apartados de estado escalable y SME cuando corresponda. **URL:** [documento mantenido en `main`](https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst).
 
 **Trazabilidad:** la identificación 2026Q3 fue observada en el contenido. Se conserva el enlace `main`; no se verificó un enlace accesible al tag y no se presenta esta URL como instantánea inmutable.
 
@@ -118,7 +118,7 @@ Los documentos con número de edición se identifican por esa edición. Las URLs
 
 **Autor corporativo:** LLVM Project. **Título:** *LLVM Language Reference Manual*. **Versión:** documentación web mantenida; no asociada aquí a una release inmutable. **Consulta:** 2026-12-06.
 
-**Secciones pertinentes:** *Calling Conventions*, instrucción `call`, `musttail` y atributos que afectan la ABI, incluido `sret`. **URL:** [manual del lenguaje intermedio](https://llvm.org/docs/LangRef.html#calling-conventions).
+**Secciones pertinentes:** *Calling Conventions*, instrucción `call`, `musttail` y atributos que afectan la ABI, incluido `sret`; tipos vectoriales y de puntero, `insertelement`, `extractelement`, `bitcast`, `ptrtoint`, `inttoptr`, `poison` y `freeze` para describir representaciones empaquetadas sin confundir transporte de bits y conversión numérica. **URL:** [manual del lenguaje intermedio](https://llvm.org/docs/LangRef.html#calling-conventions).
 
 **Aporta:** condiciones de compatibilidad de llamadas y representación de atributos relevantes para un lowering correcto. **No demuestra:** que elegir una convención existente implemente una ABI propia, ni que los nombres internos de LLVM definan por sí solos un contrato público estable entre toolchains.
 
@@ -153,3 +153,83 @@ Los documentos con número de edición se identifican por esa edición. Las URLs
 **Secciones pertinentes:** transferencia de parámetros, *Alignment*, *Unwindability* y *Caller/callee saved registers*. **URL:** [convención x64 oficial de Microsoft](https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170).
 
 **Aporta:** contrato externo de Windows x64, áreas de stack y condiciones de preservación y desenrollado que deben respetar los adaptadores. **No demuestra:** que System V comparta ese contrato ni que un programa con convención interna propia pueda omitir los requisitos del anfitrión.
+
+## MS-VECTORCALL
+
+**Autor corporativo:** Microsoft Corporation. **Título:** *__vectorcall*. **Versión:** documentación Microsoft Learn seleccionada con `view=msvc-170`; contenido mantenido. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** definición de tipos vectoriales y agregados vectoriales homogéneos (HVA); *__vectorcall convention on x64*, especialmente transferencia y retorno de valores. **URL:** [convención vectorcall oficial](https://learn.microsoft.com/en-us/cpp/cpp/vectorcall?view=msvc-170).
+
+**Aporta:** un precedente documentado de retornos vectoriales en XMM/YMM y de HVA cuyos miembros ocupan registros distintos. **No demuestra:** que cualquier tupla heterogénea se empaquete automáticamente en un solo vector ni que esa representación sea nueva o más rápida. La convención y el tipo concreto deben distinguirse.
+
+## ARM-ACLE
+
+**Autor corporativo:** Arm Limited. **Título:** *Arm Neon Intrinsics Reference*. **Versión:** referencia web mantenida de ACLE; revisión inmutable no fijada. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** inserción y extracción de elementos, incluidos `vsetq_lane_u64` y `vgetq_lane_u64`; combinación y separación de vectores; reinterpretación de tipos. **URL:** [referencia oficial de intrínsecos Advanced SIMD](https://arm-software.github.io/acle/neon_intrinsics/advsimd.html).
+
+**Aporta:** relación entre intrínsecos, formas de instrucciones, tamaños y restricciones de elementos que permite estudiar transporte de campos en NEON. **No demuestra:** que NEON tenga un registro ordinario de 256 bits, que un intrínseco determine por sí mismo la convención de retorno ni que todos los destinos admitan las mismas formas.
+
+## GCC-VECTOR
+
+**Autor corporativo:** GNU Compiler Collection Project. **Título:** *Using Vector Instructions through Built-in Functions*, sección *Vector Extensions* de *Using the GNU Compiler Collection*. **Versión:** manual web mantenido de GCC; release y commit no fijados. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** atributo `vector_size`, operaciones por elemento, acceso mediante subíndice, conversiones y funciones de permutación. **URL:** [extensiones vectoriales de GCC](https://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html).
+
+**Aporta:** un mecanismo de lenguaje ya existente para expresar vectores y obtener ejemplos reproducibles de compilación. **No demuestra:** que un vector fuente use siempre un solo registro físico, que su ABI sea idéntica entre todos los targets ni que una conversión numérica conserve la representación binaria. El enlace consultado no se identifica con GCC 14.2 ni con otra release no fijada.
+
+## LLVM-REGBANK
+
+**Autor corporativo:** LLVM Project. **Título:** *RegBankSelect*. **Versión:** documentación web mantenida de GlobalISel; release y commit no fijados. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** selección de banco, API `RegisterBankInfo`, costes de copias entre bancos y modos de selección. **URL:** [documentación de RegBankSelect](https://llvm.org/docs/GlobalISel/RegBankSelect.html).
+
+**Aporta:** un precedente explícito para modelar alternativas de banco y el coste de transferencias, útil al comparar GPR con SIMD. **No demuestra:** que esos costes sean latencias universales ni que la elección local produzca el mejor programa completo. El modo global descrito como trabajo futuro no se presenta como una capacidad ya disponible.
+
+## LLVM-IPRA
+
+**Autor corporativo:** LLVM Project. **Título:** *RegUsageInfoPropagate.cpp — Register Usage Information Propagation*. **Versión:** fuente publicada mediante Doxygen de desarrollo; commit inmutable no fijado. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** comentario introductorio y actualización de `RegMask` de llamadas a partir de información disponible sobre la asignación del callee. **URL:** [fuente oficial de propagación de uso de registros](https://llvm.org/doxygen/RegUsageInfoPropagate_8cpp_source.html).
+
+**Aporta:** un precedente de optimización interprocedimental que puede usar conocimiento más preciso del código llamado. **No demuestra:** que cualquier llamada externa o indirecta proporcione esa información, ni que una ABI pública pueda variar sin acuerdo entre módulos. El archivo consultado documenta una implementación concreta, no una garantía de activación en todo compilador LLVM.
+
+## LLVM-DEADRET
+
+**Autor corporativo:** LLVM Project. **Título:** *DeadArgumentElimination.h — Eliminate Dead Args*. **Versión:** fuente publicada mediante Doxygen de desarrollo; commit inmutable no fijado. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** descripción del pase, eliminación de argumentos y resultados muertos de funciones internas, seguimiento de usos y restricciones sobre funciones o tipos de retorno que no pueden cambiarse. **URL:** [fuente oficial de eliminación de argumentos y resultados muertos](https://llvm.org/doxygen/DeadArgumentElimination_8h_source.html).
+
+**Aporta:** un precedente para evitar producir o transportar resultados que el programa no necesita cuando el análisis permite transformar las llamadas. **No demuestra:** libertad para cambiar una firma pública unilateralmente ni una eliminación automática de todos los campos no usados en cualquier contexto.
+
+## V8-COMPRESS
+
+**Autor corporativo:** V8 Project. **Título:** *Pointer Compression in V8*. **Versión:** artículo técnico oficial en la web del proyecto; instantánea inmutable no fijada. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** representación de valores etiquetados, organización del heap, compresión y descompresión, eliminación de conversiones y consecuencias para el compilador. **URL:** [artículo oficial sobre compresión de punteros](https://v8.dev/blog/pointer-compression).
+
+**Aporta:** un caso real de reducción de representaciones bajo invariantes de runtime y de costes introducidos por las conversiones. **No demuestra:** que cualquier puntero de 64 bits pueda truncarse, que SABI64 disponga de los mismos invariantes ni que los resultados medidos por V8 se transfieran a Gram. Se utiliza como precedente y fuente de preguntas experimentales.
+
+## RUST-OPTION
+
+**Autor corporativo:** Rust Project. **Título:** *Module std::option — Representation*. **Versión:** documentación mantenida de la biblioteca estándar; versión de Rust no fijada. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** garantías de representación de `Option<T>`, lista de tipos admitidos, condiciones de la optimización de puntero nulo y límites de las conversiones. **URL:** [representación de Option en la documentación oficial](https://doc.rust-lang.org/std/option/#representation).
+
+**Aporta:** garantías para casos concretos en que el estado opcional comparte tamaño, alineación y ABI de llamada con el tipo subyacente. **No demuestra:** que esas garantías se extiendan a cualquier tipo, puntero crudo o tupla, ni que cualquier patrón de bits sea válido. Las precondiciones enumeradas forman parte de la garantía.
+
+## LLVM-STATEPOINTS
+
+**Autor corporativo:** LLVM Project. **Título:** *Garbage Collection Safepoints in LLVM*. **Versión:** documentación web mantenida; release y commit no fijados. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** modelo de safepoints, `gc.statepoint`, `gc.result`, `gc.relocate`, registros de relocación y *Safepoint Semantics & Verification*. **URL:** [documentación oficial de statepoints](https://llvm.org/docs/Statepoints.html).
+
+**Aporta:** obligaciones para identificar y actualizar referencias que pueden moverse en una recolección, necesarias al estudiar tuplas con punteros. **No demuestra:** que empaquetar bits en SIMD conserve automáticamente la información de GC, ni que todo tamaño o representación de deoptimización esté soportado sin trabajo adicional de frontend y runtime.
+
+## LLVM-STACKMAPS
+
+**Autor corporativo:** LLVM Project. **Título:** *Stack maps and patch points in LLVM*. **Versión:** documentación web mantenida de interfaces experimentales; release y commit no fijados. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** *Definitions*, intrínsecos de stack maps y patch points, *Stack Map Format*, live-outs y *Stack Map Usage*. **URL:** [documentación oficial de stack maps](https://llvm.org/docs/StackMaps.html).
+
+**Aporta:** descripción de ubicaciones de valores vivos y responsabilidades del runtime al reconstruir estado. **No demuestra:** soporte automático de cualquier campo de una tupla empaquetada; el formato de live-outs omite información específica de subregistros y requiere interpretación conservadora. La documentación tampoco promete compatibilidad de estas interfaces experimentales entre releases.

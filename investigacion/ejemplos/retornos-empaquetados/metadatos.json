@@ -1,0 +1,82 @@
+{
+  "status": "assembly_generated_not_benchmarked",
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "target": "x86_64-linux-gnu",
+  "source": "casos.c",
+  "source_sha256": "8832c06baec438d456a3146bb945240e1d3ee65d7e9f10e3c43a1363cc4ed81e",
+  "abi": "GCC target ABI; not SABI64",
+  "execution": "No generated machine code was executed",
+  "profiles": [
+    {
+      "profile": "x86-64-sse2",
+      "command": [
+        "gcc",
+        "-std=gnu11",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-S",
+        "-masm=intel",
+        "-fno-ident",
+        "-fno-asynchronous-unwind-tables",
+        "-march=x86-64",
+        "-mtune=generic",
+        "-mno-avx",
+        "casos.c",
+        "-o",
+        "x86-64-sse2.s"
+      ],
+      "assembly": "x86-64-sse2.s",
+      "sha256": "c54a50f464e77735f873251c0aa9b7a9b4273207e9abe32c80e7e4339dd256e0"
+    },
+    {
+      "profile": "x86-64-sse41",
+      "command": [
+        "gcc",
+        "-std=gnu11",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-S",
+        "-masm=intel",
+        "-fno-ident",
+        "-fno-asynchronous-unwind-tables",
+        "-march=x86-64",
+        "-mtune=generic",
+        "-msse4.1",
+        "-mno-avx",
+        "casos.c",
+        "-o",
+        "x86-64-sse41.s"
+      ],
+      "assembly": "x86-64-sse41.s",
+      "sha256": "51671412bc55efd5531da30a3f5fe7f74304b31641c31a739a9973e167825a11"
+    },
+    {
+      "profile": "x86-64-avx",
+      "command": [
+        "gcc",
+        "-std=gnu11",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-S",
+        "-masm=intel",
+        "-fno-ident",
+        "-fno-asynchronous-unwind-tables",
+        "-march=x86-64",
+        "-mtune=generic",
+        "-mavx",
+        "-mno-avx2",
+        "casos.c",
+        "-o",
+        "x86-64-avx.s"
+      ],
+      "assembly": "x86-64-avx.s",
+      "sha256": "b5e63d40be95fdb3fd3dfb6c8135986119df5fcf3d69d83af6737203bf2d3d06"
+    }
+  ]
+}

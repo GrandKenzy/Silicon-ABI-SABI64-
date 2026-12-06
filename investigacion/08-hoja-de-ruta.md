@@ -40,7 +40,9 @@ Las decisiones deben aparecer en una tabla de reglas completa, no depender de ej
 
 La bibliografía inicial reúne documentación primaria necesaria para comprender la máquina y las convenciones. No sustituye una revisión académica de propuestas anteriores de asignación interprocedimental, especialización de convenciones, lenguajes con múltiples retornos o preservación adaptativa.
 
-Se registrarán consultas, bases consultadas, criterios de inclusión y exclusión, y la relación entre cada antecedente y las preguntas RQ1–RQ5. Las similitudes encontradas deben limitar las reclamaciones de novedad. No se descartarán antecedentes porque contradigan la dirección inicial.
+Se registrarán consultas, bases consultadas, criterios de inclusión y exclusión, y la relación entre cada antecedente y las preguntas RQ1–RQ6. Las similitudes encontradas deben limitar las reclamaciones de novedad. No se descartarán antecedentes porque contradigan la dirección inicial.
+
+La revisión parcial de retornos ya identifica antecedentes de transporte vectorial, eliminación de resultados muertos, selección de bancos y propagación interprocedimental de registros. Se documentan en los capítulos [10](10-retornos-empaquetados.md) y [11](11-ideas-y-agenda-de-experimentos.md). Los [ejemplos de GCC](ejemplos/retornos-empaquetados/README.md) añaden inspección estática reproducible; no completan las fases de prototipo ni conformidad de SABI64.
 
 ## 4. Reglas de publicación de resultados
 

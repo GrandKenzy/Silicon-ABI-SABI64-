@@ -11,6 +11,8 @@ La investigación principal se centra en x86-64; AArch64 se estudia como contras
 - [Índice de investigación](investigacion/README.md).
 - [Propuesta de tesis](investigacion/00-propuesta-de-tesis.md).
 - [Convenciones candidatas y compromisos de diseño](investigacion/04-diseno-de-convencion.md).
+- [Retornos de tuplas empaquetadas en SIMD](investigacion/10-retornos-empaquetados.md) y [agenda de nuevas ideas](investigacion/11-ideas-y-agenda-de-experimentos.md).
+- [Ejemplos reproducibles de ensamblador generado](investigacion/ejemplos/retornos-empaquetados/README.md): inspección estática con GCC, sin benchmarks.
 - [Metodología experimental](investigacion/07-metodologia-experimental.md).
 - [Lector HTML autónomo](investigacion/web/index.html): descargar y abrir en un navegador; GitHub muestra el archivo fuente, no lo publica como página.
 

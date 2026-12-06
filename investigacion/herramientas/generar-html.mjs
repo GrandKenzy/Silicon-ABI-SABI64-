@@ -29,6 +29,9 @@ const chapters = [
   { file: '07-metodologia-experimental.md', slug: 'metodologia-experimental', label: 'Metodología experimental', number: '07' },
   { file: '08-hoja-de-ruta.md', slug: 'hoja-de-ruta', label: 'Hoja de ruta', number: '08' },
   { file: '09-decisiones-y-preguntas.md', slug: 'decisiones-y-preguntas', label: 'Decisiones y preguntas', number: '09' },
+  { file: '10-retornos-empaquetados.md', slug: 'retornos-empaquetados', label: 'Retornos empaquetados', number: '10' },
+  { file: '11-ideas-y-agenda-de-experimentos.md', slug: 'ideas-y-experimentos', label: 'Ideas y experimentos', number: '11' },
+  { file: 'ejemplos/retornos-empaquetados/README.md', slug: 'ejemplos-retornos', label: 'Ejemplos de ensamblador', number: 'E' },
   { file: 'referencias/README.md', slug: 'referencias', label: 'Referencias', number: '↗' },
 ].map((chapter) => ({ ...chapter, id: `cap-${chapter.slug}` }));
 

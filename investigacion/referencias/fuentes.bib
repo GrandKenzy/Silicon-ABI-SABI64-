@@ -23,7 +23,7 @@
   month = sep,
   url = {https://cdrdv2-public.intel.com/929355/326018-093-sdm-vol-2c.pdf},
   urldate = {2026-12-06},
-  note = {Revisión 093, septiembre de 2026. URL principal: Volume 2C, Instruction Set Reference, V, 326018-093US. Partes adicionales: Volume 2A, Instruction Set Reference, A-L, 253666-093US, https://cdrdv2-public.intel.com/929353/253666-093-sdm-vol-2a.pdf; Volume 2B, Instruction Set Reference, M-U, 253667-093US, https://cdrdv2-public.intel.com/929354/253667-093-sdm-vol-2b.pdf. Entradas CALL, RET, IDIV, SAL/SAR/SHL/SHR, MOVS, REP y VZEROUPPER. Documenta efectos de instrucciones, no latencias universales ni rendimiento de SABI64.}
+  note = {Revisión 093, septiembre de 2026. URL principal: Volume 2C, Instruction Set Reference, V, 326018-093US. Partes adicionales: Volume 2A, Instruction Set Reference, A-L, 253666-093US, https://cdrdv2-public.intel.com/929353/253666-093-sdm-vol-2a.pdf; Volume 2B, Instruction Set Reference, M-U, 253667-093US, https://cdrdv2-public.intel.com/929354/253667-093-sdm-vol-2b.pdf. Entradas CALL, RET, IDIV, SAL/SAR/SHL/SHR, MOVS, REP, VZEROUPPER, MOVQ, PINSRQ/VPINSRQ, PEXTRQ/VPEXTRQ, VINSERTF128 y VEXTRACTF128. Incluye inserción y extracción de campos de 64 bits y bloques de 128 bits. Documenta efectos de instrucciones, no latencias universales ni rendimiento de SABI64.}
 }
 
 @manual{X86-PSABI,
@@ -70,7 +70,7 @@
   year = {2026},
   url = {https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst},
   urldate = {2026-12-06},
-  note = {Contenido observado: 2026Q3, emitido el 2026-11-03. URL viva en main; no se verificó un enlace accesible al tag ni se fijó un commit. Secciones 6.1 y 6.5 y estado escalable. Define AAPCS64 y responsabilidades de plataforma; no prueba una ventaja de SABI64.}
+  note = {Contenido observado: 2026Q3, emitido el 2026-11-03. URL viva en main; no se verificó un enlace accesible al tag ni se fijó un commit. Secciones 6.1 y 6.5, Parameter passing, Result return, agregados homogéneos, tipos vectoriales y estado escalable. Define AAPCS64 y responsabilidades de plataforma; no prueba una ventaja de SABI64.}
 }
 
 @misc{ARM-SVE,
@@ -147,7 +147,7 @@
   title = {{LLVM Language Reference Manual}},
   url = {https://llvm.org/docs/LangRef.html#calling-conventions},
   urldate = {2026-12-06},
-  note = {Documentación web mantenida; release inmutable no fijada. Calling Conventions, call, musttail y sret. Define condiciones de IR y llamadas; no convierte una convención interna en ABI pública estable entre toolchains ni implementa por sí sola SABI64.}
+  note = {Documentación web mantenida; release inmutable no fijada. Calling Conventions, call, musttail, sret, tipos vectoriales y de puntero, insertelement, extractelement, bitcast, ptrtoint, inttoptr, poison y freeze. Define condiciones de IR y llamadas; no convierte una convención interna en ABI pública estable entre toolchains ni implementa por sí sola SABI64.}
 }
 
 @manual{CLANG-ATTR,
@@ -184,4 +184,97 @@
   url = {https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170},
   urldate = {2026-12-06},
   note = {Microsoft Learn, selección view=msvc-170; página viva, no instantánea inmutable. Parámetros, Alignment, Unwindability y Caller/callee saved registers. Describe Windows x64; no define System V ni exime a una ABI interna de cumplir las fronteras del anfitrión.}
+}
+
+@manual{MS-VECTORCALL,
+  author = {{Microsoft Corporation}},
+  organization = {Microsoft Corporation},
+  title = {{\_\_vectorcall}},
+  url = {https://learn.microsoft.com/en-us/cpp/cpp/vectorcall?view=msvc-170},
+  urldate = {2026-12-06},
+  note = {Microsoft Learn, selección view=msvc-170; página viva, no instantánea inmutable. Tipos vectoriales, HVA y convención x64, incluidos retornos XMM/YMM. Precedente de transporte vectorial, no regla universal de empaquetado de tuplas ni prueba de novedad o rendimiento.}
+}
+
+@manual{ARM-ACLE,
+  author = {{Arm Limited}},
+  organization = {Arm Limited},
+  title = {{Arm Neon Intrinsics Reference}},
+  url = {https://arm-software.github.io/acle/neon_intrinsics/advsimd.html},
+  urldate = {2026-12-06},
+  note = {Referencia web mantenida de ACLE; revisión inmutable no fijada. Inserción y extracción de elementos, vsetq\_lane\_u64, vgetq\_lane\_u64, combinación, separación y reinterpretación de vectores. Describe intrínsecos y restricciones, no una ABI de retorno ni un registro NEON de 256 bits.}
+}
+
+@manual{GCC-VECTOR,
+  author = {{GNU Compiler Collection Project}},
+  organization = {Free Software Foundation},
+  title = {{Using Vector Instructions through Built-in Functions: Vector Extensions}},
+  url = {https://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html},
+  urldate = {2026-12-06},
+  note = {Manual web mantenido; release y commit no fijados. vector\_size, operaciones por elemento, acceso, conversiones y permutaciones. No se identifica este enlace con GCC 14.2 ni otra release no fijada. La representación fuente no garantiza un registro físico único ni una ABI universal entre targets.}
+}
+
+@manual{LLVM-REGBANK,
+  author = {{LLVM Project}},
+  organization = {LLVM Project},
+  title = {{RegBankSelect}},
+  url = {https://llvm.org/docs/GlobalISel/RegBankSelect.html},
+  urldate = {2026-12-06},
+  note = {Documentación web mantenida de GlobalISel; release y commit no fijados. RegisterBankInfo, costes de copias entre bancos y modos de selección. Los costes del modelo no son latencias universales; el modo global descrito como futuro no se considera implementado.}
+}
+
+@misc{LLVM-IPRA,
+  author = {{LLVM Project}},
+  organization = {LLVM Project},
+  title = {{RegUsageInfoPropagate.cpp: Register Usage Information Propagation}},
+  howpublished = {Código fuente oficial publicado mediante Doxygen},
+  url = {https://llvm.org/doxygen/RegUsageInfoPropagate_8cpp_source.html},
+  urldate = {2026-12-06},
+  note = {Fuente de desarrollo; commit inmutable no fijado. Consulta información de uso del callee para actualizar RegMask de llamadas cuando está disponible. Precedente de optimización interprocedimental, no permiso para cambiar unilateralmente una ABI pública ni garantía para toda llamada externa o indirecta.}
+}
+
+@misc{LLVM-DEADRET,
+  author = {{LLVM Project}},
+  organization = {LLVM Project},
+  title = {{DeadArgumentElimination.h: Eliminate Dead Args}},
+  howpublished = {Código fuente oficial publicado mediante Doxygen},
+  url = {https://llvm.org/doxygen/DeadArgumentElimination_8h_source.html},
+  urldate = {2026-12-06},
+  note = {Fuente de desarrollo; commit inmutable no fijado. Eliminación de argumentos y resultados muertos, seguimiento de usos y funciones cuyo contrato no puede cambiarse. Precedente para funciones internas transformables, no garantía de eliminación de todo campo ni modificación libre de interfaces públicas.}
+}
+
+@misc{V8-COMPRESS,
+  author = {{V8 Project}},
+  organization = {V8 Project},
+  title = {{Pointer Compression in V8}},
+  howpublished = {Artículo técnico oficial del proyecto V8},
+  url = {https://v8.dev/blog/pointer-compression},
+  urldate = {2026-12-06},
+  note = {Artículo web; instantánea inmutable no fijada. Valores etiquetados, organización del heap, compresión, descompresión y eliminación de conversiones. Precedente con invariantes de runtime; no autoriza truncar punteros arbitrarios ni transferir a Gram los resultados de rendimiento de V8.}
+}
+
+@manual{RUST-OPTION,
+  author = {{Rust Project}},
+  organization = {Rust Project},
+  title = {{Module std::option: Representation}},
+  url = {https://doc.rust-lang.org/std/option/#representation},
+  urldate = {2026-12-06},
+  note = {Documentación mantenida de la biblioteca estándar; versión de Rust no fijada. Garantías de tamaño, alineación y ABI para la lista indicada de tipos Option<T>, con sus precondiciones. No se generalizan a cualquier tipo, puntero crudo, tupla o patrón de bits.}
+}
+
+@manual{LLVM-STATEPOINTS,
+  author = {{LLVM Project}},
+  organization = {LLVM Project},
+  title = {{Garbage Collection Safepoints in LLVM}},
+  url = {https://llvm.org/docs/Statepoints.html},
+  urldate = {2026-12-06},
+  note = {Documentación web mantenida; release y commit no fijados. gc.statepoint, gc.result, gc.relocate, registros de relocación y semántica de safepoints. Documenta obligaciones de seguimiento de punteros; no demuestra que cualquier representación SIMD conserve automáticamente información de GC o deoptimización.}
+}
+
+@manual{LLVM-STACKMAPS,
+  author = {{LLVM Project}},
+  organization = {LLVM Project},
+  title = {{Stack maps and patch points in LLVM}},
+  url = {https://llvm.org/docs/StackMaps.html},
+  urldate = {2026-12-06},
+  note = {Documentación web mantenida de interfaces experimentales; release y commit no fijados. Definiciones, intrínsecos, formato, live-outs y uso por el runtime. La información de subregistros requiere interpretación conservadora; no se garantiza soporte automático de cualquier tupla ni compatibilidad entre releases.}
 }

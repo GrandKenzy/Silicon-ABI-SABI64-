@@ -16,7 +16,7 @@ Se propone investigar cómo la ubicación de argumentos, el reparto de registros
 
 La investigación mantendrá constante el presupuesto de argumentos en sus comparaciones principales. Separará el efecto de elegir posiciones altas del efecto de cambiar la cantidad de registros preservados, la anchura vectorial o el conjunto de instrucciones disponible. Los posibles beneficios se evaluarán junto con movimientos adicionales, tamaño de código, conservación de estado y adaptación a bibliotecas externas.
 
-La aportación esperada es una especificación experimental acompañada de un protocolo reproducible, una implementación acotada y resultados que permitan aceptar, limitar o rechazar las hipótesis. En la fecha de esta propuesta se han elaborado el marco documental y el diseño experimental; la implementación y las mediciones siguen pendientes.
+La aportación esperada es una especificación experimental acompañada de un protocolo reproducible, una implementación acotada y resultados que permitan aceptar, limitar o rechazar las hipótesis. Se añade el estudio de tuplas transportadas en registros vectoriales y su conservación hasta el consumo. En la fecha de esta propuesta existen marco documental, diseño experimental y ejemplos de ensamblador generado con una ABI existente; la implementación de SABI64 y las mediciones siguen pendientes.
 
 ## 1. Planteamiento del problema
 
@@ -49,6 +49,7 @@ Los GPR con usos implícitos siguen siendo utilizables para otros cálculos cuan
 | RQ3 | ¿Qué cargas se benefician de mantener disponibles registros asociados a operandos implícitos? |
 | RQ4 | ¿Qué proporción del beneficio o regresión procede de las fronteras con otras ABI? |
 | RQ5 | ¿Cuáles de las conclusiones dependen de la ISA, del procesador concreto o del compilador? |
+| RQ6 | ¿Cuándo conviene empaquetar una tupla en SIMD, conservarla así o dividirla según el consumo de sus campos? |
 
 ## 4. Hipótesis y posibles refutaciones
 
@@ -60,6 +61,8 @@ Los GPR con usos implícitos siguen siendo utilizables para otros cálculos cuan
 | H4 | Una convención interna puede conservar ventajas después de incorporar sus adaptadores reales | Las transiciones, callbacks o restricciones de enlace consumen la mejora |
 
 Las hipótesis no afirman que una misma distribución gane en todos los programas. Una conclusión válida puede recomendar perfiles diferentes, restringir el ámbito de uso o conservar la convención de referencia.
+
+La ampliación sobre retornos se registra como familia **R1–R5** en [11 · Ideas y experimentos](11-ideas-y-agenda-de-experimentos.md). Separa representación, extracción diferida, reenvío, retorno híbrido y selección estática. No modifica la comparación H1 de ubicación de argumentos.
 
 ## 5. Objetivos
 
@@ -92,6 +95,7 @@ La política de excepciones, unwind y callbacks deberá ser explícita incluso s
 - Una taxonomía de restricciones que distingue hardware, plataforma, enlace y decisiones propias.
 - Un conjunto pequeño de convenciones candidatas, sin variables mezcladas de forma inadvertida.
 - Una definición de SIMD de primera clase que incluya anchura y transiciones de estado.
+- Una clasificación experimental de tuplas que conecte el contrato de retorno con el consumo de campos y la presión por banco.
 - Un protocolo experimental reutilizable y un registro de evidencia que conecte afirmaciones con fuentes o resultados.
 - Una recomendación respaldada por mediciones, aunque el resultado sea desfavorable para la propuesta inicial.
 

@@ -89,6 +89,8 @@ Un candidato SIMD usa ocho posiciones altas `V24–V31`, dieciséis temporales `
 
 Reutilizar el comienzo de los bancos de argumentos para resultados es una **propuesta**, no una condición de los primeros experimentos. La comparación inicial de ubicación de argumentos mantendrá las ubicaciones de resultados constantes o las declarará como un factor separado. De otro modo se mezclarían dos transformaciones.
 
+Se añade una línea independiente: transportar dos o tres campos de 64 bits en un registro vectorial de 128 o 256 bits. La elección de representación no se mezclará inicialmente con la ubicación alta. El [capítulo 10](10-retornos-empaquetados.md) distingue capacidad, formación, consumo y representación en memoria; el [capítulo 11](11-ideas-y-agenda-de-experimentos.md) define las hipótesis R1–R5 y alternativas híbridas.
+
 La clasificación de firmas deberá incluir los valores implícitos:
 
 | Valor | Pregunta pendiente |

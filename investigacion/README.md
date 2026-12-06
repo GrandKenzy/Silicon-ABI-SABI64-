@@ -1,6 +1,6 @@
 # Investigación de Silicon ABI · SABI64
 
-**Versión documental:** 0.1 · **Fecha:** 2026-12-06 · **Estado:** borrador de investigación.
+**Versión documental:** 0.2 · **Fecha:** 2026-12-06 · **Estado:** borrador de investigación.
 
 ## Propósito
 
@@ -8,7 +8,7 @@ Construir una base argumentada y reproducible para una tesis sobre convenciones 
 
 La dirección del proyecto es **usar mejor los registros, sin convertir el aumento de argumentos en el objetivo de la ABI**. Se estudiarán posiciones altas para argumentos, disponibilidad de registros con operandos implícitos, preservación vectorial completa e interoperabilidad mediante fronteras definidas.
 
-Esta entrega contiene investigación documental y diseño de experimentos. **No contiene benchmarks ejecutados, resultados de conformidad binaria ni una especificación normativa final.**
+Esta entrega contiene investigación documental, diseño de experimentos e inspección reproducible de ensamblador generado bajo una ABI existente. **No contiene benchmarks ejecutados, resultados de conformidad binaria de SABI64 ni una especificación normativa final.**
 
 ## Recorrido de lectura
 
@@ -24,6 +24,8 @@ Esta entrega contiene investigación documental y diseño de experimentos. **No 
 | [07 · Metodología experimental](07-metodologia-experimental.md) | Controles, métricas, conformidad y reproducibilidad | ¿Cómo se evaluarán las hipótesis? |
 | [08 · Hoja de ruta](08-hoja-de-ruta.md) | Etapas y criterios de salida | ¿Qué hay que construir antes de afirmar una mejora? |
 | [09 · Decisiones y preguntas](09-decisiones-y-preguntas.md) | Decisiones aceptadas, propuestas y cuestiones pendientes | ¿Qué está acordado y qué sigue abierto? |
+| [10 · Retornos empaquetados](10-retornos-empaquetados.md) | Tuplas en SIMD, coste de formación y consumo, límites y precedentes | ¿Cuándo conviene transportar varios campos en un registro ancho? |
+| [11 · Ideas y experimentos](11-ideas-y-agenda-de-experimentos.md) | Ocho propuestas, hipótesis R1–R5 y prioridades | ¿Qué otras mejoras merecen un experimento y qué podría refutarlas? |
 | [Referencias](referencias/README.md) | Fuentes primarias, revisiones y secciones | ¿De dónde procede cada hecho? |
 
 ## Convención de evidencia
@@ -32,6 +34,7 @@ Esta entrega contiene investigación documental y diseño de experimentos. **No 
 |---|---|---|
 | **Documentado** | Propiedad descrita por una fuente primaria | Cita, sección y ámbito de aplicación |
 | **Derivado** | Cuenta o consecuencia deducida de premisas explícitas | Premisas visibles; no presentarla como medición |
+| **Observación estática** | Propiedad del código emitido en una compilación identificada | Fuente, compilador, opciones y salida; no equivale a rendimiento medido |
 | **Decisión** | Elección de alcance o método del proyecto | Registro de decisión y justificación |
 | **Hipótesis** | Efecto que podría observarse | Experimento y condición de refutación |
 | **Pendiente** | Cuestión aún sin resolver | Próxima evidencia necesaria |
@@ -44,6 +47,7 @@ Una hipótesis favorable no se convierte en resultado por aparecer repetida en v
 - [Plantilla de experimento](plantillas/experimento.md): preregistro antes de medir.
 - [Plantilla de metadatos](datos/plantilla-metadatos.json): entorno, variantes y criterios, con valores sin completar.
 - [Plantilla de resultados](datos/plantilla-resultados.csv): únicamente cabecera; ninguna observación ficticia.
+- [Ejemplos de retornos empaquetados](ejemplos/retornos-empaquetados/README.md): fuente C, generador, tres perfiles de ensamblador y metadatos.
 - [Bibliografía BibTeX](referencias/fuentes.bib).
 - [Lector HTML](web/index.html) y [cómo regenerarlo](herramientas/README.md).
 

@@ -226,7 +226,7 @@ td code, th code { font-size: .92em; }
       <div class="search-tools" data-js-only hidden>
         <label for="search-input">Buscar en el documento</label>
         <div class="search-field"><input id="search-input" type="search" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Registro, tema o decisión…" aria-describedby="search-status"><button id="clear-search" type="button" aria-label="Limpiar búsqueda" disabled>×</button></div>
-        <p id="search-status" class="search-status" role="status" aria-live="polite">12 documentos disponibles.</p>
+        <p id="search-status" class="search-status" role="status" aria-live="polite">15 documentos disponibles.</p>
       </div>
       <details class="contents" id="contents" open>
         <summary>Contenido <span aria-hidden="true">⌄</span></summary>
@@ -241,6 +241,9 @@ td code, th code { font-size: .92em; }
 <li data-nav-item><a href="#cap-metodologia-experimental" data-chapter-link><span class="toc-number" aria-hidden="true">07</span><span>Metodología experimental</span></a></li>
 <li data-nav-item><a href="#cap-hoja-de-ruta" data-chapter-link><span class="toc-number" aria-hidden="true">08</span><span>Hoja de ruta</span></a></li>
 <li data-nav-item><a href="#cap-decisiones-y-preguntas" data-chapter-link><span class="toc-number" aria-hidden="true">09</span><span>Decisiones y preguntas</span></a></li>
+<li data-nav-item><a href="#cap-retornos-empaquetados" data-chapter-link><span class="toc-number" aria-hidden="true">10</span><span>Retornos empaquetados</span></a></li>
+<li data-nav-item><a href="#cap-ideas-y-experimentos" data-chapter-link><span class="toc-number" aria-hidden="true">11</span><span>Ideas y experimentos</span></a></li>
+<li data-nav-item><a href="#cap-ejemplos-retornos" data-chapter-link><span class="toc-number" aria-hidden="true">E</span><span>Ejemplos de ensamblador</span></a></li>
 <li data-nav-item><a href="#cap-referencias" data-chapter-link><span class="toc-number" aria-hidden="true">↗</span><span>Referencias</span></a></li></ol></nav>
       </details>
       <div class="sidebar-footer">
@@ -254,7 +257,7 @@ td code, th code { font-size: .92em; }
         <h1>Diseñar desde<br>el hardware.</h1>
         <p class="lead">Registros, convenciones de llamada y un método para poner las decisiones a prueba.</p>
         <p class="research-status"><span class="status-dot" aria-hidden="true"></span>Borrador de investigación · Sin benchmarks ejecutados</p>
-        <div class="document-facts"><span>12 documentos</span><span>Fuentes primarias</span><span>Hipótesis verificables</span></div>
+        <div class="document-facts"><span>15 documentos</span><span>Fuentes primarias</span><span>Hipótesis verificables</span></div>
       </header>
       <noscript><p class="no-script">Puedes leer todos los capítulos y usar el índice sin JavaScript. Para buscar en el texto utiliza la búsqueda del navegador; para imprimir, su menú de impresión.</p></noscript>
       <section class="empty-state" id="empty-state" aria-labelledby="empty-heading" hidden>
@@ -266,11 +269,11 @@ td code, th code { font-size: .92em; }
       <div id="chapters"><article class="chapter" id="cap-inicio" data-chapter data-title="Investigación de Silicon ABI · SABI64" aria-label="Guía de lectura">
   <div class="chapter-meta"><span>Antes de comenzar</span><span>README.md</span></div>
   <div class="chapter-content"><h2 id="cap-inicio--investigación-de-silicon-abi--sabi64">Investigación de Silicon ABI · SABI64</h2>
-<p><strong>Versión documental:</strong> 0.1 · <strong>Fecha:</strong> 2026-12-06 · <strong>Estado:</strong> borrador de investigación.</p>
+<p><strong>Versión documental:</strong> 0.2 · <strong>Fecha:</strong> 2026-12-06 · <strong>Estado:</strong> borrador de investigación.</p>
 <h3 id="cap-inicio--propósito">Propósito</h3>
 <p>Construir una base argumentada y reproducible para una tesis sobre convenciones de llamada y aprovechamiento de registros. La meta es reducir el coste total de llamadas y cálculos bajo cargas definidas, manteniendo explícitos los requisitos del hardware, del sistema operativo y de las herramientas.</p>
 <p>La dirección del proyecto es <strong>usar mejor los registros, sin convertir el aumento de argumentos en el objetivo de la ABI</strong>. Se estudiarán posiciones altas para argumentos, disponibilidad de registros con operandos implícitos, preservación vectorial completa e interoperabilidad mediante fronteras definidas.</p>
-<p>Esta entrega contiene investigación documental y diseño de experimentos. <strong>No contiene benchmarks ejecutados, resultados de conformidad binaria ni una especificación normativa final.</strong></p>
+<p>Esta entrega contiene investigación documental, diseño de experimentos e inspección reproducible de ensamblador generado bajo una ABI existente. <strong>No contiene benchmarks ejecutados, resultados de conformidad binaria de SABI64 ni una especificación normativa final.</strong></p>
 <h3 id="cap-inicio--recorrido-de-lectura">Recorrido de lectura</h3>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
 <thead>
@@ -331,6 +334,16 @@ td code, th code { font-size: .92em; }
 <td>¿Qué está acordado y qué sigue abierto?</td>
 </tr>
 <tr>
+<td><a href="#cap-retornos-empaquetados">10 · Retornos empaquetados</a></td>
+<td>Tuplas en SIMD, coste de formación y consumo, límites y precedentes</td>
+<td>¿Cuándo conviene transportar varios campos en un registro ancho?</td>
+</tr>
+<tr>
+<td><a href="#cap-ideas-y-experimentos">11 · Ideas y experimentos</a></td>
+<td>Ocho propuestas, hipótesis R1–R5 y prioridades</td>
+<td>¿Qué otras mejoras merecen un experimento y qué podría refutarlas?</td>
+</tr>
+<tr>
 <td><a href="#cap-referencias">Referencias</a></td>
 <td>Fuentes primarias, revisiones y secciones</td>
 <td>¿De dónde procede cada hecho?</td>
@@ -357,6 +370,11 @@ td code, th code { font-size: .92em; }
 <td>Premisas visibles; no presentarla como medición</td>
 </tr>
 <tr>
+<td><strong>Observación estática</strong></td>
+<td>Propiedad del código emitido en una compilación identificada</td>
+<td>Fuente, compilador, opciones y salida; no equivale a rendimiento medido</td>
+</tr>
+<tr>
 <td><strong>Decisión</strong></td>
 <td>Elección de alcance o método del proyecto</td>
 <td>Registro de decisión y justificación</td>
@@ -380,6 +398,7 @@ td code, th code { font-size: .92em; }
 <li><a href="../plantillas/experimento.md">Plantilla de experimento</a>: preregistro antes de medir.</li>
 <li><a href="../datos/plantilla-metadatos.json">Plantilla de metadatos</a>: entorno, variantes y criterios, con valores sin completar.</li>
 <li><a href="../datos/plantilla-resultados.csv">Plantilla de resultados</a>: únicamente cabecera; ninguna observación ficticia.</li>
+<li><a href="#cap-ejemplos-retornos">Ejemplos de retornos empaquetados</a>: fuente C, generador, tres perfiles de ensamblador y metadatos.</li>
 <li><a href="../referencias/fuentes.bib">Bibliografía BibTeX</a>.</li>
 <li><a href="#contenido">Lector HTML</a> y <a href="../herramientas/README.md">cómo regenerarlo</a>.</li>
 </ul>
@@ -400,7 +419,7 @@ td code, th code { font-size: .92em; }
 <h3 id="cap-propuesta-de-tesis--resumen">Resumen</h3>
 <p>Se propone investigar cómo la ubicación de argumentos, el reparto de registros volátiles y preservados, y el tratamiento explícito del estado SIMD afectan al coste total de llamadas y cálculos. El objetivo principal es x86-64; AArch64 proporciona un contraste con más registros arquitectónicos y otra estructura de operandos y llamadas.</p>
 <p>La investigación mantendrá constante el presupuesto de argumentos en sus comparaciones principales. Separará el efecto de elegir posiciones altas del efecto de cambiar la cantidad de registros preservados, la anchura vectorial o el conjunto de instrucciones disponible. Los posibles beneficios se evaluarán junto con movimientos adicionales, tamaño de código, conservación de estado y adaptación a bibliotecas externas.</p>
-<p>La aportación esperada es una especificación experimental acompañada de un protocolo reproducible, una implementación acotada y resultados que permitan aceptar, limitar o rechazar las hipótesis. En la fecha de esta propuesta se han elaborado el marco documental y el diseño experimental; la implementación y las mediciones siguen pendientes.</p>
+<p>La aportación esperada es una especificación experimental acompañada de un protocolo reproducible, una implementación acotada y resultados que permitan aceptar, limitar o rechazar las hipótesis. Se añade el estudio de tuplas transportadas en registros vectoriales y su conservación hasta el consumo. En la fecha de esta propuesta existen marco documental, diseño experimental y ejemplos de ensamblador generado con una ABI existente; la implementación de SABI64 y las mediciones siguen pendientes.</p>
 <h3 id="cap-propuesta-de-tesis--1-planteamiento-del-problema">1. Planteamiento del problema</h3>
 <p>Una convención de llamada asigna ubicaciones a argumentos y resultados y establece qué estado puede destruir una función. El asignador de registros debe satisfacer ese contrato al mismo tiempo que atiende operandos fijados por las instrucciones, valores vivos y llamadas sucesivas. La documentación de LLVM describe tanto la generación de spills como las restricciones de registros preasignados y las máscaras de registros preservados <a href="#cap-referencias--llvm-codegen">LLVM-CODEGEN</a>.</p>
 <p>El número de argumentos en registros es solo una variable del problema. Una asignación puede ahorrar transferencias al entrar en una función y aumentar el trabajo necesario en el caller. Una política que evita determinados registros para argumentos puede ayudar a algunas operaciones y perjudicar otras por falta de espacio o por movimientos adicionales.</p>
@@ -465,6 +484,10 @@ td code, th code { font-size: .92em; }
 <td>RQ5</td>
 <td>¿Cuáles de las conclusiones dependen de la ISA, del procesador concreto o del compilador?</td>
 </tr>
+<tr>
+<td>RQ6</td>
+<td>¿Cuándo conviene empaquetar una tupla en SIMD, conservarla así o dividirla según el consumo de sus campos?</td>
+</tr>
 </tbody></table>
 </div>
 <h3 id="cap-propuesta-de-tesis--4-hipótesis-y-posibles-refutaciones">4. Hipótesis y posibles refutaciones</h3>
@@ -499,6 +522,7 @@ td code, th code { font-size: .92em; }
 </tbody></table>
 </div>
 <p>Las hipótesis no afirman que una misma distribución gane en todos los programas. Una conclusión válida puede recomendar perfiles diferentes, restringir el ámbito de uso o conservar la convención de referencia.</p>
+<p>La ampliación sobre retornos se registra como familia <strong>R1–R5</strong> en <a href="#cap-ideas-y-experimentos">11 · Ideas y experimentos</a>. Separa representación, extracción diferida, reenvío, retorno híbrido y selección estática. No modifica la comparación H1 de ubicación de argumentos.</p>
 <h3 id="cap-propuesta-de-tesis--5-objetivos">5. Objetivos</h3>
 <p><strong>Objetivo general:</strong> determinar si una convención de llamada explícitamente diseñada alrededor de restricciones de operandos y estado vectorial mejora un conjunto previamente definido de cargas, y a qué coste.</p>
 <p>Objetivos específicos:</p>
@@ -550,6 +574,7 @@ td code, th code { font-size: .92em; }
 <li>Una taxonomía de restricciones que distingue hardware, plataforma, enlace y decisiones propias.</li>
 <li>Un conjunto pequeño de convenciones candidatas, sin variables mezcladas de forma inadvertida.</li>
 <li>Una definición de SIMD de primera clase que incluya anchura y transiciones de estado.</li>
+<li>Una clasificación experimental de tuplas que conecte el contrato de retorno con el consumo de campos y la presión por banco.</li>
 <li>Un protocolo experimental reutilizable y un registro de evidencia que conecte afirmaciones con fuentes o resultados.</li>
 <li>Una recomendación respaldada por mediciones, aunque el resultado sea desfavorable para la propuesta inicial.</li>
 </ul>
@@ -1289,6 +1314,7 @@ td code, th code { font-size: .92em; }
 <p>Un candidato SIMD usa ocho posiciones altas <code>V24–V31</code>, dieciséis temporales <code>V0–V15</code> y ocho preservados completos <code>V16–V23</code>. En las comparaciones se separarán el cambio de identidad de registros, el cambio de cantidad preservada y la ampliación de la garantía de 64 a 128 bits respecto de las vistas preservadas ordinarias de AAPCS64.</p>
 <h3 id="cap-diseno-de-convencion--6-resultados-y-parámetros-implícitos">6. Resultados y parámetros implícitos</h3>
 <p>Reutilizar el comienzo de los bancos de argumentos para resultados es una <strong>propuesta</strong>, no una condición de los primeros experimentos. La comparación inicial de ubicación de argumentos mantendrá las ubicaciones de resultados constantes o las declarará como un factor separado. De otro modo se mezclarían dos transformaciones.</p>
+<p>Se añade una línea independiente: transportar dos o tres campos de 64 bits en un registro vectorial de 128 o 256 bits. La elección de representación no se mezclará inicialmente con la ubicación alta. El <a href="#cap-retornos-empaquetados">capítulo 10</a> distingue capacidad, formación, consumo y representación en memoria; el <a href="#cap-ideas-y-experimentos">capítulo 11</a> define las hipótesis R1–R5 y alternativas híbridas.</p>
 <p>La clasificación de firmas deberá incluir los valores implícitos:</p>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
 <thead>
@@ -1373,6 +1399,7 @@ td code, th code { font-size: .92em; }
 <p><strong>Fecha:</strong> 2026-12-06.</p>
 <h3 id="cap-simd-y-estado-extendido--1-definición-operativa">1. Definición operativa</h3>
 <p>En SABI64, SIMD de primera clase significa que los tipos vectoriales tienen una representación de frontera explícita: banco, anchura, posiciones de argumentos/resultados, preservación y camino de desbordamiento a memoria. No significa que todo dato deba empaquetarse en SIMD ni que todas las máquinas tengan la misma anchura.</p>
+<p>También se investigará el transporte SIMD de tuplas cuyo tipo lógico no sea vectorial. Ese caso requiere conservar los tipos de los campos y definir su layout de transporte; no cambia automáticamente su layout en memoria. La propuesta y los ejemplos de código generado están en <a href="#cap-retornos-empaquetados">10 · Retornos empaquetados</a>.</p>
 <p>Los escalares FP y los vectores compiten por entradas del banco FP/SIMD. Las distintas vistas de una entrada no se cuentan como registros independientes. Los inventarios y sus fuentes se encuentran en <a href="#cap-registros-x86-64">x86-64</a> y <a href="#cap-registros-aarch64">AArch64</a>.</p>
 <h3 id="cap-simd-y-estado-extendido--2-capacidad-ancho-de-tipo-y-ancho-preservado">2. Capacidad, ancho de tipo y ancho preservado</h3>
 <p>Son tres variables diferentes:</p>
@@ -1749,6 +1776,11 @@ td code, th code { font-size: .92em; }
 </code></pre>
 <p><code>pair_id</code> vincula observaciones comparables; <code>execution_order</code> conserva el orden real; <code>metric</code> y <code>unit</code> evitan mezclar magnitudes. <code>status</code> distinguirá medición válida, exclusión justificada, error y evento no disponible. Los valores ausentes quedarán vacíos, nunca como ceros inventados. <code>artifact_ref</code> remitirá al log o evidencia correspondiente.</p>
 <p>La campaña concluirá con una tabla de decisiones por hipótesis: apoyada dentro del dominio estudiado, refutada allí o inconclusa. La publicación incluirá los resultados negativos y las limitaciones de generalización. Hasta disponer de esos artefactos, SABI64 mantiene sus decisiones de rendimiento como hipótesis.</p>
+<h3 id="cap-metodologia-experimental--10-ampliación-representación-de-resultados-agregados">10. Ampliación: representación de resultados agregados</h3>
+<p>Las hipótesis R1–R5 del <a href="#cap-ideas-y-experimentos">capítulo 11</a> extienden el protocolo a tuplas empaquetadas. Se observará el recorrido <strong>productor, transferencia y consumidor</strong>, manteniendo iguales la semántica y la cantidad lógica de campos. La primera comparación no cambiará simultáneamente ubicación alta, preservación y representación.</p>
+<p>Se incluirán retornos escalares propios, tipos vectoriales existentes, empaquetado propuesto, reparto híbrido y construcción directa en memoria. En particular, una terna ordinaria devuelta por memoria en la ABI de referencia no se describirá como si utilizara tres GPR de retorno. Una variante de tres GPR debe identificarse como otro contrato experimental.</p>
+<p>La matriz cruzará el banco donde nacen los campos, cantidad y tipo de campos consumidos, momento de extracción, llamadas intermedias y presión previa en cada banco. El registro de presión incluirá la coexistencia de fuentes y destino durante el empaquetado. La conformidad comprobará los bits útiles, política de lanes sin campo lógico, límites de accesos de 24 frente a 32 bytes y tratamiento de referencias administradas cuando se admitan.</p>
+<p>Los <a href="#cap-ejemplos-retornos">ejemplos GCC</a> son <strong>observaciones estáticas</strong> con fuentes, opciones y hashes. No son benchmarks ni satisfacen la puerta de conformidad de SABI64. Sus recuentos de instrucciones no se convierten en latencias por suma y no justifican seleccionar una variante antes de medirla.</p>
 <h3 id="cap-metodologia-experimental--fuentes-primarias">Fuentes primarias</h3>
 <ul>
 <li><strong><a href="https://llvm.org/docs/CodeGenerator.html#register-allocation" rel="noopener noreferrer">LLVM-CODEGEN</a></strong> LLVM, <em>The LLVM Target-Independent Code Generator</em>, apartados sobre asignación y registros destruidos por llamadas.</li>
@@ -1843,7 +1875,8 @@ td code, th code { font-size: .92em; }
 <p>Las decisiones deben aparecer en una tabla de reglas completa, no depender de ejemplos aislados.</p>
 <h3 id="cap-hoja-de-ruta--3-revisión-de-antecedentes-pendiente">3. Revisión de antecedentes pendiente</h3>
 <p>La bibliografía inicial reúne documentación primaria necesaria para comprender la máquina y las convenciones. No sustituye una revisión académica de propuestas anteriores de asignación interprocedimental, especialización de convenciones, lenguajes con múltiples retornos o preservación adaptativa.</p>
-<p>Se registrarán consultas, bases consultadas, criterios de inclusión y exclusión, y la relación entre cada antecedente y las preguntas RQ1–RQ5. Las similitudes encontradas deben limitar las reclamaciones de novedad. No se descartarán antecedentes porque contradigan la dirección inicial.</p>
+<p>Se registrarán consultas, bases consultadas, criterios de inclusión y exclusión, y la relación entre cada antecedente y las preguntas RQ1–RQ6. Las similitudes encontradas deben limitar las reclamaciones de novedad. No se descartarán antecedentes porque contradigan la dirección inicial.</p>
+<p>La revisión parcial de retornos ya identifica antecedentes de transporte vectorial, eliminación de resultados muertos, selección de bancos y propagación interprocedimental de registros. Se documentan en los capítulos <a href="#cap-retornos-empaquetados">10</a> y <a href="#cap-ideas-y-experimentos">11</a>. Los <a href="#cap-ejemplos-retornos">ejemplos de GCC</a> añaden inspección estática reproducible; no completan las fases de prototipo ni conformidad de SABI64.</p>
 <h3 id="cap-hoja-de-ruta--4-reglas-de-publicación-de-resultados">4. Reglas de publicación de resultados</h3>
 <p>Una futura tabla de rendimiento deberá indicar el perfil, procesador, sistema, compilador, variante, entradas, número de repeticiones y referencia a los datos originales. También distinguirá observaciones estáticas de instrucciones y mediciones dinámicas.</p>
 <p>La expresión «más rápido» requiere un ámbito: carga, tamaño, entorno y comparación. No se extrapolará un resultado de un microbenchmark a todos los programas ni de una microarquitectura a toda la ISA.</p>
@@ -1929,9 +1962,39 @@ td code, th code { font-size: .92em; }
 <td>Aceptada</td>
 <td>No asumir extensiones o estado habilitado sin verificarlos</td>
 </tr>
+<tr>
+<td>D011</td>
+<td>Investigar tuplas empaquetadas separando tipo lógico, transporte y memoria</td>
+<td>Aceptada como objeto de estudio</td>
+<td>Dos campos de 64 bits caben en 128; tres requieren más capacidad, sin cambiar por ello el tamaño lógico</td>
+</tr>
+<tr>
+<td>D012</td>
+<td>Permitir conservar, proyectar o dividir el paquete dentro de una función</td>
+<td>Criterio de investigación</td>
+<td>Evita prolongar innecesariamente la vida conjunta de sus campos</td>
+</tr>
+<tr>
+<td>D013</td>
+<td>Mantener el contrato público determinista y especializar variantes internas de forma explícita</td>
+<td>Aceptada como requisito</td>
+<td>Caller y callee deben acordar ubicación y representación</td>
+</tr>
+<tr>
+<td>D014</td>
+<td>Identificar la compilación de ejemplos como observación estática</td>
+<td>Aceptada</td>
+<td>Ensamblador generado no equivale a ejecución conforme ni a mejora medida</td>
+</tr>
+<tr>
+<td>D015</td>
+<td>Reconocer precedentes de retornos vectoriales y optimización interprocedimental</td>
+<td>Aceptada</td>
+<td>La aportación debe precisarse frente a técnicas existentes</td>
+</tr>
 </tbody></table>
 </div>
-<h3 id="cap-decisiones-y-preguntas--2-rectificaciones-respecto-de-la-ideación-inicial">2. Rectificaciones respecto de la ideación inicial</h3>
+<h3 id="cap-decisiones-y-preguntas--2-rectificaciones-y-precisiones-de-diseño">2. Rectificaciones y precisiones de diseño</h3>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
 <thead>
 <tr>
@@ -1966,6 +2029,18 @@ td code, th code { font-size: .92em; }
 <tr>
 <td>Eliminar retrocompatibilidad permite ignorar el host</td>
 <td>Precisado: no habrá legado propio que heredar, pero sí contratos externos que respetar</td>
+</tr>
+<tr>
+<td>Una tupla de tres campos usa siempre tres registros de retorno en System V</td>
+<td>Precisado: el agregado ordinario de tres u64 se devuelve por memoria; tres GPR serían una variante propia</td>
+</tr>
+<tr>
+<td>Un registro ancho implica menor coste que varios escalares</td>
+<td>Reemplazado por una comparación que incluye empaquetado, extracción, vida de campos y presión por banco</td>
+</tr>
+<tr>
+<td>Tres campos de 64 bits caben en un registro NEON</td>
+<td>Corregido: necesitan 192 bits; NEON ofrece 128 por entrada, por lo que hace falta otro reparto o un perfil SVE suficiente</td>
 </tr>
 </tbody></table>
 </div>
@@ -2034,11 +2109,490 @@ td code, th code { font-size: .92em; }
 <td>¿Qué novedad permanece tras revisar antecedentes?</td>
 <td>Revisión bibliográfica sistemática</td>
 </tr>
+<tr>
+<td>Q012</td>
+<td>¿Qué tuplas se transportarán en SIMD y con qué orden de campos?</td>
+<td>Clasificación por firma/perfil y experimentos R1–R5</td>
+</tr>
+<tr>
+<td>Q013</td>
+<td>¿Cómo se describen padding y referencias dentro del paquete?</td>
+<td>Reglas de validez, lowering y metadata del runtime</td>
+</tr>
+<tr>
+<td>Q014</td>
+<td>¿Cuándo extraer un campo o dividir el paquete completo?</td>
+<td>Modelo de coste, intervalos de vida y medición por banco</td>
+</tr>
+<tr>
+<td>Q015</td>
+<td>¿Qué campos de uso inmediato justifican un retorno híbrido?</td>
+<td>Consumidores con direcciones, control y cálculo vectorial</td>
+</tr>
+<tr>
+<td>Q016</td>
+<td>¿Qué especializaciones compensan su aumento de código?</td>
+<td>Comparación con límites de tamaño y selección estática verificable</td>
+</tr>
 </tbody></table>
 </div>
 <h3 id="cap-decisiones-y-preguntas--4-cómo-registrar-una-decisión-nueva">4. Cómo registrar una decisión nueva</h3>
 <p>Una entrada deberá contener ID, fecha, problema, alternativas, evidencia disponible, elección y criterio de reconsideración. Si se modifica una decisión, se conserva su antecedente y se explica el motivo. Las hipótesis no se cierran como aceptadas solo por coherencia teórica.</p>
 <p>Los hechos documentales se registran en <a href="../datos/registro-de-evidencia.csv">datos/registro-de-evidencia.csv</a>. Las conclusiones empíricas futuras deberán incluir referencias a experimento, variante y artefactos brutos.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
+<article class="chapter" id="cap-retornos-empaquetados" data-chapter data-title="10 · Retorno de tuplas en registros vectoriales" aria-label="Retornos empaquetados">
+  <div class="chapter-meta"><span>Capítulo 10</span><span>10-retornos-empaquetados.md</span></div>
+  <div class="chapter-content"><h2 id="cap-retornos-empaquetados--10--retorno-de-tuplas-en-registros-vectoriales">10 · Retorno de tuplas en registros vectoriales</h2>
+<p><strong>Estado:</strong> propuesta experimental con antecedentes documentados e inspección estática reproducible. No hay resultados de rendimiento de SABI64.</p>
+<p><strong>Fecha:</strong> 2026-12-06.</p>
+<h3 id="cap-retornos-empaquetados--1-la-propuesta-y-la-unidad-que-realmente-ahorra">1. La propuesta y la unidad que realmente ahorra</h3>
+<p>La idea consiste en transportar varios campos de una tupla dentro de un registro vectorial: dos campos de 64 bits en 128 bits, o tres campos en un contenedor de 256 bits. Los campos conservan su identidad lógica aunque compartan una ubicación de retorno.</p>
+<p>Esto puede reducir las ubicaciones GPR necesarias en una frontera y trasladar ocupación al banco SIMD. No reduce la información contenida en la tupla. Tampoco convierte un registro vectorial en varios GPR que puedan emplearse libremente como direcciones o como operandos escalares.</p>
+<p>Una ubicación de retorno no está reservada durante toda la función: establece dónde debe estar el resultado al regresar. El resto del tiempo, el asignador puede reutilizar recursos según sus intervalos de vida. Por tanto, compararemos presión y movimientos a lo largo del código, además del mapa visible en <code>ret</code>.</p>
+<p>La analogía con <em>limbs</em> ayuda a imaginar la división en partes de 64 bits, pero hay una diferencia semántica. Un entero multiprecisión relaciona sus partes mediante acarreo; una tupla tiene campos independientes. Una suma vectorial por campos no implementa automáticamente una suma de 128 o 192 bits con acarreo. La documentación de GCC define las operaciones de sus vectores por elementos. <a href="#cap-referencias--gcc-vector">GCC-VECTOR</a></p>
+<h3 id="cap-retornos-empaquetados--2-representaciones-candidatas">2. Representaciones candidatas</h3>
+<p>Las siguientes son derivaciones de tamaño, no reglas definitivas de SABI64. Se supone que cada campo ocupa exactamente 64 bits en el perfil estudiado.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Tipo lógico</th>
+<th align="right">Bits útiles</th>
+<th>Transporte x86 candidato</th>
+<th align="right">Capacidad sin usar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Dos campos de 64 bits</td>
+<td align="right">128</td>
+<td>Un XMM de 128 bits</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Tres campos de 64 bits</td>
+<td align="right">192</td>
+<td>Un YMM de 256 bits</td>
+<td align="right">64 bits</td>
+</tr>
+<tr>
+<td>Cuatro campos de 64 bits</td>
+<td align="right">256</td>
+<td>Un YMM de 256 bits</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>Puntero de 64 bits y dos campos de 32 bits</td>
+<td align="right">128</td>
+<td>Un XMM, sujeto a reglas del tipo</td>
+<td align="right">0</td>
+</tr>
+</tbody></table>
+</div>
+<p>El último caso requiere límites de 32 bits reales y demostrables. Tres valores arbitrarios de 64 bits admiten <code>2^192</code> combinaciones y no pueden codificarse sin pérdida en un contenedor con solo <code>2^128</code> estados. El empaquetado no elimina ese límite.</p>
+<p>Una correspondencia experimental sencilla sería:</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Bits del contenedor de 256</th>
+<th>Campo</th>
+<th>Regla provisional</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>63–0</td>
+<td><code>a</code></td>
+<td>Representación exacta de sus 64 bits</td>
+</tr>
+<tr>
+<td>127–64</td>
+<td><code>b</code></td>
+<td>Representación exacta de sus 64 bits</td>
+</tr>
+<tr>
+<td>191–128</td>
+<td><code>c</code></td>
+<td>Representación exacta de sus 64 bits</td>
+</tr>
+<tr>
+<td>255–192</td>
+<td>Sin campo lógico</td>
+<td>Cero en el ejemplo reproducible; política normativa todavía abierta</td>
+</tr>
+</tbody></table>
+</div>
+<p>Esta tabla define posiciones de bits en el registro. La correspondencia con memoria, el orden de bytes y las reglas de tipos se especificarán por separado. No fija un registro numerado: el efecto del empaquetado debe aislarse antes de combinarlo con la preferencia por registros altos del capítulo <a href="#cap-diseno-de-convencion">04</a>.</p>
+<h3 id="cap-retornos-empaquetados--3-precedentes-la-contribución-necesita-una-clasificación-propia">3. Precedentes: la contribución necesita una clasificación propia</h3>
+<p>Los retornos vectoriales ya existen. En System V AMD64, las clases <code>SSE/SSEUP</code> permiten devolver tipos vectoriales utilizando diferentes partes de un mismo registro. Un agregado trivial y alineado de dos <code>u64</code> utiliza normalmente <code>RAX/RDX</code>; uno de tres <code>u64</code> se devuelve por memoria según la clasificación de agregados. La comparación «tres GPR frente a un YMM» sería una variante experimental propia, no una descripción del retorno habitual de esa terna en System V. <a href="#cap-referencias--x86-psabi">X86-PSABI</a></p>
+<p>Microsoft <code>__vectorcall</code> devuelve tipos vectoriales mediante <code>XMM0/YMM0</code>. Sus agregados vectoriales homogéneos pueden devolver un miembro por registro. Eso no establece una regla universal de empaquetado para cualquier tupla heterogénea. <a href="#cap-referencias--ms-vectorcall">MS-VECTORCALL</a></p>
+<p>AAPCS64 también distingue tipos: un short-vector de 128 bits puede volver por <code>V0</code>, mientras una pareja de enteros ordinaria utiliza <code>X0/X1</code> y una terna ordinaria requiere resultado indirecto. Un agregado homogéneo de dos o tres <code>double</code> utiliza un registro FP/SIMD por miembro. <a href="#cap-referencias--arm-aapcs64">ARM-AAPCS64</a></p>
+<p>La pregunta original que se propone estudiar es <strong>qué clasificación de tuplas y qué conservación de esa representación producen un beneficio verificable para SABI64</strong>. Esta revisión parcial no demuestra prioridad histórica de la propuesta ni sustituye la revisión bibliográfica de la tesis.</p>
+<h3 id="cap-retornos-empaquetados--4-formar-y-consumir-el-paquete-tiene-un-coste">4. Formar y consumir el paquete tiene un coste</h3>
+<p>En x86-64, <code>PINSRQ/PEXTRQ</code> insertan o extraen elementos de 64 bits de XMM; las formas tradicionales requieren SSE4.1. Con AVX, <code>VINSERTF128/VEXTRACTF128</code> trasladan bloques de 128 bits entre vistas de XMM/YMM. Estas últimas transportan bits: sus nombres no implican convertir un entero en un número de coma flotante. AVX2 no es necesario únicamente para construir ese transporte de 256 bits. <a href="#cap-referencias--intel-sdm2">INTEL-SDM2</a></p>
+<p>El siguiente código <strong>fue emitido por GCC 14.2.0</strong> para el ejemplo de pareja con SSE4.1, usando la ABI anfitriona y las opciones registradas en los <a href="#cap-ejemplos-retornos">artefactos</a>:</p>
+<pre><code class="language-asm">par_empaquetado:
+    movq    xmm0, rdi
+    pinsrq  xmm0, rsi, 1
+    ret
+
+segundo_del_par:
+    pextrq  rax, xmm0, 1
+    ret
+</code></pre>
+<p>La inserción existe porque los argumentos de este productor llegan en GPR. La extracción existe porque el consumidor devuelve un entero escalar. Si el productor ya calcula en SIMD o el consumidor continúa en SIMD, la secuencia puede ser diferente.</p>
+<p>La terna del perfil AVX se construyó mediante cuatro instrucciones antes del retorno:</p>
+<pre><code class="language-asm">terna_empaquetada:
+    vmovq        xmm2, rdi
+    vmovq        xmm1, rdx
+    vpinsrq      xmm0, xmm2, rsi, 1
+    vinsertf128  ymm0, ymm0, xmm1, 0x1
+    ret
+</code></pre>
+<p>Esto confirma que el compilador puede generar el transporte propuesto usando capacidades existentes. <strong>No confirma una aceleración, una latencia ni una implementación de SABI64.</strong> El ejemplo emplea <code>XMM0/YMM0</code>, según su ABI anfitriona; no evalúa todavía registros altos.</p>
+<p>Para razonar sobre el balance hay que observar conjuntamente:</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Posible coste o ahorro</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Producción</td>
+<td>Formar el paquete desde los bancos donde nacieron los campos</td>
+</tr>
+<tr>
+<td>Transferencia</td>
+<td>Mover el resultado a la ubicación de retorno y al siguiente argumento</td>
+</tr>
+<tr>
+<td>Consumo</td>
+<td>Extraer campos o continuar operando sobre el paquete</td>
+</tr>
+<tr>
+<td>Supervivencia</td>
+<td>Conservarlo a través de llamadas y dividirlo cuando mueran campos</td>
+</tr>
+<tr>
+<td>Memoria</td>
+<td>Materialización, derrames y construcción directa en el destino</td>
+</tr>
+<tr>
+<td>Fronteras</td>
+<td>Adaptación a una ABI externa o a otro perfil</td>
+</tr>
+</tbody></table>
+</div>
+<p>La suma de recuentos de instrucciones no es una suma de tiempos. Dependencias, solapamiento y recursos de la microarquitectura requieren medir el código completo. La documentación de selección de bancos de LLVM ya reconoce explícitamente el coste de copias entre bancos. <a href="#cap-referencias--llvm-regbank">LLVM-REGBANK</a></p>
+<h3 id="cap-retornos-empaquetados--5-presión-por-banco-y-vida-de-campos">5. Presión por banco y vida de campos</h3>
+<p>El recorrido puede pasar por tres GPR vivos, esos GPR junto al vector que se está formando, y finalmente un vector vivo. Si después se extraen dos campos mientras el tercero sigue dentro, vuelven a coexistir bancos. Medir solo «un registro al retornar» omite los máximos intermedios.</p>
+<p>También puede aparecer una dependencia colectiva: producir o modificar un campo requiere conservar los otros. El asignador debe conocer qué instrucciones preservan cada parte; no basta con tratar la vista pequeña de un registro como independiente de la vista grande.</p>
+<p>La política propuesta es permitir tres acciones después del retorno: <strong>mantener, proyectar o dividir</strong>. Si toda la tupla se reenvía, puede conservarse empaquetada. Si se usa un campo, se extrae ese campo. Si únicamente un campo permanece vivo durante muchas llamadas, puede ser preferible conservar solo sus 64 bits.</p>
+<p>El banco SIMD también es finito. Un kernel con acumuladores vectoriales vivos puede preferir una devolución escalar aunque una función cargada de enteros prefiera el paquete. La elección se evaluará con presión previa distinta en cada banco y sin sumar alias como recursos separados. <a href="#cap-referencias--llvm-codegen">LLVM-CODEGEN</a></p>
+<h3 id="cap-retornos-empaquetados--6-aarch64-dos-campos-caben-tres-requieren-otra-decisión">6. AArch64: dos campos caben; tres requieren otra decisión</h3>
+<p>NEON dispone de registros <code>V</code> de 128 bits. Dos campos de 64 bits caben en uno; tres no. Las alternativas son dos registros <code>V</code>, una representación híbrida o un <code>Z</code> de SVE con longitud efectiva de al menos 256 bits. No basta con detectar SVE si el hilo usa <code>VL=128</code>. Las vistas <code>V/Z</code> correspondientes comparten estado. <a href="#cap-referencias--arm-aapcs64">ARM-AAPCS64</a>, <a href="#cap-referencias--arm-sve">ARM-SVE</a>, <a href="#cap-referencias--linux-sve">LINUX-SVE</a></p>
+<p>La referencia ACLE documenta inserciones de enteros mediante <code>INS/MOV</code> y extracciones mediante <code>UMOV</code>; para campos FP existen operaciones dentro del banco vectorial. Son mecanismos disponibles, no operaciones gratuitas. <a href="#cap-referencias--arm-acle">ARM-ACLE</a></p>
+<p>El primer experimento Arm debería usar dos campos en <code>V128</code>, manteniendo NEON como capacidad común. El uso de SVE para una terna será un factor aparte. Tampoco se deducirá que «un vector» equivale a «una instrucción menos» en toda secuencia: la evaluación incluirá el código generado y la estrategia de almacenamiento.</p>
+<h3 id="cap-retornos-empaquetados--7-condiciones-de-corrección-que-cambian-el-diseño">7. Condiciones de corrección que cambian el diseño</h3>
+<h4 id="cap-retornos-empaquetados--tamaño-de-memoria-frente-a-anchura-de-transporte">Tamaño de memoria frente a anchura de transporte</h4>
+<p>Una terna de 24 bytes puede viajar en 256 bits y seguir ocupando 24 bytes en memoria. Cargar o almacenar 32 bytes en un objeto de 24 exige demostrar que los ocho adicionales son accesibles y que la escritura está permitida. La alternativa es transferir 16 y 8 bytes, o definir expresamente un objeto con 32 bytes reservados.</p>
+<p>El ejemplo <code>guardar_terna</code> genera una escritura de 16 bytes y otra de 8. No se propone convertir todo objeto de 24 bytes en uno de 32 ni utilizar accesos fuera de sus límites.</p>
+<h4 id="cap-retornos-empaquetados--campos-vacíos-y-representaciones-de-fp">Campos vacíos y representaciones de FP</h4>
+<p>La cuarta lane puede tener cero canónico o un contenido no especificado que no pertenezca al valor lógico. Usarla como discriminante exige convertirla en un campo declarado. La decisión afecta igualdad, serialización, hashes y operaciones vectoriales completas.</p>
+<p>En el IR, <code>undef</code>, <code>poison</code> y <code>freeze</code> tienen significados diferentes. <code>freeze</code> no produce necesariamente cero. Una política de bits inobservables requiere restringir sus usos; una de cero requiere construirlo. No se debe comparar todo el contenedor para implementar igualdad de la tupla sin considerar tipos y padding. <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a></p>
+<p>Transportar campos FP es copiar su representación, no hacer una conversión numérica. Los contratos deberán conservar los patrones que su semántica permita, incluidos ceros con signo y NaN, y no aplicar operaciones FP a campos que representan enteros o punteros.</p>
+<h4 id="cap-retornos-empaquetados--punteros-y-runtime">Punteros y runtime</h4>
+<p>Un perfil de punteros ordinarios de 64 bits puede estudiar <code>(ptr, longitud)</code> empaquetado. Para usar el puntero en direccionamiento escalar habrá que contar la transferencia pertinente. Con punteros que llevan estado externo, un recorrido genérico <code>ptr → u64 → ptr</code> puede perder información necesaria: LLVM documenta esas restricciones. <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a></p>
+<p>Si Gram incorpora un recolector móvil, las referencias vivas deben seguir siendo localizables y actualizables. Se estudiará metadata por campo o materialización en ubicaciones reconocidas antes de un safepoint. LLVM admite descripciones de ubicaciones que agrupan punteros, pero su existencia no garantiza que el backend y el runtime concretos admitan ya este layout heterogéneo. <a href="#cap-referencias--llvm-statepoints">LLVM-STATEPOINTS</a>, <a href="#cap-referencias--llvm-stackmaps">LLVM-STACKMAPS</a></p>
+<h4 id="cap-retornos-empaquetados--preservación-y-transiciones">Preservación y transiciones</h4>
+<p>Devolver 192 bits útiles en <code>YMM0–15</code> exige mantenerlos vivos hasta el receptor. <code>VZEROUPPER</code> antes del retorno destruiría parte del resultado. Igualmente, una promesa de preservación de 64 bits no protege una pareja de 128. El backend y los adaptadores tienen que conocer el ancho real del paquete; véase <a href="#cap-simd-y-estado-extendido">05 · SIMD</a>. <a href="#cap-referencias--intel-sdm2">INTEL-SDM2</a>, <a href="#cap-referencias--arm-aapcs64">ARM-AAPCS64</a></p>
+<h3 id="cap-retornos-empaquetados--8-selección-de-contrato-y-primer-experimento">8. Selección de contrato y primer experimento</h3>
+<p>La interfaz pública debe tener una regla determinista por firma y perfil. Un caller no puede adivinar si el callee decidió devolver la misma tupla en GPR, SIMD o memoria. La especialización por consumidor necesita símbolos/variantes diferenciados o un acuerdo interno completo del compilador. <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a></p>
+<p>Para la primera comparación se proponen: pareja <code>u64×2</code> escalar frente a XMM; terna <code>u64×3</code> indirecta frente a YMM; y una variante propia de tres GPR para aislar la elección de banco. Después se estudiará retorno híbrido. El ancho de ISA, ubicaciones, reglas de preservación y cantidad lógica de campos se controlarán explícitamente.</p>
+<p>Los consumidores deberán cubrir uso de un campo, uso de todos, suma vectorial por campos, almacenamiento, reenvío y supervivencia a una llamada. La variante indirecta incluirá construcción en el destino final: no se le añadirá una copia artificial para favorecer SIMD.</p>
+<p>Las hipótesis y otras ideas se desarrollan en <a href="#cap-ideas-y-experimentos">11 · Agenda de experimentos</a>. La evidencia actual se limita a documentación y a <a href="#cap-ejemplos-retornos">ensamblador generado reproduciblemente</a>. El beneficio temporal sigue pendiente de un prototipo conforme y mediciones.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
+<article class="chapter" id="cap-ideas-y-experimentos" data-chapter data-title="11 · Representaciones de resultados: ideas y agenda de experimentos" aria-label="Ideas y experimentos">
+  <div class="chapter-meta"><span>Capítulo 11</span><span>11-ideas-y-agenda-de-experimentos.md</span></div>
+  <div class="chapter-content"><h2 id="cap-ideas-y-experimentos--11--representaciones-de-resultados-ideas-y-agenda-de-experimentos">11 · Representaciones de resultados: ideas y agenda de experimentos</h2>
+<p><strong>Estado:</strong> propuestas de investigación; rendimiento y novedad histórica no demostrados.</p>
+<p><strong>Fecha:</strong> 2026-12-06.</p>
+<h3 id="cap-ideas-y-experimentos--1-pregunta-que-organiza-la-agenda">1. Pregunta que organiza la agenda</h3>
+<p>¿Qué representación de un resultado agregado minimiza el coste de producirlo, transferirlo y consumirlo, considerando los valores que deben sobrevivir a llamadas?</p>
+<p>El <a href="#cap-retornos-empaquetados">capítulo 10</a> desarrolla el transporte de tuplas mediante registros anchos. Aquí se estudia cómo aprovecharlo más allá del instante del retorno. Una posición SIMD puede sustituir varias posiciones enteras en la frontera y, al mismo tiempo, introducir empaquetado, extracciones o conservación adicional. La unidad de evaluación será el recorrido completo del resultado.</p>
+<p>Los <a href="#cap-ejemplos-retornos">ejemplos de retornos empaquetados</a> aportan evidencia estática sobre el código emitido. Contar instrucciones o comprobar que una representación se puede generar no demuestra una aceleración en hardware.</p>
+<p>Las ocho propuestas siguientes son hipótesis de diseño. Sus precedentes permiten delimitar aportaciones posibles; no respaldan afirmar que nadie haya considerado estas técnicas.</p>
+<h3 id="cap-ideas-y-experimentos--2-ocho-propuestas-concretas">2. Ocho propuestas concretas</h3>
+<h4 id="cap-ideas-y-experimentos--21-conservar-el-paquete-hasta-necesitar-sus-campos">2.1. Conservar el paquete hasta necesitar sus campos</h4>
+<p>El caller recibe la tupla en SIMD y extrae un campo únicamente cuando su consumidor necesita otra representación. Si el siguiente paso copia, almacena o reenvía el agregado, puede conservarse el paquete.</p>
+<p><strong>Caso de prueba:</strong> una función produce tres campos; distintos consumidores utilizan uno, todos o ninguno individualmente. Comparar extracción inmediata con extracción diferida, conservando el trabajo observable.</p>
+<p><strong>Límite:</strong> mantener el paquete puede prolongar su vida y aumentar la presión SIMD. Si todos los campos se necesitan inmediatamente como direcciones o enteros escalares, las extracciones podrían superar cualquier ahorro. LLVM modela selección de bancos y costes de copias entre ellos; ese precedente justifica contabilizar dichas transferencias <a href="#cap-referencias--llvm-regbank">LLVM-REGBANK</a>.</p>
+<h4 id="cap-ideas-y-experimentos--22-hacer-compatibles-el-resultado-y-el-siguiente-argumento">2.2. Hacer compatibles el resultado y el siguiente argumento</h4>
+<p>Definir un orden de campos y una representación compatibles para funciones que producen y consumen el mismo tipo. En una expresión como <code>consumir(producir())</code>, la ubicación del resultado podría coincidir con la del argumento siguiente.</p>
+<p><strong>Caso de prueba:</strong> cadenas de dos, cuatro y ocho etapas con operaciones idénticas; comparar transmisión compatible con reconstrucción entre etapas. Mantener las llamadas en una modalidad y permitir optimización habitual en otra.</p>
+<p><strong>Límite:</strong> otro argumento vivo, una conversión de tipo o un adaptador externo puede impedir el reenvío. La compatibilidad de representaciones tampoco garantiza por sí sola una llamada de cola: siguen aplicándose las condiciones del contrato de llamada <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a>.</p>
+<h4 id="cap-ideas-y-experimentos--23-separar-el-campo-crítico-del-resto-del-resultado">2.3. Separar el campo crítico del resto del resultado</h4>
+<p>Evaluar un retorno híbrido: un campo en GPR y los demás empaquetados en SIMD. Por ejemplo, un consumidor puede necesitar inmediatamente un puntero para acceder a memoria mientras conserva otros campos para más adelante.</p>
+<p><strong>Caso de prueba:</strong> misma tupla y mismo cálculo, alternando qué campo participa primero en una dependencia de datos o decisión de control. Contrastar retorno escalar, empaquetado e híbrido.</p>
+<p><strong>Límite:</strong> se ocupan ambos bancos y puede aumentar la adaptación posterior. La clasificación pública debe depender del tipo y perfil declarados. Un caller aislado no puede reinterpretar unilateralmente el contrato porque prefiera otro campo: caller y callee deben coincidir <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a>.</p>
+<h4 id="cap-ideas-y-experimentos--24-elegir-variantes-internas-mediante-un-modelo-de-coste">2.4. Elegir variantes internas mediante un modelo de coste</h4>
+<p>Permitir variantes internas escalar, empaquetada e híbrida, seleccionadas estáticamente cuando el compilador conoce ambos extremos. Una interfaz pública conserva una representación determinista; las variantes internas tienen identidades y firmas compatibles con sus usos.</p>
+<p><strong>Caso de prueba:</strong> comparar una regla fija con selección basada en costes de construcción, extracción, presión y adaptación. Medir también tamaño de código y tiempo de compilación.</p>
+<p><strong>Límite:</strong> la clonación puede multiplicar código y el modelo puede elegir mal. No se propone cambiar arbitrariamente la representación durante la ejecución. <code>fastcc</code> de LLVM es un precedente de libertad para convenciones internas específicas del destino, no una implementación automática de SABI64 <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a>.</p>
+<h4 id="cap-ideas-y-experimentos--25-devolver-solamente-la-proyección-utilizada">2.5. Devolver solamente la proyección utilizada</h4>
+<p>Cuando los usos conocidos solo necesitan una parte de la tupla, generar una variante interna cuyo resultado contenga esa proyección. Esto puede evitar tanto la construcción del paquete completo como su extracción posterior.</p>
+<p><strong>Caso de prueba:</strong> consumidores que utilizan distintas combinaciones de campos, comparando retorno completo con proyecciones especializadas. Conservar los efectos laterales y comprobar qué cálculo resulta realmente eliminable.</p>
+<p><strong>Límite:</strong> una función exportada o llamada indirectamente puede exigir el contrato completo. Muchas proyecciones también pueden aumentar excesivamente el código. La eliminación de retornos muertos ya aparece en <code>DeadArgumentElimination</code> de LLVM; la investigación debe medir qué añade coordinarla con las representaciones candidatas <a href="#cap-referencias--llvm-deadret">LLVM-DEADRET</a>.</p>
+<h4 id="cap-ideas-y-experimentos--26-usar-tipos-compactos-con-restricciones-explícitas">2.6. Usar tipos compactos con restricciones explícitas</h4>
+<p>Estudiar tipos como <code>(ptr64, len32, cap32)</code>: sus anchos declarados suman 128 bits. Esto requiere que longitud y capacidad tengan esos límites semánticos. No permite reducir tres valores arbitrarios de 64 bits a 128 sin perder información.</p>
+<p><strong>Caso de prueba:</strong> descriptores de buffers acotados, incluyendo validación, extensión y accesos posteriores. Comparar representaciones bajo el mismo dominio admitido.</p>
+<p><strong>Límite:</strong> comprobar rangos o reconstruir direcciones puede costar más que el ahorro. La compresión de punteros de V8 mediante offsets relativos ofrece un precedente con restricciones de dominio; no prueba la utilidad de esta representación para SABI64 <a href="#cap-referencias--v8-compress">V8-COMPRESS</a>.</p>
+<h4 id="cap-ideas-y-experimentos--27-aprovechar-espacio-disponible-para-estado-declarado">2.7. Aprovechar espacio disponible para estado declarado</h4>
+<p>Un contenedor de 256 bits con 192 bits de datos deja 64 bits que podrían albergar un discriminante definido por el tipo. Otra posibilidad es aprovechar representaciones excluidas por sus invariantes para codificar ausencia o error.</p>
+<p><strong>Caso de prueba:</strong> comparar estado dentro del paquete, estado escalar separado y una representación con un valor reservado. Mantener igual información y significado de cada resultado.</p>
+<p><strong>Límite:</strong> obtener el discriminante puede introducir extracciones. Padding, campos válidos y valores inválidos deben distinguirse explícitamente. Rust documenta optimizaciones de representación para ciertos <code>Option&lt;T&gt;</code>; es un precedente delimitado, no permiso para apropiarse de bits de cualquier puntero <a href="#cap-referencias--rust-option">RUST-OPTION</a>.</p>
+<h4 id="cap-ideas-y-experimentos--28-conservar-según-los-clobbers-reales-de-llamadas-conocidas">2.8. Conservar según los clobbers reales de llamadas conocidas</h4>
+<p>Propagar información sobre qué registros modifica cada función interna para reducir guardados de valores que sobreviven a ella. Esta técnica puede complementar el empaquetado sin ampliar el conjunto normativo de registros preservados.</p>
+<p><strong>Caso de prueba:</strong> paquetes vivos a través de helpers que modifican pocos registros; comparar la máscara conservadora con información precisa, manteniendo la misma convención de frontera.</p>
+<p><strong>Límite:</strong> sustitución de símbolos, instrumentación y cambios del cuerpo deben invalidar o actualizar el resumen. Ante un destino desconocido se conserva el contrato general. LLVM ya propaga máscaras calculadas a partir de la asignación del callee mediante IPRA <a href="#cap-referencias--llvm-ipra">LLVM-IPRA</a>.</p>
+<h3 id="cap-ideas-y-experimentos--3-dos-refinamientos-obligatorios">3. Dos refinamientos obligatorios</h3>
+<h4 id="cap-ideas-y-experimentos--dividir-el-paquete-cuando-divergen-las-vidas">Dividir el paquete cuando divergen las vidas</h4>
+<p>Recibir campos juntos no obliga a mantenerlos juntos. Si después de un uso solo un campo de 64 bits sobrevive a una llamada, conservar un paquete entero puede resultar más caro que extraerlo. El compilador debe poder conservar, dividir y reconstruir la representación, respetando las fronteras acordadas.</p>
+<p>La prueba distinguirá vida de la tupla, vida de cada campo y conservación exigida. Esto también evita atribuir al transporte empaquetado un derrame causado por mantener campos muertos. El modelo de asignación y los costes de derrames forman parte del análisis del backend <a href="#cap-referencias--llvm-codegen">LLVM-CODEGEN</a>.</p>
+<h4 id="cap-ideas-y-experimentos--medir-presión-por-banco-y-durante-la-transición">Medir presión por banco y durante la transición</h4>
+<p>«Tres registros pasan a uno» describe solo ciertas ubicaciones finales. Durante la construcción pueden coexistir los valores escalares y el destino SIMD; durante la extracción pueden coexistir el paquete y los campos materializados.</p>
+<p>Se registrarán valores vivos y restricciones de GPR, SIMD y máscaras por separado, incluyendo máximos alrededor de llamadas. No se sumarán sus capacidades como recursos intercambiables ni se adoptará un porcentaje universal de saturación. Las copias entre bancos y las alternativas de asignación son costes propios del destino <a href="#cap-referencias--llvm-regbank">LLVM-REGBANK</a>.</p>
+<h3 id="cap-ideas-y-experimentos--4-prioridad-de-investigación">4. Prioridad de investigación</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Propuestas</th>
+<th>Criterio para avanzar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Primera</td>
+<td>2.1, 2.2 y 2.3</td>
+<td>Contratos correctos y evidencia sobre consumo y reenvío.</td>
+</tr>
+<tr>
+<td>Segunda</td>
+<td>2.4 y 2.5</td>
+<td>Modelo verificable de selección y límite aceptable de crecimiento de código.</td>
+</tr>
+<tr>
+<td>Complementaria</td>
+<td>2.8</td>
+<td>Información de clobbers fiable y resultados separados de los del empaquetado.</td>
+</tr>
+<tr>
+<td>Dependiente del lenguaje</td>
+<td>2.6 y 2.7</td>
+<td>Tipos, rangos y discriminantes definidos por completo.</td>
+</tr>
+</tbody></table>
+</div>
+<h3 id="cap-ideas-y-experimentos--5-hipótesis-r1r5">5. Hipótesis R1–R5</h3>
+<p>Estas hipótesis amplían la agenda; no sustituyen H1–H4 de la <a href="#cap-metodologia-experimental">metodología general</a>.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Hipótesis</th>
+<th>Comparación principal</th>
+<th>Evidencia que la debilita</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>R1. Transporte empaquetado</strong></td>
+<td>Retorno escalar frente a SIMD; iguales valores, trabajo, ISA y preservación.</td>
+<td>Construcción y extracción superan el ahorro de transferencias o derrames.</td>
+</tr>
+<tr>
+<td><strong>R2. Extracción diferida</strong></td>
+<td>Descomposición inmediata frente a extracción al primer uso necesario.</td>
+<td>Mayor presión SIMD o vidas prolongadas eliminan la ventaja.</td>
+</tr>
+<tr>
+<td><strong>R3. Reenvío compatible</strong></td>
+<td>Layout compatible frente a reconstrucción entre etapas.</td>
+<td>No disminuyen movimientos efectivos o la adaptación absorbe el ahorro.</td>
+</tr>
+<tr>
+<td><strong>R4. Retorno híbrido</strong></td>
+<td>Paquete completo frente a campo crítico escalar y resto empaquetado.</td>
+<td>La extracción no limita la ejecución o aparecen costes mayores.</td>
+</tr>
+<tr>
+<td><strong>R5. Selección por coste</strong></td>
+<td>Política fija frente a selección estática de variantes internas.</td>
+<td>Predicciones erróneas o crecimiento de código impiden una mejora útil.</td>
+</tr>
+</tbody></table>
+</div>
+<h3 id="cap-ideas-y-experimentos--6-matriz-experimental">6. Matriz experimental</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Dimensión</th>
+<th>Casos que deben distinguirse</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Origen</td>
+<td>Campos calculados en GPR, producidos en SIMD o cargados desde memoria.</td>
+</tr>
+<tr>
+<td>Consumo</td>
+<td>Ningún campo individual, uno, varios o todos; uso entero, dirección, FP, almacenamiento o reenvío.</td>
+</tr>
+<tr>
+<td>Vida</td>
+<td>Consumo inmediato, llamada intermedia, varias llamadas o supervivencia de un solo campo.</td>
+</tr>
+<tr>
+<td>Presión inicial</td>
+<td>Ambos bancos poco ocupados; GPR exigido; SIMD exigido; ambos exigidos.</td>
+</tr>
+<tr>
+<td>Frontera</td>
+<td>Interna directa, indirecta y externa con adaptador.</td>
+</tr>
+<tr>
+<td>Optimización</td>
+<td>Llamadas conservadas y optimización habitual, con controles idénticos.</td>
+</tr>
+</tbody></table>
+</div>
+<p>El preregistro seleccionará un subconjunto manejable y justificará sus cargas. Cada comparación fijará firma, anchos, ISA, preservación y trabajo observable, salvo el factor explícitamente estudiado. Se conservarán ensamblador, datos originales y metadatos.</p>
+<p>Las métricas incluyen tiempo total, instrucciones, movimientos entre bancos, guardados, recargas, bytes transferidos y tamaño de código. Los recuentos estáticos se separarán de los dinámicos. Sumar latencias aisladas no reproduce necesariamente la ejecución: dependencias y solapamiento influyen en el resultado.</p>
+<h3 id="cap-ideas-y-experimentos--7-punteros-runtime-y-alcance-de-las-conclusiones">7. Punteros, runtime y alcance de las conclusiones</h3>
+<p>Los perfiles admitidos deben identificar qué punteros pueden transportarse así. LLVM contempla representaciones con estado externo; convertirlas a enteros y reconstruirlas no garantiza conservar su significado <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a>.</p>
+<p>Con un recolector móvil, cada referencia viva debe seguir siendo localizable y actualizable. Se investigarán metadatos precisos del paquete o materialización antes del safepoint, contabilizando su coste. Los mecanismos de statepoints y stack maps aportan precedentes, sin resolver automáticamente referencias empaquetadas para Gram <a href="#cap-referencias--llvm-statepoints">LLVM-STATEPOINTS</a>, <a href="#cap-referencias--llvm-stackmaps">LLVM-STACKMAPS</a>.</p>
+<p>La contribución buscada es una clasificación de resultados que coordine frontera, consumo, presión por banco y conservación. Su valor dependerá de reglas correctas y resultados reproducibles. La revisión bibliográfica y los experimentos deberán delimitar qué combinación aporta SABI64 y en qué cargas mejora, empeora o resulta indiferente.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
+<article class="chapter" id="cap-ejemplos-retornos" data-chapter data-title="Inspección reproducible de retornos empaquetados" aria-label="Ejemplos de ensamblador">
+  <div class="chapter-meta"><span>Capítulo E</span><span>ejemplos/retornos-empaquetados/README.md</span></div>
+  <div class="chapter-content"><h2 id="cap-ejemplos-retornos--inspección-reproducible-de-retornos-empaquetados">Inspección reproducible de retornos empaquetados</h2>
+<p><strong>Estado:</strong> ensamblador generado, sin ejecutar el código producido y sin benchmarks. <strong>Fecha de observación:</strong> 2026-12-06.</p>
+<p>Estos ejemplos permiten comprobar qué instrucciones selecciona un compilador existente para transportar campos en registros vectoriales. Utilizan la ABI del target <code>x86_64-linux-gnu</code>, no implementan SABI64. Tampoco comparan todavía consumidores completos, coste de llamadas ni ubicaciones altas.</p>
+<h3 id="cap-ejemplos-retornos--artefactos-y-reproducción">Artefactos y reproducción</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Archivo</th>
+<th>Propósito</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="../ejemplos/retornos-empaquetados/casos.c">casos.c</a></td>
+<td>Pareja/terna como agregados, pareja/terna empaquetadas, extracciones, reenvío, suma por campos y escritura de 24 bytes</td>
+</tr>
+<tr>
+<td><a href="../ejemplos/retornos-empaquetados/generar.py">generar.py</a></td>
+<td>Genera tres perfiles de ensamblador y registra opciones y hashes; no ejecuta el código generado</td>
+</tr>
+<tr>
+<td><a href="../ejemplos/retornos-empaquetados/x86-64-sse2.s">x86-64-sse2.s</a></td>
+<td>Pareja con el conjunto base x86-64</td>
+</tr>
+<tr>
+<td><a href="../ejemplos/retornos-empaquetados/x86-64-sse41.s">x86-64-sse41.s</a></td>
+<td>Pareja con inserción/extracción SSE4.1</td>
+</tr>
+<tr>
+<td><a href="../ejemplos/retornos-empaquetados/x86-64-avx.s">x86-64-avx.s</a></td>
+<td>Pareja y terna, con AVX y AVX2 deshabilitado</td>
+</tr>
+<tr>
+<td><a href="../ejemplos/retornos-empaquetados/metadatos.json">metadatos.json</a></td>
+<td>Compilador, target, comandos y SHA-256 de fuente y salidas</td>
+</tr>
+</tbody></table>
+</div>
+<p>Desde la raíz del repositorio:</p>
+<pre><code class="language-sh">python3 investigacion/ejemplos/retornos-empaquetados/generar.py
+</code></pre>
+<p>Se requiere Python 3 y GCC con target x86-64. <code>--cc</code> permite elegir otro ejecutable de GCC. El script actualiza las salidas: conservar una revisión anterior permite comparar cambios de compilador. Las opciones exactas están en los metadatos; la salida no está garantizada idéntica con otra versión.</p>
+<p>La observación registrada se obtuvo con <strong>GCC (Debian 14.2.0-19) 14.2.0</strong>, <code>-O2</code>, <code>-march=x86-64</code>, <code>-mtune=generic</code> y las extensiones de cada perfil. Se desactiva la emisión de identificación y tablas de unwind asíncrono para facilitar la lectura; no se está validando unwinding.</p>
+<h3 id="cap-ejemplos-retornos--qué-se-observó">Qué se observó</h3>
+<p>Los recuentos siguientes excluyen <code>ret</code>, etiquetas y directivas. Son recuentos estáticos de estos cuerpos, <strong>no ciclos, microoperaciones ni medidas de rendimiento</strong>.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Operación</th>
+<th>SSE2</th>
+<th>SSE4.1</th>
+<th>AVX</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Devolver pareja escalar</td>
+<td>2 movimientos hacia <code>RAX/RDX</code></td>
+<td>Igual</td>
+<td>Igual</td>
+</tr>
+<tr>
+<td>Formar pareja empaquetada</td>
+<td>2 <code>movq</code> y <code>punpcklqdq</code></td>
+<td><code>movq</code> y <code>pinsrq</code></td>
+<td><code>vmovq</code> y <code>vpinsrq</code></td>
+</tr>
+<tr>
+<td>Extraer segundo campo</td>
+<td><code>movhlps</code> y <code>movq</code></td>
+<td><code>pextrq</code></td>
+<td><code>vpextrq</code></td>
+</tr>
+<tr>
+<td>Reenviar pareja sin modificarla</td>
+<td>0 instrucciones adicionales</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Sumar dos parejas por campos</td>
+<td><code>paddq</code></td>
+<td><code>paddq</code></td>
+<td><code>vpaddq</code> de 128 bits</td>
+</tr>
+<tr>
+<td>Formar terna en 256 bits</td>
+<td>No incluido</td>
+<td>No incluido</td>
+<td>2 <code>vmovq</code>, <code>vpinsrq</code>, <code>vinsertf128</code></td>
+</tr>
+<tr>
+<td>Extraer tercer campo de la terna</td>
+<td>No incluido</td>
+<td>No incluido</td>
+<td><code>vextractf128</code> y <code>vmovq</code></td>
+</tr>
+<tr>
+<td>Reenviar terna sin modificarla</td>
+<td>No incluido</td>
+<td>No incluido</td>
+<td>0 instrucciones adicionales</td>
+</tr>
+<tr>
+<td>Guardar terna empaquetada</td>
+<td>No incluido</td>
+<td>No incluido</td>
+<td>Escritura de 16 bytes, extracción y escritura de 8 bytes</td>
+</tr>
+</tbody></table>
+</div>
+<p><code>terna_escalar</code> escribe los tres campos en memoria proporcionada por el caller y devuelve el puntero requerido por su ABI. Eso impide describir la referencia anfitriona como «tres GPR de retorno». Una referencia propia de tres GPR sería otro experimento.</p>
+<p>El reenvío trivial es solo una función identidad cuyo argumento y resultado usan la misma ubicación. Que su cuerpo sea <code>ret</code> no demuestra que cualquier cadena de llamadas se convierta en una transferencia gratuita: faltan llamadas intermedias, preservación, adaptación y consumidores reales.</p>
+<p>Una convención escalar con ubicaciones compatibles de entrada y salida también puede evitar movimientos en una identidad. Este ejemplo muestra el valor de esa compatibilidad, no una ventaja exclusiva de SIMD.</p>
+<p>El ejemplo <code>sumar_por_campos</code> realiza dos sumas independientes módulo <code>2^64</code>. No propaga acarreo de una lane a otra y no implementa un entero de 128 bits. GCC documenta las operaciones por elementos y la extensión <code>vector_size</code> en <a href="#cap-referencias--gcc-vector">GCC-VECTOR</a>.</p>
+<h3 id="cap-ejemplos-retornos--qué-queda-por-comprobar">Qué queda por comprobar</h3>
+<p>No se midió tiempo, no se comprobó la ejecución de los binarios y no se implementó un contrato nuevo de SABI64. Tampoco se evaluaron punteros administrados, FP, AArch64, estado preservado ni paso entre ABI distintas.</p>
+<p>La siguiente evidencia útil será un prototipo conforme que compare el recorrido completo desde el productor hasta el consumidor, según <a href="#cap-retornos-empaquetados">10 · Retornos empaquetados</a> y <a href="#cap-ideas-y-experimentos">11 · Agenda de experimentos</a>. Los casos donde el consumidor extrae todo deben coexistir con los que continúan en SIMD o reenvían el paquete.</p>
 </div>
   <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
 </article>
@@ -2048,14 +2602,14 @@ td code, th code { font-size: .92em; }
 <p><strong>Estado:</strong> base documental de investigación. <strong>Fecha de consulta de las fuentes:</strong> 2026-12-06.</p>
 <p>Este catálogo reúne documentación primaria de arquitectura, convenciones, plataformas, compiladores y medición utilizada por la investigación. <strong>No constituye una revisión bibliográfica completa ni demuestra la novedad o superioridad de SABI64.</strong> Las hipótesis del proyecto requieren experimentos independientes de lo que especifican estos documentos.</p>
 <p>Los identificadores de los encabezados corresponden a las citas de los capítulos y a las claves de <a href="../referencias/fuentes.bib">fuentes.bib</a>. Las secciones indicadas acotan el material relevante; no sustituyen la lectura de sus condiciones y excepciones.</p>
-<p>Los documentos con número de edición se identifican por esa edición. Las URLs que contienen <code>main</code>, <code>master</code> o <code>latest</code>, y las páginas mantenidas de LLVM, Apple y Microsoft, son referencias vivas. Una fecha de consulta no convierte su contenido en una revisión inmutable. Antes de una campaña reproducible deberán fijarse commits, versiones o copias identificadas mediante hash, según corresponda. El parámetro <code>view=msvc-170</code> tampoco identifica una instantánea inmutable.</p>
+<p>Los documentos con número de edición se identifican por esa edición. Las URLs que contienen <code>main</code>, <code>master</code> o <code>latest</code>, y las páginas mantenidas de LLVM, Arm, GCC, Rust, Apple y Microsoft, son referencias vivas. Los artículos técnicos web tampoco se tratan aquí como instantáneas inmutables. Una fecha de consulta no convierte su contenido en una revisión inmutable. Antes de una campaña reproducible deberán fijarse commits, versiones o copias identificadas mediante hash, según corresponda. El parámetro <code>view=msvc-170</code> tampoco identifica una instantánea inmutable.</p>
 <h3 id="cap-referencias--intel-sdm1">INTEL-SDM1</h3>
 <p><strong>Autor corporativo:</strong> Intel Corporation. <strong>Título:</strong> <em>Intel 64 and IA-32 Architectures Software Developer&#39;s Manual, Volume 1: Basic Architecture</em>. <strong>Edición verificada:</strong> 253665-093US, septiembre de 2026. <strong>Consulta:</strong> 2026-12-06.</p>
 <p><strong>Secciones pertinentes:</strong> §3.4, especialmente §3.4.1.1 sobre registros generales de 64 bits; capítulo 6 sobre llamadas y pila; §15.6.1.1 sobre máscaras. <strong>URL:</strong> <a href="https://cdrdv2-public.intel.com/929351/253665-093-sdm-vol-1.pdf" rel="noopener noreferrer">PDF oficial del volumen 1</a>.</p>
 <p><strong>Aporta:</strong> el modelo arquitectónico de registros, vistas y estado especializado necesario para contabilizar recursos y restricciones. <strong>No demuestra:</strong> que todos los recursos estén habilitados en una máquina concreta, que un registro alto ejecute más rápido ni que una partición de ABI sea óptima.</p>
 <h3 id="cap-referencias--intel-sdm2">INTEL-SDM2</h3>
 <p><strong>Autor corporativo:</strong> Intel Corporation. <strong>Título:</strong> <em>Intel 64 and IA-32 Architectures Software Developer&#39;s Manual, Instruction Set Reference</em>, volúmenes 2A, 2B y 2C. <strong>Edición verificada:</strong> revisión 093, septiembre de 2026. <strong>Consulta:</strong> 2026-12-06.</p>
-<p><strong>Entradas pertinentes:</strong> <code>CALL</code>, <code>RET</code>, <code>IDIV</code>, <code>SAL/SAR/SHL/SHR</code>, <code>MOVS</code>, <code>REP</code> y <code>VZEROUPPER</code>. <strong>URLs:</strong> <a href="https://cdrdv2-public.intel.com/929353/253666-093-sdm-vol-2a.pdf" rel="noopener noreferrer">2A, A–L, 253666-093US</a>; <a href="https://cdrdv2-public.intel.com/929354/253667-093-sdm-vol-2b.pdf" rel="noopener noreferrer">2B, M–U, 253667-093US</a>; <a href="https://cdrdv2-public.intel.com/929355/326018-093-sdm-vol-2c.pdf" rel="noopener noreferrer">2C, V, 326018-093US</a>.</p>
+<p><strong>Entradas pertinentes:</strong> <code>CALL</code>, <code>RET</code>, <code>IDIV</code>, <code>SAL/SAR/SHL/SHR</code>, <code>MOVS</code>, <code>REP</code> y <code>VZEROUPPER</code>; para transporte de tuplas, <code>MOVQ</code>, <code>PINSRQ/VPINSRQ</code>, <code>PEXTRQ/VPEXTRQ</code>, <code>VINSERTF128</code> y <code>VEXTRACTF128</code>. Las dos últimas operan con bloques de 128 bits; las inserciones y extracciones de qwords permiten campos de 64 bits. <strong>URLs:</strong> <a href="https://cdrdv2-public.intel.com/929353/253666-093-sdm-vol-2a.pdf" rel="noopener noreferrer">2A, A–L, 253666-093US</a>; <a href="https://cdrdv2-public.intel.com/929354/253667-093-sdm-vol-2b.pdf" rel="noopener noreferrer">2B, M–U, 253667-093US</a>; <a href="https://cdrdv2-public.intel.com/929355/326018-093-sdm-vol-2c.pdf" rel="noopener noreferrer">2C, V, 326018-093US</a>.</p>
 <p><strong>Aporta:</strong> operandos, efectos y condiciones de las instrucciones citadas, incluidos registros implícitos y efectos sobre vistas vectoriales. <strong>No demuestra:</strong> latencias universales ni el balance de rendimiento de SABI64. La referencia agrupa estas tres partes; no afirma abarcar todos los volúmenes del manual.</p>
 <h3 id="cap-referencias--x86-psabi">X86-PSABI</h3>
 <p><strong>Autor corporativo:</strong> proyecto x86 psABIs y colaboradores de la ABI x86-64. <strong>Título:</strong> <em>System V Application Binary Interface, AMD64 Architecture Processor Supplement</em>, fuente del capítulo <em>Low Level System Information</em>. <strong>Versión:</strong> rama <code>master</code> consultada; commit no fijado. <strong>Consulta:</strong> 2026-12-06.</p>
@@ -2071,7 +2625,7 @@ td code, th code { font-size: .92em; }
 <p><strong>Aporta:</strong> el perfil descrito en esta revisión y la evolución respecto de borradores anteriores. <strong>No demuestra:</strong> que los perfiles históricos sigan vigentes, que APX esté implícitamente disponible ni que mayor anchura produzca mayor rendimiento para cualquier carga.</p>
 <h3 id="cap-referencias--arm-aapcs64">ARM-AAPCS64</h3>
 <p><strong>Autor corporativo:</strong> Arm Limited. <strong>Título:</strong> <em>Procedure Call Standard for the Arm 64-bit Architecture (AArch64)</em>. <strong>Versión observada:</strong> 2026Q3, con fecha de emisión 2026-11-03. <strong>Consulta:</strong> 2026-12-06.</p>
-<p><strong>Secciones pertinentes:</strong> §6.1, bancos y preservación; §6.5, llamadas, retorno y temporales del enlazador; apartados de estado escalable y SME cuando corresponda. <strong>URL:</strong> <a href="https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst" rel="noopener noreferrer">documento mantenido en <code>main</code></a>.</p>
+<p><strong>Secciones pertinentes:</strong> §6.1, bancos y preservación; §6.5, llamadas y temporales del enlazador; <em>Parameter passing</em> y <em>Result return</em>, incluidos agregados homogéneos y tipos vectoriales; apartados de estado escalable y SME cuando corresponda. <strong>URL:</strong> <a href="https://github.com/ARM-software/abi-aa/blob/main/aapcs64/aapcs64.rst" rel="noopener noreferrer">documento mantenido en <code>main</code></a>.</p>
 <p><strong>Trazabilidad:</strong> la identificación 2026Q3 fue observada en el contenido. Se conserva el enlace <code>main</code>; no se verificó un enlace accesible al tag y no se presenta esta URL como instantánea inmutable.</p>
 <p><strong>Aporta:</strong> el contrato AAPCS64 y las responsabilidades de plataforma que condicionan los adaptadores. <strong>No demuestra:</strong> que una ABI propia deba adoptar todo su reparto ni que apartarse de él sea más eficiente.</p>
 <h3 id="cap-referencias--arm-sve">ARM-SVE</h3>
@@ -2104,7 +2658,7 @@ td code, th code { font-size: .92em; }
 <p><strong>Aporta:</strong> el modelo de asignación, restricciones, máscaras de preservación y generación de derrames con el que puede plantearse una implementación. <strong>No demuestra:</strong> una implementación ya existente de SABI64, un umbral universal de saturación ni que una heurística mejore todas las cargas.</p>
 <h3 id="cap-referencias--llvm-langref">LLVM-LANGREF</h3>
 <p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>LLVM Language Reference Manual</em>. <strong>Versión:</strong> documentación web mantenida; no asociada aquí a una release inmutable. <strong>Consulta:</strong> 2026-12-06.</p>
-<p><strong>Secciones pertinentes:</strong> <em>Calling Conventions</em>, instrucción <code>call</code>, <code>musttail</code> y atributos que afectan la ABI, incluido <code>sret</code>. <strong>URL:</strong> <a href="https://llvm.org/docs/LangRef.html#calling-conventions" rel="noopener noreferrer">manual del lenguaje intermedio</a>.</p>
+<p><strong>Secciones pertinentes:</strong> <em>Calling Conventions</em>, instrucción <code>call</code>, <code>musttail</code> y atributos que afectan la ABI, incluido <code>sret</code>; tipos vectoriales y de puntero, <code>insertelement</code>, <code>extractelement</code>, <code>bitcast</code>, <code>ptrtoint</code>, <code>inttoptr</code>, <code>poison</code> y <code>freeze</code> para describir representaciones empaquetadas sin confundir transporte de bits y conversión numérica. <strong>URL:</strong> <a href="https://llvm.org/docs/LangRef.html#calling-conventions" rel="noopener noreferrer">manual del lenguaje intermedio</a>.</p>
 <p><strong>Aporta:</strong> condiciones de compatibilidad de llamadas y representación de atributos relevantes para un lowering correcto. <strong>No demuestra:</strong> que elegir una convención existente implemente una ABI propia, ni que los nombres internos de LLVM definan por sí solos un contrato público estable entre toolchains.</p>
 <h3 id="cap-referencias--clang-attr">CLANG-ATTR</h3>
 <p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>Attributes in Clang</em>. <strong>Versión:</strong> documentación web mantenida; no fija una versión estable de sus convenciones experimentales. <strong>Consulta:</strong> 2026-12-06.</p>
@@ -2122,12 +2676,52 @@ td code, th code { font-size: .92em; }
 <p><strong>Autor corporativo:</strong> Microsoft Corporation. <strong>Título:</strong> <em>x64 calling convention</em>. <strong>Versión:</strong> documentación Microsoft Learn seleccionada con <code>view=msvc-170</code>; contenido mantenido. <strong>Consulta:</strong> 2026-12-06.</p>
 <p><strong>Secciones pertinentes:</strong> transferencia de parámetros, <em>Alignment</em>, <em>Unwindability</em> y <em>Caller/callee saved registers</em>. <strong>URL:</strong> <a href="https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170" rel="noopener noreferrer">convención x64 oficial de Microsoft</a>.</p>
 <p><strong>Aporta:</strong> contrato externo de Windows x64, áreas de stack y condiciones de preservación y desenrollado que deben respetar los adaptadores. <strong>No demuestra:</strong> que System V comparta ese contrato ni que un programa con convención interna propia pueda omitir los requisitos del anfitrión.</p>
+<h3 id="cap-referencias--ms-vectorcall">MS-VECTORCALL</h3>
+<p><strong>Autor corporativo:</strong> Microsoft Corporation. <strong>Título:</strong> <em>__vectorcall</em>. <strong>Versión:</strong> documentación Microsoft Learn seleccionada con <code>view=msvc-170</code>; contenido mantenido. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> definición de tipos vectoriales y agregados vectoriales homogéneos (HVA); <em>__vectorcall convention on x64</em>, especialmente transferencia y retorno de valores. <strong>URL:</strong> <a href="https://learn.microsoft.com/en-us/cpp/cpp/vectorcall?view=msvc-170" rel="noopener noreferrer">convención vectorcall oficial</a>.</p>
+<p><strong>Aporta:</strong> un precedente documentado de retornos vectoriales en XMM/YMM y de HVA cuyos miembros ocupan registros distintos. <strong>No demuestra:</strong> que cualquier tupla heterogénea se empaquete automáticamente en un solo vector ni que esa representación sea nueva o más rápida. La convención y el tipo concreto deben distinguirse.</p>
+<h3 id="cap-referencias--arm-acle">ARM-ACLE</h3>
+<p><strong>Autor corporativo:</strong> Arm Limited. <strong>Título:</strong> <em>Arm Neon Intrinsics Reference</em>. <strong>Versión:</strong> referencia web mantenida de ACLE; revisión inmutable no fijada. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> inserción y extracción de elementos, incluidos <code>vsetq_lane_u64</code> y <code>vgetq_lane_u64</code>; combinación y separación de vectores; reinterpretación de tipos. <strong>URL:</strong> <a href="https://arm-software.github.io/acle/neon_intrinsics/advsimd.html" rel="noopener noreferrer">referencia oficial de intrínsecos Advanced SIMD</a>.</p>
+<p><strong>Aporta:</strong> relación entre intrínsecos, formas de instrucciones, tamaños y restricciones de elementos que permite estudiar transporte de campos en NEON. <strong>No demuestra:</strong> que NEON tenga un registro ordinario de 256 bits, que un intrínseco determine por sí mismo la convención de retorno ni que todos los destinos admitan las mismas formas.</p>
+<h3 id="cap-referencias--gcc-vector">GCC-VECTOR</h3>
+<p><strong>Autor corporativo:</strong> GNU Compiler Collection Project. <strong>Título:</strong> <em>Using Vector Instructions through Built-in Functions</em>, sección <em>Vector Extensions</em> de <em>Using the GNU Compiler Collection</em>. <strong>Versión:</strong> manual web mantenido de GCC; release y commit no fijados. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> atributo <code>vector_size</code>, operaciones por elemento, acceso mediante subíndice, conversiones y funciones de permutación. <strong>URL:</strong> <a href="https://gcc.gnu.org/onlinedocs/gcc/Vector-Extensions.html" rel="noopener noreferrer">extensiones vectoriales de GCC</a>.</p>
+<p><strong>Aporta:</strong> un mecanismo de lenguaje ya existente para expresar vectores y obtener ejemplos reproducibles de compilación. <strong>No demuestra:</strong> que un vector fuente use siempre un solo registro físico, que su ABI sea idéntica entre todos los targets ni que una conversión numérica conserve la representación binaria. El enlace consultado no se identifica con GCC 14.2 ni con otra release no fijada.</p>
+<h3 id="cap-referencias--llvm-regbank">LLVM-REGBANK</h3>
+<p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>RegBankSelect</em>. <strong>Versión:</strong> documentación web mantenida de GlobalISel; release y commit no fijados. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> selección de banco, API <code>RegisterBankInfo</code>, costes de copias entre bancos y modos de selección. <strong>URL:</strong> <a href="https://llvm.org/docs/GlobalISel/RegBankSelect.html" rel="noopener noreferrer">documentación de RegBankSelect</a>.</p>
+<p><strong>Aporta:</strong> un precedente explícito para modelar alternativas de banco y el coste de transferencias, útil al comparar GPR con SIMD. <strong>No demuestra:</strong> que esos costes sean latencias universales ni que la elección local produzca el mejor programa completo. El modo global descrito como trabajo futuro no se presenta como una capacidad ya disponible.</p>
+<h3 id="cap-referencias--llvm-ipra">LLVM-IPRA</h3>
+<p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>RegUsageInfoPropagate.cpp — Register Usage Information Propagation</em>. <strong>Versión:</strong> fuente publicada mediante Doxygen de desarrollo; commit inmutable no fijado. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> comentario introductorio y actualización de <code>RegMask</code> de llamadas a partir de información disponible sobre la asignación del callee. <strong>URL:</strong> <a href="https://llvm.org/doxygen/RegUsageInfoPropagate_8cpp_source.html" rel="noopener noreferrer">fuente oficial de propagación de uso de registros</a>.</p>
+<p><strong>Aporta:</strong> un precedente de optimización interprocedimental que puede usar conocimiento más preciso del código llamado. <strong>No demuestra:</strong> que cualquier llamada externa o indirecta proporcione esa información, ni que una ABI pública pueda variar sin acuerdo entre módulos. El archivo consultado documenta una implementación concreta, no una garantía de activación en todo compilador LLVM.</p>
+<h3 id="cap-referencias--llvm-deadret">LLVM-DEADRET</h3>
+<p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>DeadArgumentElimination.h — Eliminate Dead Args</em>. <strong>Versión:</strong> fuente publicada mediante Doxygen de desarrollo; commit inmutable no fijado. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> descripción del pase, eliminación de argumentos y resultados muertos de funciones internas, seguimiento de usos y restricciones sobre funciones o tipos de retorno que no pueden cambiarse. <strong>URL:</strong> <a href="https://llvm.org/doxygen/DeadArgumentElimination_8h_source.html" rel="noopener noreferrer">fuente oficial de eliminación de argumentos y resultados muertos</a>.</p>
+<p><strong>Aporta:</strong> un precedente para evitar producir o transportar resultados que el programa no necesita cuando el análisis permite transformar las llamadas. <strong>No demuestra:</strong> libertad para cambiar una firma pública unilateralmente ni una eliminación automática de todos los campos no usados en cualquier contexto.</p>
+<h3 id="cap-referencias--v8-compress">V8-COMPRESS</h3>
+<p><strong>Autor corporativo:</strong> V8 Project. <strong>Título:</strong> <em>Pointer Compression in V8</em>. <strong>Versión:</strong> artículo técnico oficial en la web del proyecto; instantánea inmutable no fijada. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> representación de valores etiquetados, organización del heap, compresión y descompresión, eliminación de conversiones y consecuencias para el compilador. <strong>URL:</strong> <a href="https://v8.dev/blog/pointer-compression" rel="noopener noreferrer">artículo oficial sobre compresión de punteros</a>.</p>
+<p><strong>Aporta:</strong> un caso real de reducción de representaciones bajo invariantes de runtime y de costes introducidos por las conversiones. <strong>No demuestra:</strong> que cualquier puntero de 64 bits pueda truncarse, que SABI64 disponga de los mismos invariantes ni que los resultados medidos por V8 se transfieran a Gram. Se utiliza como precedente y fuente de preguntas experimentales.</p>
+<h3 id="cap-referencias--rust-option">RUST-OPTION</h3>
+<p><strong>Autor corporativo:</strong> Rust Project. <strong>Título:</strong> <em>Module std::option — Representation</em>. <strong>Versión:</strong> documentación mantenida de la biblioteca estándar; versión de Rust no fijada. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> garantías de representación de <code>Option&lt;T&gt;</code>, lista de tipos admitidos, condiciones de la optimización de puntero nulo y límites de las conversiones. <strong>URL:</strong> <a href="https://doc.rust-lang.org/std/option/#representation" rel="noopener noreferrer">representación de Option en la documentación oficial</a>.</p>
+<p><strong>Aporta:</strong> garantías para casos concretos en que el estado opcional comparte tamaño, alineación y ABI de llamada con el tipo subyacente. <strong>No demuestra:</strong> que esas garantías se extiendan a cualquier tipo, puntero crudo o tupla, ni que cualquier patrón de bits sea válido. Las precondiciones enumeradas forman parte de la garantía.</p>
+<h3 id="cap-referencias--llvm-statepoints">LLVM-STATEPOINTS</h3>
+<p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>Garbage Collection Safepoints in LLVM</em>. <strong>Versión:</strong> documentación web mantenida; release y commit no fijados. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> modelo de safepoints, <code>gc.statepoint</code>, <code>gc.result</code>, <code>gc.relocate</code>, registros de relocación y <em>Safepoint Semantics &amp; Verification</em>. <strong>URL:</strong> <a href="https://llvm.org/docs/Statepoints.html" rel="noopener noreferrer">documentación oficial de statepoints</a>.</p>
+<p><strong>Aporta:</strong> obligaciones para identificar y actualizar referencias que pueden moverse en una recolección, necesarias al estudiar tuplas con punteros. <strong>No demuestra:</strong> que empaquetar bits en SIMD conserve automáticamente la información de GC, ni que todo tamaño o representación de deoptimización esté soportado sin trabajo adicional de frontend y runtime.</p>
+<h3 id="cap-referencias--llvm-stackmaps">LLVM-STACKMAPS</h3>
+<p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>Stack maps and patch points in LLVM</em>. <strong>Versión:</strong> documentación web mantenida de interfaces experimentales; release y commit no fijados. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> <em>Definitions</em>, intrínsecos de stack maps y patch points, <em>Stack Map Format</em>, live-outs y <em>Stack Map Usage</em>. <strong>URL:</strong> <a href="https://llvm.org/docs/StackMaps.html" rel="noopener noreferrer">documentación oficial de stack maps</a>.</p>
+<p><strong>Aporta:</strong> descripción de ubicaciones de valores vivos y responsabilidades del runtime al reconstruir estado. <strong>No demuestra:</strong> soporte automático de cualquier campo de una tupla empaquetada; el formato de live-outs omite información específica de subregistros y requiere interpretación conservadora. La documentación tampoco promete compatibilidad de estas interfaces experimentales entre releases.</p>
 </div>
   <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
 </article></div>
       <footer class="document-footer">
         <p><strong>SABI64</strong> · Borrador de investigación · Sin benchmarks ejecutados</p>
-        <p>Edición HTML derivada de los documentos Markdown. Huella de las fuentes: <code>a075328aca3f525e</code>.</p>
+        <p>Edición HTML derivada de los documentos Markdown. Huella de las fuentes: <code>e83d59b2315e9fc2</code>.</p>
         <a href="#contenido">Volver al comienzo ↑</a>
       </footer>
     </main>

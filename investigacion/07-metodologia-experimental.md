@@ -115,6 +115,16 @@ experiment_id,variant_id,pair_id,run_id,execution_order,workload,input_id,seed,m
 
 La campaña concluirá con una tabla de decisiones por hipótesis: apoyada dentro del dominio estudiado, refutada allí o inconclusa. La publicación incluirá los resultados negativos y las limitaciones de generalización. Hasta disponer de esos artefactos, SABI64 mantiene sus decisiones de rendimiento como hipótesis.
 
+## 10. Ampliación: representación de resultados agregados
+
+Las hipótesis R1–R5 del [capítulo 11](11-ideas-y-agenda-de-experimentos.md) extienden el protocolo a tuplas empaquetadas. Se observará el recorrido **productor, transferencia y consumidor**, manteniendo iguales la semántica y la cantidad lógica de campos. La primera comparación no cambiará simultáneamente ubicación alta, preservación y representación.
+
+Se incluirán retornos escalares propios, tipos vectoriales existentes, empaquetado propuesto, reparto híbrido y construcción directa en memoria. En particular, una terna ordinaria devuelta por memoria en la ABI de referencia no se describirá como si utilizara tres GPR de retorno. Una variante de tres GPR debe identificarse como otro contrato experimental.
+
+La matriz cruzará el banco donde nacen los campos, cantidad y tipo de campos consumidos, momento de extracción, llamadas intermedias y presión previa en cada banco. El registro de presión incluirá la coexistencia de fuentes y destino durante el empaquetado. La conformidad comprobará los bits útiles, política de lanes sin campo lógico, límites de accesos de 24 frente a 32 bytes y tratamiento de referencias administradas cuando se admitan.
+
+Los [ejemplos GCC](ejemplos/retornos-empaquetados/README.md) son **observaciones estáticas** con fuentes, opciones y hashes. No son benchmarks ni satisfacen la puerta de conformidad de SABI64. Sus recuentos de instrucciones no se convierten en latencias por suma y no justifican seleccionar una variante antes de medirla.
+
 ## Fuentes primarias
 
 - **[LLVM-CODEGEN]** LLVM, *The LLVM Target-Independent Code Generator*, apartados sobre asignación y registros destruidos por llamadas.
