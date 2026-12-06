@@ -6,9 +6,12 @@ Investigación sobre una interfaz binaria de 64 bits orientada al aprovechamient
 
 La investigación principal se centra en x86-64; AArch64 se estudia como contraste arquitectónico y posible perfil adicional. El objetivo no es aumentar el número de registros para argumentos, sino evaluar cómo distribuir mejor los recursos disponibles y reducir movimientos y conservación innecesaria de estado.
 
+**Dirección actual:** seis posiciones de argumentos en el primer subconjunto entero, hasta tres resultados escalares en su banco natural y ninguna obligación de empaquetarlos en 256/512 bits. Se evaluarán transferencias entre bancos, frecuencia y energía junto con el tiempo de ejecución.
+
 ## Comenzar la lectura
 
 - [Índice de investigación](investigacion/README.md).
+- [Perfil base: dominios, retornos directos y energía](investigacion/12-perfil-base-dominios-y-energia.md).
 - [Propuesta de tesis](investigacion/00-propuesta-de-tesis.md).
 - [Convenciones candidatas y compromisos de diseño](investigacion/04-diseno-de-convencion.md).
 - [Retornos de tuplas empaquetadas en SIMD](investigacion/10-retornos-empaquetados.md) y [agenda de nuevas ideas](investigacion/11-ideas-y-agenda-de-experimentos.md).

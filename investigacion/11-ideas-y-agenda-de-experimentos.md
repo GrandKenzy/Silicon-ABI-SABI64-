@@ -4,6 +4,8 @@
 
 **Fecha:** 2026-12-06.
 
+**Prioridad revisada:** las ideas de esta agenda son alternativas subordinadas al [perfil base del capítulo 12](12-perfil-base-dominios-y-energia.md). La referencia principal conserva seis posiciones de argumentos y devuelve hasta tres componentes por su clase. Ninguna de estas propuestas impone empaquetado, anchuras de 256/512 bits ni negociación dinámica en el camino ordinario.
+
 ## 1. Pregunta que organiza la agenda
 
 ¿Qué representación de un resultado agregado minimiza el coste de producirlo, transferirlo y consumirlo, considerando los valores que deben sobrevivir a llamadas?

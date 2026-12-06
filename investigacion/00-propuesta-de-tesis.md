@@ -16,7 +16,7 @@ Se propone investigar cómo la ubicación de argumentos, el reparto de registros
 
 La investigación mantendrá constante el presupuesto de argumentos en sus comparaciones principales. Separará el efecto de elegir posiciones altas del efecto de cambiar la cantidad de registros preservados, la anchura vectorial o el conjunto de instrucciones disponible. Los posibles beneficios se evaluarán junto con movimientos adicionales, tamaño de código, conservación de estado y adaptación a bibliotecas externas.
 
-La aportación esperada es una especificación experimental acompañada de un protocolo reproducible, una implementación acotada y resultados que permitan aceptar, limitar o rechazar las hipótesis. Se añade el estudio de tuplas transportadas en registros vectoriales y su conservación hasta el consumo. En la fecha de esta propuesta existen marco documental, diseño experimental y ejemplos de ensamblador generado con una ABI existente; la implementación de SABI64 y las mediciones siguen pendientes.
+La aportación esperada es una especificación experimental acompañada de un protocolo reproducible, una implementación acotada y resultados que permitan aceptar, limitar o rechazar las hipótesis. La referencia prioritaria conserva seis posiciones de argumentos enteros y devuelve hasta tres componentes escalares por su clase, evitando empaquetado y anchura impuestos por el transporte. Las tuplas empaquetadas permanecen como alternativa secundaria. Tiempo, energía por trabajo y efectos de frecuencia se evaluarán conjuntamente. Existen marco documental, diseño experimental y ejemplos de ensamblador generado con una ABI existente; la implementación de SABI64 y las mediciones siguen pendientes.
 
 ## 1. Planteamiento del problema
 
@@ -50,6 +50,7 @@ Los GPR con usos implícitos siguen siendo utilizables para otros cálculos cuan
 | RQ4 | ¿Qué proporción del beneficio o regresión procede de las fronteras con otras ABI? |
 | RQ5 | ¿Cuáles de las conclusiones dependen de la ISA, del procesador concreto o del compilador? |
 | RQ6 | ¿Cuándo conviene empaquetar una tupla en SIMD, conservarla así o dividirla según el consumo de sus campos? |
+| RQ7 | ¿Qué transferencias, codificaciones y anchuras introducidas por la convención afectan al tiempo y la energía bajo la gestión de frecuencia del procesador? |
 
 ## 4. Hipótesis y posibles refutaciones
 
@@ -63,6 +64,8 @@ Los GPR con usos implícitos siguen siendo utilizables para otros cálculos cuan
 Las hipótesis no afirman que una misma distribución gane en todos los programas. Una conclusión válida puede recomendar perfiles diferentes, restringir el ámbito de uso o conservar la convención de referencia.
 
 La ampliación sobre retornos se registra como familia **R1–R5** en [11 · Ideas y experimentos](11-ideas-y-agenda-de-experimentos.md). Separa representación, extracción diferida, reenvío, retorno híbrido y selección estática. No modifica la comparación H1 de ubicación de argumentos.
+
+La prioridad de evaluación se revisa en [12 · Perfil base](12-perfil-base-dominios-y-energia.md): los retornos directos son la referencia principal. Cualquier variante empaquetada o más ancha debe justificar instrucciones, dependencias y coste energético; un menor número de ubicaciones de retorno no es por sí solo una mejora.
 
 ## 5. Objetivos
 

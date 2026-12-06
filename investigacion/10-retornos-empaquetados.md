@@ -4,6 +4,8 @@
 
 **Fecha:** 2026-12-06.
 
+**Prioridad revisada:** este capítulo conserva una alternativa de investigación. El [perfil base del capítulo 12](12-perfil-base-dominios-y-energia.md) prioriza seis argumentos y retornos directos por clase; no adopta empaquetado automático de tuplas escalares ni exige 256/512 bits para retornarlas. Esta alternativa deberá justificar sus transferencias, dependencias y coste energético.
+
 ## 1. La propuesta y la unidad que realmente ahorra
 
 La idea consiste en transportar varios campos de una tupla dentro de un registro vectorial: dos campos de 64 bits en 128 bits, o tres campos en un contenedor de 256 bits. Los campos conservan su identidad lógica aunque compartan una ubicación de retorno.

@@ -6,7 +6,9 @@ Este documento define cómo evaluar SABI64. No contiene resultados, aceleracione
 
 ## 1. Pregunta de investigación y alcance
 
-¿Asignar argumentos a registros altos, manteniendo su cantidad, y preservar vistas vectoriales completas reduce el coste total de las llamadas bajo las cargas objetivo de SABI64?
+¿Conservar seis posiciones de argumentos y devolver hasta tres componentes escalares en sus bancos naturales reduce el tiempo y la energía por trabajo, al evitar adaptación innecesaria, bajo las cargas objetivo de SABI64?
+
+La [prioridad vigente del capítulo 12](12-perfil-base-dominios-y-energia.md) sitúa los retornos directos en la comparación principal y el empaquetado como alternativa secundaria. Las hipótesis H1–H4 siguen separando ubicación, preservación, restricciones de instrucciones e interoperabilidad; ninguna se considera demostrada por adoptar esa dirección.
 
 La pregunta comprende al llamador, al llamado y, cuando corresponda, al adaptador de interoperabilidad. Reducir instrucciones en el prólogo no basta si el llamador necesita más derrames, movimientos o restauraciones. LLVM modela las llamadas mediante conjuntos de registros preservados y asigna valores virtuales a recursos finitos, introduciendo almacenamiento cuando hace falta. Ese modelo justifica observar el código completo alrededor de cada llamada. [LLVM-CODEGEN]
 
@@ -25,18 +27,22 @@ H1 no supone que el número del registro determine su velocidad. H2 tampoco supo
 
 ## 3. Controles y diseño factorial
 
-El primer experimento de ubicación fijará **6 ubicaciones GPR y 8 vectoriales en x86-64**, y **8 GPR y 8 vectoriales en AArch64**, para las firmas seleccionadas. Son límites del experimento, no una afirmación sobre todos los agregados o extensiones. La variante alta conservará esas cantidades. Los resultados indirectos, entornos de cierre y demás parámetros adicionales tendrán el mismo tratamiento en ambas variantes.
+El primer experimento de ubicación fijará **seis posiciones GPR en x86-64** para firmas con hasta seis argumentos `u64/i64` o punteros ordinarios de 64 bits. La variante alta conservará esa cantidad. El presupuesto de argumentos FP, vectoriales o mixtos requiere una regla adicional todavía pendiente: seis posiciones no significa aprobar seis GPR más ocho posiciones FP.
+
+Los mapas anteriores con ocho posiciones GPR o SIMD, incluidos los contrastes AArch64, se conservan como controles identificados, no como presupuesto adoptado para la base SABI64. Un estudio vectorial tendrá sus propias firmas y cantidades constantes entre variantes. Los resultados indirectos, entornos de cierre y demás parámetros adicionales recibirán el mismo tratamiento en ambos lados de cada comparación; en el fallback candidato del capítulo 12, el puntero de resultado consume una de las seis posiciones enteras.
 
 También se conservarán la cantidad de preservados y el ancho que deben conservar. La comparación principal x86-64 mantendrá cinco GPR preservados ordinarios, contabilizando el frame aparte. Reubicar los argumentos puede desplazar qué registros desempeñan otros papeles: H1 estudia esa distribución completa, no una supuesta velocidad intrínseca de su numeración. Una variante que reduzca preservados para aumentar temporales se analizará aparte, aunque conserve seis argumentos. No se contabilizará un registro en dos papeles simultáneos para aparentar un presupuesto mayor.
 
-En la comparación primaria de ubicación, los registros de retorno se mantendrán idénticos. Reubicar los resultados será un factor separado: así no se atribuirá a los argumentos un ahorro o coste procedente del retorno.
+Las máscaras de clobber y preservación se declararán por variante, con el mismo número de registros volátiles y preservados y los mismos anchos en H1. La identidad de los registros que cambien de papel quedará documentada como parte de la distribución estudiada. La máscara no variará porque una firma devuelva menos componentes: una posición de resultado no utilizada no pasa a ser preservada.
+
+En la comparación primaria de ubicación, los registros de retorno se mantendrán idénticos. Reubicar los resultados será un factor separado, manteniendo entonces las mismas máscaras: así no se atribuirá a los argumentos un ahorro o coste procedente del retorno.
 
 Se distinguirán estas comparaciones:
 
 | Comparación | Factor modificado | Controles esenciales |
 |---|---|---|
 | Ubicación de argumentos | Distribución de papeles y argumentos | Cantidades de argumentos y preservados, retornos, anchos, semántica y límites de agregados. |
-| Ubicación de resultados | Registros de retorno | Mapa de argumentos, preservación, tipos y operaciones que producen el resultado. |
+| Ubicación de resultados | Registros de retorno | Seis posiciones enteras, mismas máscaras de clobber y preservación, tipos y operaciones que producen el resultado. |
 | Preservación | Política y número de entradas preservadas | Mapa de argumentos, ISA habilitada y ancho de valores. |
 | Ancho | Vista vectorial y operaciones utilizadas | Hardware compatible, trabajo matemático equivalente y política declarada. |
 | Operandos implícitos | Preferencias de asignación justificadas | Presupuesto de registros y operaciones de la carga. |
@@ -54,6 +60,7 @@ Cada variante deberá superar una puerta de conformidad antes de participar en m
 - **Ancho y alias:** verificar todas las partes de la vista prometida, incluidos bits superiores y vistas solapadas. Dos nombres de un mismo registro no cuentan como almacenamiento independiente.
 - **Stack y memoria:** comprobar alineación en cada frontera, argumentos excedentes, retornos indirectos, límites de buffers y ausencia de escrituras fuera de las áreas acordadas.
 - **Firmas y control:** probar llamadas directas, indirectas, recursión y callbacks en ambos sentidos; comprobar resultados contra una implementación de referencia.
+- **Retornos pequeños:** comprobar el límite de tres componentes totales, el orden por clase y los bits válidos del subconjunto; distinguirlos de la máscara uniforme de clobber. Verificar que el puntero del fallback no añade una séptima posición entera.
 - **Unwinding:** validar recuperación de frames y registros para los mecanismos admitidos. Si una modalidad excluye excepciones, se comprobará esa exclusión y su frontera, sin presentarla como soporte de unwinding completo.
 - **Semántica:** incluir aliasing válido, solapamiento permitido, valores extremos y las condiciones de coma flotante definidas por la carga. El programa de prueba no puede depender de comportamiento indefinido.
 
@@ -99,7 +106,7 @@ La plantilla de [preregistro del experimento](plantillas/experimento.md) deberá
 
 Se analizarán diferencias o razones pareadas, dispersión e intervalos de incertidumbre, conservando las observaciones individuales. Se explicará cómo se manejan comparaciones múltiples y cómo se distinguen análisis primarios de exploratorios. Un intervalo compatible con beneficio y perjuicio se considerará inconcluso.
 
-Una variante sólo será candidata a adopción si supera conformidad, satisface el criterio preregistrado sobre coste total y respeta los límites de regresión. Menos movimientos, menor tamaño o mejor IPC aislados no demuestran menor tiempo. Se reportarán regresiones, cargas neutras, costes de puentes y ausencia de reproducción en otras máquinas.
+Una variante sólo será candidata a adopción si supera conformidad, satisface el criterio preregistrado sobre coste total y respeta los límites de regresión. Menos movimientos, menor tamaño o mejor IPC aislados no demuestran menor tiempo. Los objetivos y límites de tiempo y energía por trabajo se fijarán juntos; la frecuencia observada servirá para explicar mecanismos, sin sustituirlos. Se reportarán regresiones, cargas neutras, costes de puentes y ausencia de reproducción en otras máquinas.
 
 ## 9. Artefactos reproducibles
 
@@ -117,13 +124,27 @@ La campaña concluirá con una tabla de decisiones por hipótesis: apoyada dentr
 
 ## 10. Ampliación: representación de resultados agregados
 
-Las hipótesis R1–R5 del [capítulo 11](11-ideas-y-agenda-de-experimentos.md) extienden el protocolo a tuplas empaquetadas. Se observará el recorrido **productor, transferencia y consumidor**, manteniendo iguales la semántica y la cantidad lógica de campos. La primera comparación no cambiará simultáneamente ubicación alta, preservación y representación.
+La referencia principal será el candidato del [capítulo 12](12-perfil-base-dominios-y-energia.md): hasta **tres componentes totales**, enteros/punteros en GPR y `f64` en su banco FP/SIMD, con asignación por clase y sin empaquetado obligatorio. El transporte de esos escalares no exigirá 256/512 bits. Las ubicaciones exactas siguen siendo candidatas; el conteo de argumentos mixtos se resolverá aparte del de resultados.
+
+Las hipótesis R1–R5 del [capítulo 11](11-ideas-y-agenda-de-experimentos.md) conservan el estudio secundario de tuplas empaquetadas. Se observará el recorrido **productor, transferencia y consumidor**, manteniendo iguales la semántica y la cantidad lógica de campos. La primera comparación no cambiará simultáneamente ubicación alta, preservación y representación.
 
 Se incluirán retornos escalares propios, tipos vectoriales existentes, empaquetado propuesto, reparto híbrido y construcción directa en memoria. En particular, una terna ordinaria devuelta por memoria en la ABI de referencia no se describirá como si utilizara tres GPR de retorno. Una variante de tres GPR debe identificarse como otro contrato experimental.
 
 La matriz cruzará el banco donde nacen los campos, cantidad y tipo de campos consumidos, momento de extracción, llamadas intermedias y presión previa en cada banco. El registro de presión incluirá la coexistencia de fuentes y destino durante el empaquetado. La conformidad comprobará los bits útiles, política de lanes sin campo lógico, límites de accesos de 24 frente a 32 bytes y tratamiento de referencias administradas cuando se admitan.
 
 Los [ejemplos GCC](ejemplos/retornos-empaquetados/README.md) son **observaciones estáticas** con fuentes, opciones y hashes. No son benchmarks ni satisfacen la puerta de conformidad de SABI64. Sus recuentos de instrucciones no se convierten en latencias por suma y no justifican seleccionar una variante antes de medirla.
+
+## 11. Dominios, frecuencia y energía por trabajo
+
+El protocolo separará cuatro fenómenos: **transferencias entre bancos GPR/SIMD**, **bypass entre dominios internos de ejecución**, **transiciones AVX/SSE legacy** y **respuesta de potencia/frecuencia**. No se asignará una penalización común en ciclos a los cuatro. Los casos de bypass y transición documentados por Intel tienen condiciones y microarquitecturas concretas. [INTEL-OPT]
+
+Se cruzarán cargas escalares con retornos directos, empaquetado opcional, cálculo vectorial sostenido y ráfagas vectoriales seguidas de fases escalares. Los pares mantendrán seis posiciones enteras, trabajo equivalente y el mismo perfil ISA permitido. Se identificarán modelo/SKU, instrucciones, anchos efectivos, intensidad, núcleos activos, límites de potencia y estado térmico. Las clases de potencia documentadas para Skylake-X y las diferencias entre generaciones impiden asumir que todo uso de 256/512 bits produce la misma reducción de frecuencia. [INTEL-SKX-PMU], [INTEL-AVX512-POWER]
+
+Se recogerán conjuntamente `tiempo / trabajo` y `delta_energia / trabajo`. Cada lectura de energía identificará su dominio —por ejemplo, paquete—, intervalo, rango y tratamiento de desbordamientos. La energía de paquete no se atribuirá automáticamente al proceso. Se usarán lotes suficientes para la resolución del contador y se registrará actividad ajena. La potencia media se derivará de energía y duración cuando corresponda. [LINUX-POWERCAP]
+
+La frecuencia durante actividad, como `Bzy_MHz`, se distinguirá del promedio que incluye inactividad. Los intervalos muy cortos y las lecturas no atómicas limitan su interpretación; el TSC invariante no se tratará como frecuencia instantánea del núcleo. Una menor frecuencia o mayor potencia no bastan para concluir mayor tiempo o energía por trabajo. [LINUX-TURBOSTAT]
+
+El [capítulo 12](12-perfil-base-dominios-y-energia.md) detalla mecanismos, matriz y criterios. Si faltan contadores o resolución, se registrará esa limitación en lugar de inferir una mejora energética a partir del ensamblador.
 
 ## Fuentes primarias
 
@@ -132,6 +153,11 @@ Los [ejemplos GCC](ejemplos/retornos-empaquetados/README.md) son **observaciones
 - **[CLANG-ATTR]** Clang, *Attribute Reference*, `preserve_none`.
 - **[PERF-STAT]** Linux, documentación fuente de `perf stat`.
 - **[PERF-LIST]** Linux, documentación fuente de grupos y multiplexación de eventos.
+- **[INTEL-OPT]** Intel, manual de optimización, ejemplos de bypass y transiciones AVX/SSE.
+- **[INTEL-SKX-PMU]** Intel, eventos de niveles de potencia específicos de Skylake-X.
+- **[INTEL-AVX512-POWER]** Intel, guía técnica sobre anchos, mezcla de instrucciones y frecuencia.
+- **[LINUX-POWERCAP]** Linux, dominios y contadores de energía de powercap/RAPL.
+- **[LINUX-TURBOSTAT]** Linux, definiciones de frecuencia/potencia y límites de observación.
 
 Las versiones concretas de estas herramientas y documentos se fijarán en cada experimento; los enlaces anteriores permiten consultar su documentación mantenida.
 
@@ -140,3 +166,8 @@ Las versiones concretas de estas herramientas y documentos se fijarán en cada e
 [CLANG-ATTR]: https://clang.llvm.org/docs/AttributeReference.html#preserve-none
 [PERF-STAT]: https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-stat.txt
 [PERF-LIST]: https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-list.txt
+[INTEL-OPT]: referencias/README.md#intel-opt
+[INTEL-SKX-PMU]: referencias/README.md#intel-skx-pmu
+[INTEL-AVX512-POWER]: referencias/README.md#intel-avx512-power
+[LINUX-POWERCAP]: referencias/README.md#linux-powercap
+[LINUX-TURBOSTAT]: referencias/README.md#linux-turbostat

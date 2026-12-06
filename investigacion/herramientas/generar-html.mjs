@@ -31,6 +31,7 @@ const chapters = [
   { file: '09-decisiones-y-preguntas.md', slug: 'decisiones-y-preguntas', label: 'Decisiones y preguntas', number: '09' },
   { file: '10-retornos-empaquetados.md', slug: 'retornos-empaquetados', label: 'Retornos empaquetados', number: '10' },
   { file: '11-ideas-y-agenda-de-experimentos.md', slug: 'ideas-y-experimentos', label: 'Ideas y experimentos', number: '11' },
+  { file: '12-perfil-base-dominios-y-energia.md', slug: 'perfil-base-dominios-y-energia', label: 'Perfil base, dominios y energía', number: '12' },
   { file: 'ejemplos/retornos-empaquetados/README.md', slug: 'ejemplos-retornos', label: 'Ejemplos de ensamblador', number: 'E' },
   { file: 'referencias/README.md', slug: 'referencias', label: 'Referencias', number: '↗' },
 ].map((chapter) => ({ ...chapter, id: `cap-${chapter.slug}` }));

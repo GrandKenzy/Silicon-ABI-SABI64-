@@ -1,12 +1,14 @@
 # Investigación de Silicon ABI · SABI64
 
-**Versión documental:** 0.2 · **Fecha:** 2026-12-06 · **Estado:** borrador de investigación.
+**Versión documental:** 0.3 · **Fecha:** 2026-12-06 · **Estado:** borrador de investigación.
 
 ## Propósito
 
 Construir una base argumentada y reproducible para una tesis sobre convenciones de llamada y aprovechamiento de registros. La meta es reducir el coste total de llamadas y cálculos bajo cargas definidas, manteniendo explícitos los requisitos del hardware, del sistema operativo y de las herramientas.
 
 La dirección del proyecto es **usar mejor los registros, sin convertir el aumento de argumentos en el objetivo de la ABI**. Se estudiarán posiciones altas para argumentos, disponibilidad de registros con operandos implícitos, preservación vectorial completa e interoperabilidad mediante fronteras definidas.
+
+La prioridad vigente se concreta en el [capítulo 12](12-perfil-base-dominios-y-energia.md): seis posiciones en el primer subconjunto de argumentos enteros, hasta tres componentes de resultado en total clasificados por banco y evaluación de transferencias, frecuencia y energía. El empaquetado de tuplas queda como alternativa secundaria; los mapas previos de ocho posiciones son controles comparativos y no un presupuesto adoptado para la base.
 
 Esta entrega contiene investigación documental, diseño de experimentos e inspección reproducible de ensamblador generado bajo una ABI existente. **No contiene benchmarks ejecutados, resultados de conformidad binaria de SABI64 ni una especificación normativa final.**
 
@@ -26,6 +28,7 @@ Esta entrega contiene investigación documental, diseño de experimentos e inspe
 | [09 · Decisiones y preguntas](09-decisiones-y-preguntas.md) | Decisiones aceptadas, propuestas y cuestiones pendientes | ¿Qué está acordado y qué sigue abierto? |
 | [10 · Retornos empaquetados](10-retornos-empaquetados.md) | Tuplas en SIMD, coste de formación y consumo, límites y precedentes | ¿Cuándo conviene transportar varios campos en un registro ancho? |
 | [11 · Ideas y experimentos](11-ideas-y-agenda-de-experimentos.md) | Ocho propuestas, hipótesis R1–R5 y prioridades | ¿Qué otras mejoras merecen un experimento y qué podría refutarlas? |
+| [12 · Perfil base y energía](12-perfil-base-dominios-y-energia.md) | Seis argumentos, retornos por clase, dominios y medición energética | ¿Cómo reducir adaptación y anchura innecesaria sin añadir mecanismos complejos? |
 | [Referencias](referencias/README.md) | Fuentes primarias, revisiones y secciones | ¿De dónde procede cada hecho? |
 
 ## Convención de evidencia

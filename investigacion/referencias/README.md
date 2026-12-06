@@ -6,7 +6,7 @@ Este catálogo reúne documentación primaria de arquitectura, convenciones, pla
 
 Los identificadores de los encabezados corresponden a las citas de los capítulos y a las claves de [fuentes.bib](fuentes.bib). Las secciones indicadas acotan el material relevante; no sustituyen la lectura de sus condiciones y excepciones.
 
-Los documentos con número de edición se identifican por esa edición. Las URLs que contienen `main`, `master` o `latest`, y las páginas mantenidas de LLVM, Arm, GCC, Rust, Apple y Microsoft, son referencias vivas. Los artículos técnicos web tampoco se tratan aquí como instantáneas inmutables. Una fecha de consulta no convierte su contenido en una revisión inmutable. Antes de una campaña reproducible deberán fijarse commits, versiones o copias identificadas mediante hash, según corresponda. El parámetro `view=msvc-170` tampoco identifica una instantánea inmutable.
+Los documentos con número de edición se identifican por esa edición. Las URLs que contienen `main`, `master` o `latest`, y las páginas mantenidas de Intel, Linux, LLVM, Arm, GCC, Rust, Apple y Microsoft, son referencias vivas. Los artículos técnicos web tampoco se tratan aquí como instantáneas inmutables. Una fecha de consulta no convierte su contenido en una revisión inmutable. Antes de una campaña reproducible deberán fijarse commits, versiones o copias identificadas mediante hash, según corresponda. El parámetro `view=msvc-170` tampoco identifica una instantánea inmutable.
 
 ## INTEL-SDM1
 
@@ -233,3 +233,51 @@ Los documentos con número de edición se identifican por esa edición. Las URLs
 **Secciones pertinentes:** *Definitions*, intrínsecos de stack maps y patch points, *Stack Map Format*, live-outs y *Stack Map Usage*. **URL:** [documentación oficial de stack maps](https://llvm.org/docs/StackMaps.html).
 
 **Aporta:** descripción de ubicaciones de valores vivos y responsabilidades del runtime al reconstruir estado. **No demuestra:** soporte automático de cualquier campo de una tupla empaquetada; el formato de live-outs omite información específica de subregistros y requiere interpretación conservadora. La documentación tampoco promete compatibilidad de estas interfaces experimentales entre releases.
+
+## INTEL-OPT
+
+**Autor corporativo:** Intel Corporation. **Título:** *Intel 64 and IA-32 Architectures Optimization Reference Manual, Volume 1*. **Edición consultada:** revisión 050, documento 248966. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** §3.5.2.2, bypass entre dominios de ejecución, incluido el ejemplo histórico de Intel Core con `ADDPS`, `PAND` y `ADDPS`; §3.11.6 y sus apartados, transiciones entre AVX y SSE legacy en Golden Cove/Sapphire Rapids. **URL:** [PDF oficial del manual de optimización, volumen 1, revisión 050](https://cdrdv2-public.intel.com/821612/248966-Optimization-Reference-Manual-V1-050.pdf).
+
+**Aporta:** ejemplos concretos para distinguir bypass entre unidades de ejecución, transporte entre bancos arquitectónicos y transiciones de estado/codificación. **No demuestra:** una penalización universal de cruce de dominio. Las cifras de ciclos y las secuencias de ejemplo pertenecen a las microarquitecturas y condiciones descritas; no son constantes aplicables a toda CPU ni a cada llamada de SABI64. Esta entrada identifica la revisión consultada, no afirma que sea la más reciente.
+
+## INTEL-AVX512-POWER
+
+**Autor corporativo:** Intel Corporation. **Título:** *Intel AVX-512 — Instruction Set for Packet Processing Technology Guide*. **Edición verificada:** documento 633930, revisión 003, febrero de 2022. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** §3.3, formas de 128/256 bits mediante AVX-512VL; §§4.2–4.3 y tabla 7, mezcla de instrucciones, categorías de potencia, frecuencia y transiciones en las generaciones de Xeon Scalable estudiadas. **URL:** [guía técnica oficial, revisión 003](https://cdrdv2-public.intel.com/633930/IntelAVX-512_InstructionSetForPacketProcessing_TechGuide_633930v3.pdf).
+
+**Aporta:** evidencia de que el coste depende del tipo, ancho y densidad de instrucciones, de la generación/SKU y de los núcleos activos; documenta diferencias entre generaciones. **No demuestra:** que toda instrucción de 256/512 bits reduzca la frecuencia, que AVX-512 implique siempre operaciones de 512 bits ni que sus cifras de transición sean universales. Tampoco sustituye una medición de energía por trabajo para SABI64.
+
+## INTEL-SKX-PMU
+
+**Autor corporativo:** Intel Corporation. **Título:** *PerfMon Events Documentation — Skylake-X Core Events*. **Versión:** catálogo web mantenido a partir de `intel/perfmon`; revisión inmutable no fijada. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** `CORE_POWER.LVL0_TURBO_LICENSE`, `CORE_POWER.LVL1_TURBO_LICENSE`, `CORE_POWER.LVL2_TURBO_LICENSE` y `CORE_POWER.THROTTLE`. **URL:** [eventos oficiales de núcleo para Skylake-X](https://perfmon-events.intel.com/platforms/skylakex/core-events/core/).
+
+**Aporta:** la clasificación de Skylake-X que incluye AVX de 128 bits y AVX de 256 bits de baja corriente en L0, AVX de 256 bits de alta corriente y AVX de 512 bits de baja corriente en L1, y AVX de 512 bits de alta corriente en L2; también describe un evento de espera de una solicitud de nivel de potencia. **No demuestra:** la misma clasificación o disponibilidad de eventos en otras CPUs, una caída fija de MHz por instrucción ni que el nombre YMM/ZMM determine por sí solo la frecuencia observada.
+
+## LINUX-POWERCAP
+
+**Autor corporativo:** proyecto Linux y colaboradores del kernel. **Título:** *Power Capping Framework*. **Versión:** documentación web mantenida; revisión del kernel no fijada. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** jerarquía de zonas y subzonas, interfaz `intel-rapl`, atributos `energy_uj` y `max_energy_range_uj` y ausencia de un atributo de potencia instantánea `power_uw` en RAPL. **URL:** [documentación oficial del framework powercap](https://docs.kernel.org/power/powercap/powercap.html).
+
+**Aporta:** unidades y dominios de los contadores para estimar energía por trabajo y potencia media a partir de diferencias, tratando el desbordamiento del contador. **No demuestra:** energía exclusiva de un proceso, disponibilidad idéntica de dominios en todas las máquinas ni resolución suficiente para medir una llamada aislada. El dominio observado y la duración de la medición deben acompañar los resultados.
+
+## LINUX-TURBOSTAT
+
+**Autor corporativo:** proyecto Linux y colaboradores del kernel. **Título:** *turbostat(8)*. **Versión:** fuente en `master`; commit y versión de la herramienta no fijados. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** definiciones de `Bzy_MHz`, `Avg_MHz`, `PkgWatt` y contadores APERF/MPERF/TSC; advertencias sobre lecturas no atómicas e intervalos extremadamente cortos. **URL:** [manual fuente oficial de turbostat](https://github.com/torvalds/linux/blob/master/tools/power/x86/turbostat/turbostat.8).
+
+**Aporta:** criterios para separar frecuencia media durante actividad, promedio sobre el intervalo y potencia de paquete. **No demuestra:** frecuencia instantánea durante cada llamada, atribución exclusiva al proceso ni que el TSC invariante siga los cambios de frecuencia del núcleo. La disponibilidad de columnas depende de las capacidades del sistema.
+
+## LLVM-X86-CC
+
+**Autor corporativo:** LLVM Project. **Título:** *X86CallingConv.td — X86 Calling Conventions*. **Versión:** fuente en `main`; commit y release de LLVM no fijados. **Consulta:** 2026-12-06.
+
+**Secciones pertinentes:** `RetCC_X86Common`, cuya regla para `i64` enumera `RAX`, `RDX` y `RCX` y cuyo comentario permite más de dos resultados enteros para código que no requiere conformidad con la ABI externa; `RetCC_X86_64_Swift`, que define registros adicionales de retorno para esa convención. **URL:** [fuente oficial de las convenciones x86 de LLVM](https://github.com/llvm/llvm-project/blob/main/llvm/lib/Target/X86/X86CallingConv.td).
+
+**Aporta:** precedentes de lowering de retornos múltiples en GPR, incluidos contratos específicos como Swift. **No demuestra:** que tres resultados GPR formen parte del contrato System V de C, que cualquier frontend exponga directamente esas reglas ni que SABI64 ya esté implementada. La existencia de una regla interna no sustituye la definición completa de clasificación, preservación, llamadas y fronteras de la ABI propuesta.

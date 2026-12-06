@@ -226,7 +226,7 @@ td code, th code { font-size: .92em; }
       <div class="search-tools" data-js-only hidden>
         <label for="search-input">Buscar en el documento</label>
         <div class="search-field"><input id="search-input" type="search" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Registro, tema o decisión…" aria-describedby="search-status"><button id="clear-search" type="button" aria-label="Limpiar búsqueda" disabled>×</button></div>
-        <p id="search-status" class="search-status" role="status" aria-live="polite">15 documentos disponibles.</p>
+        <p id="search-status" class="search-status" role="status" aria-live="polite">16 documentos disponibles.</p>
       </div>
       <details class="contents" id="contents" open>
         <summary>Contenido <span aria-hidden="true">⌄</span></summary>
@@ -243,6 +243,7 @@ td code, th code { font-size: .92em; }
 <li data-nav-item><a href="#cap-decisiones-y-preguntas" data-chapter-link><span class="toc-number" aria-hidden="true">09</span><span>Decisiones y preguntas</span></a></li>
 <li data-nav-item><a href="#cap-retornos-empaquetados" data-chapter-link><span class="toc-number" aria-hidden="true">10</span><span>Retornos empaquetados</span></a></li>
 <li data-nav-item><a href="#cap-ideas-y-experimentos" data-chapter-link><span class="toc-number" aria-hidden="true">11</span><span>Ideas y experimentos</span></a></li>
+<li data-nav-item><a href="#cap-perfil-base-dominios-y-energia" data-chapter-link><span class="toc-number" aria-hidden="true">12</span><span>Perfil base, dominios y energía</span></a></li>
 <li data-nav-item><a href="#cap-ejemplos-retornos" data-chapter-link><span class="toc-number" aria-hidden="true">E</span><span>Ejemplos de ensamblador</span></a></li>
 <li data-nav-item><a href="#cap-referencias" data-chapter-link><span class="toc-number" aria-hidden="true">↗</span><span>Referencias</span></a></li></ol></nav>
       </details>
@@ -257,7 +258,7 @@ td code, th code { font-size: .92em; }
         <h1>Diseñar desde<br>el hardware.</h1>
         <p class="lead">Registros, convenciones de llamada y un método para poner las decisiones a prueba.</p>
         <p class="research-status"><span class="status-dot" aria-hidden="true"></span>Borrador de investigación · Sin benchmarks ejecutados</p>
-        <div class="document-facts"><span>15 documentos</span><span>Fuentes primarias</span><span>Hipótesis verificables</span></div>
+        <div class="document-facts"><span>16 documentos</span><span>Fuentes primarias</span><span>Hipótesis verificables</span></div>
       </header>
       <noscript><p class="no-script">Puedes leer todos los capítulos y usar el índice sin JavaScript. Para buscar en el texto utiliza la búsqueda del navegador; para imprimir, su menú de impresión.</p></noscript>
       <section class="empty-state" id="empty-state" aria-labelledby="empty-heading" hidden>
@@ -269,10 +270,11 @@ td code, th code { font-size: .92em; }
       <div id="chapters"><article class="chapter" id="cap-inicio" data-chapter data-title="Investigación de Silicon ABI · SABI64" aria-label="Guía de lectura">
   <div class="chapter-meta"><span>Antes de comenzar</span><span>README.md</span></div>
   <div class="chapter-content"><h2 id="cap-inicio--investigación-de-silicon-abi--sabi64">Investigación de Silicon ABI · SABI64</h2>
-<p><strong>Versión documental:</strong> 0.2 · <strong>Fecha:</strong> 2026-12-06 · <strong>Estado:</strong> borrador de investigación.</p>
+<p><strong>Versión documental:</strong> 0.3 · <strong>Fecha:</strong> 2026-12-06 · <strong>Estado:</strong> borrador de investigación.</p>
 <h3 id="cap-inicio--propósito">Propósito</h3>
 <p>Construir una base argumentada y reproducible para una tesis sobre convenciones de llamada y aprovechamiento de registros. La meta es reducir el coste total de llamadas y cálculos bajo cargas definidas, manteniendo explícitos los requisitos del hardware, del sistema operativo y de las herramientas.</p>
 <p>La dirección del proyecto es <strong>usar mejor los registros, sin convertir el aumento de argumentos en el objetivo de la ABI</strong>. Se estudiarán posiciones altas para argumentos, disponibilidad de registros con operandos implícitos, preservación vectorial completa e interoperabilidad mediante fronteras definidas.</p>
+<p>La prioridad vigente se concreta en el <a href="#cap-perfil-base-dominios-y-energia">capítulo 12</a>: seis posiciones en el primer subconjunto de argumentos enteros, hasta tres componentes de resultado en total clasificados por banco y evaluación de transferencias, frecuencia y energía. El empaquetado de tuplas queda como alternativa secundaria; los mapas previos de ocho posiciones son controles comparativos y no un presupuesto adoptado para la base.</p>
 <p>Esta entrega contiene investigación documental, diseño de experimentos e inspección reproducible de ensamblador generado bajo una ABI existente. <strong>No contiene benchmarks ejecutados, resultados de conformidad binaria de SABI64 ni una especificación normativa final.</strong></p>
 <h3 id="cap-inicio--recorrido-de-lectura">Recorrido de lectura</h3>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
@@ -342,6 +344,11 @@ td code, th code { font-size: .92em; }
 <td><a href="#cap-ideas-y-experimentos">11 · Ideas y experimentos</a></td>
 <td>Ocho propuestas, hipótesis R1–R5 y prioridades</td>
 <td>¿Qué otras mejoras merecen un experimento y qué podría refutarlas?</td>
+</tr>
+<tr>
+<td><a href="#cap-perfil-base-dominios-y-energia">12 · Perfil base y energía</a></td>
+<td>Seis argumentos, retornos por clase, dominios y medición energética</td>
+<td>¿Cómo reducir adaptación y anchura innecesaria sin añadir mecanismos complejos?</td>
 </tr>
 <tr>
 <td><a href="#cap-referencias">Referencias</a></td>
@@ -419,7 +426,7 @@ td code, th code { font-size: .92em; }
 <h3 id="cap-propuesta-de-tesis--resumen">Resumen</h3>
 <p>Se propone investigar cómo la ubicación de argumentos, el reparto de registros volátiles y preservados, y el tratamiento explícito del estado SIMD afectan al coste total de llamadas y cálculos. El objetivo principal es x86-64; AArch64 proporciona un contraste con más registros arquitectónicos y otra estructura de operandos y llamadas.</p>
 <p>La investigación mantendrá constante el presupuesto de argumentos en sus comparaciones principales. Separará el efecto de elegir posiciones altas del efecto de cambiar la cantidad de registros preservados, la anchura vectorial o el conjunto de instrucciones disponible. Los posibles beneficios se evaluarán junto con movimientos adicionales, tamaño de código, conservación de estado y adaptación a bibliotecas externas.</p>
-<p>La aportación esperada es una especificación experimental acompañada de un protocolo reproducible, una implementación acotada y resultados que permitan aceptar, limitar o rechazar las hipótesis. Se añade el estudio de tuplas transportadas en registros vectoriales y su conservación hasta el consumo. En la fecha de esta propuesta existen marco documental, diseño experimental y ejemplos de ensamblador generado con una ABI existente; la implementación de SABI64 y las mediciones siguen pendientes.</p>
+<p>La aportación esperada es una especificación experimental acompañada de un protocolo reproducible, una implementación acotada y resultados que permitan aceptar, limitar o rechazar las hipótesis. La referencia prioritaria conserva seis posiciones de argumentos enteros y devuelve hasta tres componentes escalares por su clase, evitando empaquetado y anchura impuestos por el transporte. Las tuplas empaquetadas permanecen como alternativa secundaria. Tiempo, energía por trabajo y efectos de frecuencia se evaluarán conjuntamente. Existen marco documental, diseño experimental y ejemplos de ensamblador generado con una ABI existente; la implementación de SABI64 y las mediciones siguen pendientes.</p>
 <h3 id="cap-propuesta-de-tesis--1-planteamiento-del-problema">1. Planteamiento del problema</h3>
 <p>Una convención de llamada asigna ubicaciones a argumentos y resultados y establece qué estado puede destruir una función. El asignador de registros debe satisfacer ese contrato al mismo tiempo que atiende operandos fijados por las instrucciones, valores vivos y llamadas sucesivas. La documentación de LLVM describe tanto la generación de spills como las restricciones de registros preasignados y las máscaras de registros preservados <a href="#cap-referencias--llvm-codegen">LLVM-CODEGEN</a>.</p>
 <p>El número de argumentos en registros es solo una variable del problema. Una asignación puede ahorrar transferencias al entrar en una función y aumentar el trabajo necesario en el caller. Una política que evita determinados registros para argumentos puede ayudar a algunas operaciones y perjudicar otras por falta de espacio o por movimientos adicionales.</p>
@@ -488,6 +495,10 @@ td code, th code { font-size: .92em; }
 <td>RQ6</td>
 <td>¿Cuándo conviene empaquetar una tupla en SIMD, conservarla así o dividirla según el consumo de sus campos?</td>
 </tr>
+<tr>
+<td>RQ7</td>
+<td>¿Qué transferencias, codificaciones y anchuras introducidas por la convención afectan al tiempo y la energía bajo la gestión de frecuencia del procesador?</td>
+</tr>
 </tbody></table>
 </div>
 <h3 id="cap-propuesta-de-tesis--4-hipótesis-y-posibles-refutaciones">4. Hipótesis y posibles refutaciones</h3>
@@ -523,6 +534,7 @@ td code, th code { font-size: .92em; }
 </div>
 <p>Las hipótesis no afirman que una misma distribución gane en todos los programas. Una conclusión válida puede recomendar perfiles diferentes, restringir el ámbito de uso o conservar la convención de referencia.</p>
 <p>La ampliación sobre retornos se registra como familia <strong>R1–R5</strong> en <a href="#cap-ideas-y-experimentos">11 · Ideas y experimentos</a>. Separa representación, extracción diferida, reenvío, retorno híbrido y selección estática. No modifica la comparación H1 de ubicación de argumentos.</p>
+<p>La prioridad de evaluación se revisa en <a href="#cap-perfil-base-dominios-y-energia">12 · Perfil base</a>: los retornos directos son la referencia principal. Cualquier variante empaquetada o más ancha debe justificar instrucciones, dependencias y coste energético; un menor número de ubicaciones de retorno no es por sí solo una mejora.</p>
 <h3 id="cap-propuesta-de-tesis--5-objetivos">5. Objetivos</h3>
 <p><strong>Objetivo general:</strong> determinar si una convención de llamada explícitamente diseñada alrededor de restricciones de operandos y estado vectorial mejora un conjunto previamente definido de cargas, y a qué coste.</p>
 <p>Objetivos específicos:</p>
@@ -1175,6 +1187,7 @@ td code, th code { font-size: .92em; }
 <p><strong>Fecha:</strong> 2026-12-06.</p>
 <h3 id="cap-diseno-de-convencion--1-objetivo-del-reparto">1. Objetivo del reparto</h3>
 <p>Se estudia el coste total de transferir valores y ejecutar los cuerpos de las funciones. El criterio de diseño es aprovechar los registros disponibles, reducir interferencias con operandos implícitos y expresar la preservación necesaria. Aumentar la cantidad de argumentos en registros no es un objetivo del proyecto.</p>
+<p><strong>Prioridad actual:</strong> seis posiciones para el primer subconjunto de argumentos enteros y hasta tres resultados directos en total, clasificados por banco. Se evitarán empaquetado y anchuras de 256/512 bits impuestos únicamente por retornar escalares. El mapa revisado, su alcance y los criterios de energía se describen en <a href="#cap-perfil-base-dominios-y-energia">12 · Perfil base</a>.</p>
 <p>Las posiciones de argumentos son obligaciones en una frontera, no ocupaciones permanentes durante toda la función. Un argumento muerto libera su ubicación. Una posición no utilizada puede servir como temporal. Los registros preservados también son utilizables si la implementación devuelve el estado exigido al caller.</p>
 <h3 id="cap-diseno-de-convencion--2-la-cuenta-debe-cerrar">2. La cuenta debe cerrar</h3>
 <p>Para las tablas iniciales x86-64 se apartan <code>RSP</code> y <code>RBP</code>. Es una política del experimento; liberar <code>RBP</code> será una variable independiente. Los otros catorce GPR deben repartirse sin duplicaciones.</p>
@@ -1236,7 +1249,7 @@ td code, th code { font-size: .92em; }
 <p>Otra distribución posible usa <code>R8–R11</code> para cuatro argumentos, cinco temporales bajos y cinco preservados ordinarios. Cabe en el presupuesto, pero cambia la cantidad de argumentos y puede aumentar el paso por pila. Se conserva como experimento secundario; no entra en la comparación principal de presupuesto constante.</p>
 <p>La propuesta preliminar de doce GPR para argumentos queda retirada como elección predeterminada. Solo tendría sentido como control exploratorio posterior, con una pregunta independiente y suficiente capacidad de implementación.</p>
 <h3 id="cap-diseno-de-convencion--4-separar-el-experimento-vectorial">4. Separar el experimento vectorial</h3>
-<p>Para el primer contraste de ubicación en un banco x86 de dieciséis entradas se mantendrán iguales la anchura, el presupuesto de ocho posiciones y la volatilidad:</p>
+<p>La tabla siguiente conserva un diseño de control de ubicación con ocho posiciones vectoriales. <strong>No es el presupuesto adoptado del perfil base.</strong> Su uso exigiría justificar ese contraste y completar la regla de firmas mixtas; no se deducen ocho posiciones adicionales por adoptar SIMD de primera clase. Dentro de este control se mantendrían iguales anchura, cantidad y volatilidad:</p>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
 <thead>
 <tr>
@@ -1269,7 +1282,7 @@ td code, th code { font-size: .92em; }
 <p>La tercera fila modifica otra variable. Su utilidad se contrasta en H2 y no se combina inadvertidamente con H1. «Entrada» designa la vista <code>XMM/YMM</code> que corresponda al perfil y al tipo; no es un registro adicional. Estas tres filas describen el diseño del experimento, no toda la clasificación de agregados o variádicos de System V.</p>
 <p>En un perfil AVX2, la tercera variante propondría conservar los 256 bits de cada entrada preservada. Su interacción con <code>VZEROUPPER</code> debe resolverse antes de ejecutar comparaciones <a href="#cap-simd-y-estado-extendido">05 · SIMD</a>.</p>
 <h3 id="cap-diseno-de-convencion--5-contraste-aarch64">5. Contraste AArch64</h3>
-<p>El siguiente candidato preserva el presupuesto de ocho posiciones enteras. Su reparto es experimental y debe compararse con AAPCS64 bajo el mismo entorno <a href="#cap-referencias--arm-aapcs64">ARM-AAPCS64</a>.</p>
+<p>El siguiente candidato conserva ocho posiciones enteras exclusivamente como contraste con AAPCS64. No define el presupuesto del perfil base SABI64 ni modifica la decisión de seis posiciones del primer subconjunto. Su reparto es experimental y debe compararse bajo el mismo entorno <a href="#cap-referencias--arm-aapcs64">ARM-AAPCS64</a>.</p>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
 <thead>
 <tr>
@@ -1314,7 +1327,8 @@ td code, th code { font-size: .92em; }
 <p>Un candidato SIMD usa ocho posiciones altas <code>V24–V31</code>, dieciséis temporales <code>V0–V15</code> y ocho preservados completos <code>V16–V23</code>. En las comparaciones se separarán el cambio de identidad de registros, el cambio de cantidad preservada y la ampliación de la garantía de 64 a 128 bits respecto de las vistas preservadas ordinarias de AAPCS64.</p>
 <h3 id="cap-diseno-de-convencion--6-resultados-y-parámetros-implícitos">6. Resultados y parámetros implícitos</h3>
 <p>Reutilizar el comienzo de los bancos de argumentos para resultados es una <strong>propuesta</strong>, no una condición de los primeros experimentos. La comparación inicial de ubicación de argumentos mantendrá las ubicaciones de resultados constantes o las declarará como un factor separado. De otro modo se mezclarían dos transformaciones.</p>
-<p>Se añade una línea independiente: transportar dos o tres campos de 64 bits en un registro vectorial de 128 o 256 bits. La elección de representación no se mezclará inicialmente con la ubicación alta. El <a href="#cap-retornos-empaquetados">capítulo 10</a> distingue capacidad, formación, consumo y representación en memoria; el <a href="#cap-ideas-y-experimentos">capítulo 11</a> define las hipótesis R1–R5 y alternativas híbridas.</p>
+<p>El candidato principal de retornos enteros reutiliza <code>R8/R9/R10</code>, sin añadir reservas al presupuesto H6. El control <code>RAX/RDX/RCX</code> permitirá estudiar movimientos dentro del mismo banco con argumentos y preservación constantes. Los resultados mixtos se clasifican por clase y con un máximo total de tres componentes, según <a href="#cap-perfil-base-dominios-y-energia">12 · Perfil base</a>.</p>
+<p>El transporte empaquetado en 128/256 bits se conserva como alternativa secundaria, sin mezclar inicialmente representación y ubicación alta. El <a href="#cap-retornos-empaquetados">capítulo 10</a> distingue capacidad, formación, consumo y memoria; el <a href="#cap-ideas-y-experimentos">capítulo 11</a> define las hipótesis R1–R5. Esas alternativas no obligan al camino escalar a realizar transferencias GPR↔SIMD.</p>
 <p>La clasificación de firmas deberá incluir los valores implícitos:</p>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
 <thead>
@@ -1400,6 +1414,7 @@ td code, th code { font-size: .92em; }
 <h3 id="cap-simd-y-estado-extendido--1-definición-operativa">1. Definición operativa</h3>
 <p>En SABI64, SIMD de primera clase significa que los tipos vectoriales tienen una representación de frontera explícita: banco, anchura, posiciones de argumentos/resultados, preservación y camino de desbordamiento a memoria. No significa que todo dato deba empaquetarse en SIMD ni que todas las máquinas tengan la misma anchura.</p>
 <p>También se investigará el transporte SIMD de tuplas cuyo tipo lógico no sea vectorial. Ese caso requiere conservar los tipos de los campos y definir su layout de transporte; no cambia automáticamente su layout en memoria. La propuesta y los ejemplos de código generado están en <a href="#cap-retornos-empaquetados">10 · Retornos empaquetados</a>.</p>
+<p><strong>Prioridad revisada:</strong> ese empaquetado es secundario. El <a href="#cap-perfil-base-dominios-y-energia">perfil base</a> mantiene los resultados escalares en su banco natural y no exige 256/512 bits para devolver dos o tres campos. Las garantías anchas de la tabla siguiente pertenecen a perfiles experimentales separados; no son obligaciones de toda función SABI64.</p>
 <p>Los escalares FP y los vectores compiten por entradas del banco FP/SIMD. Las distintas vistas de una entrada no se cuentan como registros independientes. Los inventarios y sus fuentes se encuentran en <a href="#cap-registros-x86-64">x86-64</a> y <a href="#cap-registros-aarch64">AArch64</a>.</p>
 <h3 id="cap-simd-y-estado-extendido--2-capacidad-ancho-de-tipo-y-ancho-preservado">2. Capacidad, ancho de tipo y ancho preservado</h3>
 <p>Son tres variables diferentes:</p>
@@ -1655,7 +1670,8 @@ td code, th code { font-size: .92em; }
 <p><strong>Estado:</strong> diseño experimental pendiente de ejecución. <strong>Fecha:</strong> 2026-12-06.</p>
 <p>Este documento define cómo evaluar SABI64. No contiene resultados, aceleraciones demostradas ni una asignación definitiva de registros. Las hipótesis, los controles y los artefactos deberán permitir que otra persona reproduzca tanto una mejora como un resultado negativo.</p>
 <h3 id="cap-metodologia-experimental--1-pregunta-de-investigación-y-alcance">1. Pregunta de investigación y alcance</h3>
-<p>¿Asignar argumentos a registros altos, manteniendo su cantidad, y preservar vistas vectoriales completas reduce el coste total de las llamadas bajo las cargas objetivo de SABI64?</p>
+<p>¿Conservar seis posiciones de argumentos y devolver hasta tres componentes escalares en sus bancos naturales reduce el tiempo y la energía por trabajo, al evitar adaptación innecesaria, bajo las cargas objetivo de SABI64?</p>
+<p>La <a href="#cap-perfil-base-dominios-y-energia">prioridad vigente del capítulo 12</a> sitúa los retornos directos en la comparación principal y el empaquetado como alternativa secundaria. Las hipótesis H1–H4 siguen separando ubicación, preservación, restricciones de instrucciones e interoperabilidad; ninguna se considera demostrada por adoptar esa dirección.</p>
 <p>La pregunta comprende al llamador, al llamado y, cuando corresponda, al adaptador de interoperabilidad. Reducir instrucciones en el prólogo no basta si el llamador necesita más derrames, movimientos o restauraciones. LLVM modela las llamadas mediante conjuntos de registros preservados y asigna valores virtuales a recursos finitos, introduciendo almacenamiento cuando hace falta. Ese modelo justifica observar el código completo alrededor de cada llamada. <a href="https://llvm.org/docs/CodeGenerator.html#register-allocation" rel="noopener noreferrer">LLVM-CODEGEN</a></p>
 <p>La unidad principal será una carga ejecutada en una máquina y configuración concretas. Los microbenchmarks ayudarán a explicar mecanismos; las conclusiones de utilidad procederán también de cargas representativas. No se extrapolarán resultados de una microarquitectura a toda una ISA.</p>
 <h3 id="cap-metodologia-experimental--2-hipótesis-falsables">2. Hipótesis falsables</h3>
@@ -1691,9 +1707,11 @@ td code, th code { font-size: .92em; }
 </div>
 <p>H1 no supone que el número del registro determine su velocidad. H2 tampoco supone que preservar siempre más estado sea mejor. Cada hipótesis requiere identificar cargas, comparación primaria y margen práctico antes de medir.</p>
 <h3 id="cap-metodologia-experimental--3-controles-y-diseño-factorial">3. Controles y diseño factorial</h3>
-<p>El primer experimento de ubicación fijará <strong>6 ubicaciones GPR y 8 vectoriales en x86-64</strong>, y <strong>8 GPR y 8 vectoriales en AArch64</strong>, para las firmas seleccionadas. Son límites del experimento, no una afirmación sobre todos los agregados o extensiones. La variante alta conservará esas cantidades. Los resultados indirectos, entornos de cierre y demás parámetros adicionales tendrán el mismo tratamiento en ambas variantes.</p>
+<p>El primer experimento de ubicación fijará <strong>seis posiciones GPR en x86-64</strong> para firmas con hasta seis argumentos <code>u64/i64</code> o punteros ordinarios de 64 bits. La variante alta conservará esa cantidad. El presupuesto de argumentos FP, vectoriales o mixtos requiere una regla adicional todavía pendiente: seis posiciones no significa aprobar seis GPR más ocho posiciones FP.</p>
+<p>Los mapas anteriores con ocho posiciones GPR o SIMD, incluidos los contrastes AArch64, se conservan como controles identificados, no como presupuesto adoptado para la base SABI64. Un estudio vectorial tendrá sus propias firmas y cantidades constantes entre variantes. Los resultados indirectos, entornos de cierre y demás parámetros adicionales recibirán el mismo tratamiento en ambos lados de cada comparación; en el fallback candidato del capítulo 12, el puntero de resultado consume una de las seis posiciones enteras.</p>
 <p>También se conservarán la cantidad de preservados y el ancho que deben conservar. La comparación principal x86-64 mantendrá cinco GPR preservados ordinarios, contabilizando el frame aparte. Reubicar los argumentos puede desplazar qué registros desempeñan otros papeles: H1 estudia esa distribución completa, no una supuesta velocidad intrínseca de su numeración. Una variante que reduzca preservados para aumentar temporales se analizará aparte, aunque conserve seis argumentos. No se contabilizará un registro en dos papeles simultáneos para aparentar un presupuesto mayor.</p>
-<p>En la comparación primaria de ubicación, los registros de retorno se mantendrán idénticos. Reubicar los resultados será un factor separado: así no se atribuirá a los argumentos un ahorro o coste procedente del retorno.</p>
+<p>Las máscaras de clobber y preservación se declararán por variante, con el mismo número de registros volátiles y preservados y los mismos anchos en H1. La identidad de los registros que cambien de papel quedará documentada como parte de la distribución estudiada. La máscara no variará porque una firma devuelva menos componentes: una posición de resultado no utilizada no pasa a ser preservada.</p>
+<p>En la comparación primaria de ubicación, los registros de retorno se mantendrán idénticos. Reubicar los resultados será un factor separado, manteniendo entonces las mismas máscaras: así no se atribuirá a los argumentos un ahorro o coste procedente del retorno.</p>
 <p>Se distinguirán estas comparaciones:</p>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
 <thead>
@@ -1711,7 +1729,7 @@ td code, th code { font-size: .92em; }
 <tr>
 <td>Ubicación de resultados</td>
 <td>Registros de retorno</td>
-<td>Mapa de argumentos, preservación, tipos y operaciones que producen el resultado.</td>
+<td>Seis posiciones enteras, mismas máscaras de clobber y preservación, tipos y operaciones que producen el resultado.</td>
 </tr>
 <tr>
 <td>Preservación</td>
@@ -1744,6 +1762,7 @@ td code, th code { font-size: .92em; }
 <li><strong>Ancho y alias:</strong> verificar todas las partes de la vista prometida, incluidos bits superiores y vistas solapadas. Dos nombres de un mismo registro no cuentan como almacenamiento independiente.</li>
 <li><strong>Stack y memoria:</strong> comprobar alineación en cada frontera, argumentos excedentes, retornos indirectos, límites de buffers y ausencia de escrituras fuera de las áreas acordadas.</li>
 <li><strong>Firmas y control:</strong> probar llamadas directas, indirectas, recursión y callbacks en ambos sentidos; comprobar resultados contra una implementación de referencia.</li>
+<li><strong>Retornos pequeños:</strong> comprobar el límite de tres componentes totales, el orden por clase y los bits válidos del subconjunto; distinguirlos de la máscara uniforme de clobber. Verificar que el puntero del fallback no añade una séptima posición entera.</li>
 <li><strong>Unwinding:</strong> validar recuperación de frames y registros para los mecanismos admitidos. Si una modalidad excluye excepciones, se comprobará esa exclusión y su frontera, sin presentarla como soporte de unwinding completo.</li>
 <li><strong>Semántica:</strong> incluir aliasing válido, solapamiento permitido, valores extremos y las condiciones de coma flotante definidas por la carga. El programa de prueba no puede depender de comportamiento indefinido.</li>
 </ul>
@@ -1768,7 +1787,7 @@ td code, th code { font-size: .92em; }
 <h3 id="cap-metodologia-experimental--8-análisis-y-criterios-de-decisión">8. Análisis y criterios de decisión</h3>
 <p>La plantilla de <a href="../plantillas/experimento.md">preregistro del experimento</a> deberá fijar métricas primarias, cargas objetivo, análisis estadístico, márgenes prácticos y límites aceptables de regresión. <strong>Este protocolo no inventa un porcentaje de mejora suficiente.</strong> Los márgenes deberán justificarse por necesidades de uso y precisión alcanzable, antes de observar los resultados confirmatorios.</p>
 <p>Se analizarán diferencias o razones pareadas, dispersión e intervalos de incertidumbre, conservando las observaciones individuales. Se explicará cómo se manejan comparaciones múltiples y cómo se distinguen análisis primarios de exploratorios. Un intervalo compatible con beneficio y perjuicio se considerará inconcluso.</p>
-<p>Una variante sólo será candidata a adopción si supera conformidad, satisface el criterio preregistrado sobre coste total y respeta los límites de regresión. Menos movimientos, menor tamaño o mejor IPC aislados no demuestran menor tiempo. Se reportarán regresiones, cargas neutras, costes de puentes y ausencia de reproducción en otras máquinas.</p>
+<p>Una variante sólo será candidata a adopción si supera conformidad, satisface el criterio preregistrado sobre coste total y respeta los límites de regresión. Menos movimientos, menor tamaño o mejor IPC aislados no demuestran menor tiempo. Los objetivos y límites de tiempo y energía por trabajo se fijarán juntos; la frecuencia observada servirá para explicar mecanismos, sin sustituirlos. Se reportarán regresiones, cargas neutras, costes de puentes y ausencia de reproducción en otras máquinas.</p>
 <h3 id="cap-metodologia-experimental--9-artefactos-reproducibles">9. Artefactos reproducibles</h3>
 <p>Cada experimento tendrá identificador inmutable y un directorio con preregistro, metadatos, fuentes, entradas o generador, comandos, logs, binarios identificados por hash, ensamblador, resultados crudos y análisis. Las correcciones posteriores conservarán trazabilidad; no se sobrescribirán observaciones para cambiar conclusiones.</p>
 <p>La <a href="../datos/plantilla-metadatos.json">plantilla de metadatos</a> describirá entorno, versiones, factores, variantes, controles y criterios. La <a href="../datos/plantilla-resultados.csv">plantilla de resultados</a> utilizará formato largo, una observación por fila:</p>
@@ -1777,10 +1796,17 @@ td code, th code { font-size: .92em; }
 <p><code>pair_id</code> vincula observaciones comparables; <code>execution_order</code> conserva el orden real; <code>metric</code> y <code>unit</code> evitan mezclar magnitudes. <code>status</code> distinguirá medición válida, exclusión justificada, error y evento no disponible. Los valores ausentes quedarán vacíos, nunca como ceros inventados. <code>artifact_ref</code> remitirá al log o evidencia correspondiente.</p>
 <p>La campaña concluirá con una tabla de decisiones por hipótesis: apoyada dentro del dominio estudiado, refutada allí o inconclusa. La publicación incluirá los resultados negativos y las limitaciones de generalización. Hasta disponer de esos artefactos, SABI64 mantiene sus decisiones de rendimiento como hipótesis.</p>
 <h3 id="cap-metodologia-experimental--10-ampliación-representación-de-resultados-agregados">10. Ampliación: representación de resultados agregados</h3>
-<p>Las hipótesis R1–R5 del <a href="#cap-ideas-y-experimentos">capítulo 11</a> extienden el protocolo a tuplas empaquetadas. Se observará el recorrido <strong>productor, transferencia y consumidor</strong>, manteniendo iguales la semántica y la cantidad lógica de campos. La primera comparación no cambiará simultáneamente ubicación alta, preservación y representación.</p>
+<p>La referencia principal será el candidato del <a href="#cap-perfil-base-dominios-y-energia">capítulo 12</a>: hasta <strong>tres componentes totales</strong>, enteros/punteros en GPR y <code>f64</code> en su banco FP/SIMD, con asignación por clase y sin empaquetado obligatorio. El transporte de esos escalares no exigirá 256/512 bits. Las ubicaciones exactas siguen siendo candidatas; el conteo de argumentos mixtos se resolverá aparte del de resultados.</p>
+<p>Las hipótesis R1–R5 del <a href="#cap-ideas-y-experimentos">capítulo 11</a> conservan el estudio secundario de tuplas empaquetadas. Se observará el recorrido <strong>productor, transferencia y consumidor</strong>, manteniendo iguales la semántica y la cantidad lógica de campos. La primera comparación no cambiará simultáneamente ubicación alta, preservación y representación.</p>
 <p>Se incluirán retornos escalares propios, tipos vectoriales existentes, empaquetado propuesto, reparto híbrido y construcción directa en memoria. En particular, una terna ordinaria devuelta por memoria en la ABI de referencia no se describirá como si utilizara tres GPR de retorno. Una variante de tres GPR debe identificarse como otro contrato experimental.</p>
 <p>La matriz cruzará el banco donde nacen los campos, cantidad y tipo de campos consumidos, momento de extracción, llamadas intermedias y presión previa en cada banco. El registro de presión incluirá la coexistencia de fuentes y destino durante el empaquetado. La conformidad comprobará los bits útiles, política de lanes sin campo lógico, límites de accesos de 24 frente a 32 bytes y tratamiento de referencias administradas cuando se admitan.</p>
 <p>Los <a href="#cap-ejemplos-retornos">ejemplos GCC</a> son <strong>observaciones estáticas</strong> con fuentes, opciones y hashes. No son benchmarks ni satisfacen la puerta de conformidad de SABI64. Sus recuentos de instrucciones no se convierten en latencias por suma y no justifican seleccionar una variante antes de medirla.</p>
+<h3 id="cap-metodologia-experimental--11-dominios-frecuencia-y-energía-por-trabajo">11. Dominios, frecuencia y energía por trabajo</h3>
+<p>El protocolo separará cuatro fenómenos: <strong>transferencias entre bancos GPR/SIMD</strong>, <strong>bypass entre dominios internos de ejecución</strong>, <strong>transiciones AVX/SSE legacy</strong> y <strong>respuesta de potencia/frecuencia</strong>. No se asignará una penalización común en ciclos a los cuatro. Los casos de bypass y transición documentados por Intel tienen condiciones y microarquitecturas concretas. <a href="#cap-referencias--intel-opt">INTEL-OPT</a></p>
+<p>Se cruzarán cargas escalares con retornos directos, empaquetado opcional, cálculo vectorial sostenido y ráfagas vectoriales seguidas de fases escalares. Los pares mantendrán seis posiciones enteras, trabajo equivalente y el mismo perfil ISA permitido. Se identificarán modelo/SKU, instrucciones, anchos efectivos, intensidad, núcleos activos, límites de potencia y estado térmico. Las clases de potencia documentadas para Skylake-X y las diferencias entre generaciones impiden asumir que todo uso de 256/512 bits produce la misma reducción de frecuencia. <a href="#cap-referencias--intel-skx-pmu">INTEL-SKX-PMU</a>, <a href="#cap-referencias--intel-avx512-power">INTEL-AVX512-POWER</a></p>
+<p>Se recogerán conjuntamente <code>tiempo / trabajo</code> y <code>delta_energia / trabajo</code>. Cada lectura de energía identificará su dominio —por ejemplo, paquete—, intervalo, rango y tratamiento de desbordamientos. La energía de paquete no se atribuirá automáticamente al proceso. Se usarán lotes suficientes para la resolución del contador y se registrará actividad ajena. La potencia media se derivará de energía y duración cuando corresponda. <a href="#cap-referencias--linux-powercap">LINUX-POWERCAP</a></p>
+<p>La frecuencia durante actividad, como <code>Bzy_MHz</code>, se distinguirá del promedio que incluye inactividad. Los intervalos muy cortos y las lecturas no atómicas limitan su interpretación; el TSC invariante no se tratará como frecuencia instantánea del núcleo. Una menor frecuencia o mayor potencia no bastan para concluir mayor tiempo o energía por trabajo. <a href="#cap-referencias--linux-turbostat">LINUX-TURBOSTAT</a></p>
+<p>El <a href="#cap-perfil-base-dominios-y-energia">capítulo 12</a> detalla mecanismos, matriz y criterios. Si faltan contadores o resolución, se registrará esa limitación en lugar de inferir una mejora energética a partir del ensamblador.</p>
 <h3 id="cap-metodologia-experimental--fuentes-primarias">Fuentes primarias</h3>
 <ul>
 <li><strong><a href="https://llvm.org/docs/CodeGenerator.html#register-allocation" rel="noopener noreferrer">LLVM-CODEGEN</a></strong> LLVM, <em>The LLVM Target-Independent Code Generator</em>, apartados sobre asignación y registros destruidos por llamadas.</li>
@@ -1788,6 +1814,11 @@ td code, th code { font-size: .92em; }
 <li><strong><a href="https://clang.llvm.org/docs/AttributeReference.html#preserve-none" rel="noopener noreferrer">CLANG-ATTR</a></strong> Clang, <em>Attribute Reference</em>, <code>preserve_none</code>.</li>
 <li><strong><a href="https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-stat.txt" rel="noopener noreferrer">PERF-STAT</a></strong> Linux, documentación fuente de <code>perf stat</code>.</li>
 <li><strong><a href="https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/perf-list.txt" rel="noopener noreferrer">PERF-LIST</a></strong> Linux, documentación fuente de grupos y multiplexación de eventos.</li>
+<li><strong><a href="#cap-referencias--intel-opt">INTEL-OPT</a></strong> Intel, manual de optimización, ejemplos de bypass y transiciones AVX/SSE.</li>
+<li><strong><a href="#cap-referencias--intel-skx-pmu">INTEL-SKX-PMU</a></strong> Intel, eventos de niveles de potencia específicos de Skylake-X.</li>
+<li><strong><a href="#cap-referencias--intel-avx512-power">INTEL-AVX512-POWER</a></strong> Intel, guía técnica sobre anchos, mezcla de instrucciones y frecuencia.</li>
+<li><strong><a href="#cap-referencias--linux-powercap">LINUX-POWERCAP</a></strong> Linux, dominios y contadores de energía de powercap/RAPL.</li>
+<li><strong><a href="#cap-referencias--linux-turbostat">LINUX-TURBOSTAT</a></strong> Linux, definiciones de frecuencia/potencia y límites de observación.</li>
 </ul>
 <p>Las versiones concretas de estas herramientas y documentos se fijarán en cada experimento; los enlaces anteriores permiten consultar su documentación mantenida.</p>
 </div>
@@ -1799,7 +1830,7 @@ td code, th code { font-size: .92em; }
 <p><strong>Estado:</strong> planificación de investigación, sin calendario comprometido.</p>
 <p><strong>Fecha:</strong> 2026-12-06.</p>
 <h3 id="cap-hoja-de-ruta--1-avanzar-por-evidencia">1. Avanzar por evidencia</h3>
-<p>El proyecto separa documentación, especificación, implementación y evaluación. Completar una fase no sustituye las obligaciones de la siguiente. En esta entrega existe una base documental; no hay un binario SABI64 validado ni mediciones de rendimiento.</p>
+<p>El proyecto separa documentación, especificación, implementación y evaluación. Completar una fase no sustituye las obligaciones de la siguiente. En esta entrega existe una base documental; no hay un binario SABI64 validado ni mediciones de rendimiento o energía. La prioridad es concretar la base de seis posiciones y retornos directos del <a href="#cap-perfil-base-dominios-y-energia">capítulo 12</a>.</p>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
 <thead>
 <tr>
@@ -1823,8 +1854,8 @@ td code, th code { font-size: .92em; }
 </tr>
 <tr>
 <td>2 · Especificación experimental</td>
-<td>Un perfil y un subconjunto de firmas completos</td>
-<td>Dos implementadores pueden determinar las mismas ubicaciones sin acuerdos implícitos</td>
+<td>Base de seis posiciones y hasta tres resultados naturales, para un subconjunto completo</td>
+<td>Dos implementadores pueden determinar ubicaciones, clobbers y fallback sin acuerdos implícitos</td>
 <td>Pendiente</td>
 </tr>
 <tr>
@@ -1860,7 +1891,43 @@ td code, th code { font-size: .92em; }
 </tbody></table>
 </div>
 <h3 id="cap-hoja-de-ruta--2-qué-decidir-en-la-fase-de-especificación">2. Qué decidir en la fase de especificación</h3>
-<p>El primer perfil se seleccionará por la disponibilidad real de hardware y herramientas para ejecutar los experimentos. x86-64 es el objeto principal de este borrador. AVX2 es un candidato de perfil vectorial fijo; no se presupone que el equipo que lo mida lo soporte.</p>
+<p>El primer perfil se seleccionará por la disponibilidad real de hardware y herramientas para ejecutar los experimentos. x86-64 es el objeto principal de este borrador. La base no impondrá AVX2 ni anchuras de 256/512 bits para transportar resultados escalares pequeños; los perfiles anchos quedan como estudios adicionales que necesitan justificación por carga y procesador.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Prioridad de especificación</th>
+<th>Alcance inicial</th>
+<th>Pendiente antes de implementar</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Seis posiciones de argumentos</td>
+<td>Hasta seis <code>u64/i64</code> o punteros ordinarios de 64 bits</td>
+<td>Identidades finales, parámetros implícitos y exceso en pila</td>
+</tr>
+<tr>
+<td>Hasta tres resultados directos totales</td>
+<td>Enteros/punteros en GPR y <code>f64</code> en FP/SIMD; orden determinista por clase</td>
+<td>Ubicaciones finales, bits válidos y contrato FP completo</td>
+</tr>
+<tr>
+<td>Presupuesto de argumentos mixtos</td>
+<td>Todavía no definido</td>
+<td>Precisar qué consume cada posición; no adoptar seis GPR más ocho FP por omisión</td>
+</tr>
+<tr>
+<td>Preservación y fallback</td>
+<td>Máscara uniforme por perfil; puntero de resultado dentro del presupuesto entero</td>
+<td>Anchos, alineación, aliasing y obligaciones de caller/callee</td>
+</tr>
+<tr>
+<td>Empaquetado y vectores anchos</td>
+<td>Alternativas secundarias o tipos vectoriales nativos explícitos</td>
+<td>Beneficio total medido; ninguna anchura adicional por el mero hecho de devolver una tupla</td>
+</tr>
+</tbody></table>
+</div>
+<p>Los mapas previos de ocho posiciones GPR/SIMD permanecen como controles comparativos. No definen el presupuesto de la base. La preferencia por registros altos tampoco cierra su identidad antes de medir los costes de movimientos, preservación y operandos fijados.</p>
 <p>Antes de escribir un identificador ABI estable se cerrarán:</p>
 <ul>
 <li>ISA y extensiones requeridas, con detección de capacidades utilizables.</li>
@@ -1875,14 +1942,16 @@ td code, th code { font-size: .92em; }
 <p>Las decisiones deben aparecer en una tabla de reglas completa, no depender de ejemplos aislados.</p>
 <h3 id="cap-hoja-de-ruta--3-revisión-de-antecedentes-pendiente">3. Revisión de antecedentes pendiente</h3>
 <p>La bibliografía inicial reúne documentación primaria necesaria para comprender la máquina y las convenciones. No sustituye una revisión académica de propuestas anteriores de asignación interprocedimental, especialización de convenciones, lenguajes con múltiples retornos o preservación adaptativa.</p>
-<p>Se registrarán consultas, bases consultadas, criterios de inclusión y exclusión, y la relación entre cada antecedente y las preguntas RQ1–RQ6. Las similitudes encontradas deben limitar las reclamaciones de novedad. No se descartarán antecedentes porque contradigan la dirección inicial.</p>
+<p>Se registrarán consultas, bases consultadas, criterios de inclusión y exclusión, y la relación entre cada antecedente y las preguntas RQ1–RQ7. Las similitudes encontradas deben limitar las reclamaciones de novedad. No se descartarán antecedentes porque contradigan la dirección inicial.</p>
 <p>La revisión parcial de retornos ya identifica antecedentes de transporte vectorial, eliminación de resultados muertos, selección de bancos y propagación interprocedimental de registros. Se documentan en los capítulos <a href="#cap-retornos-empaquetados">10</a> y <a href="#cap-ideas-y-experimentos">11</a>. Los <a href="#cap-ejemplos-retornos">ejemplos de GCC</a> añaden inspección estática reproducible; no completan las fases de prototipo ni conformidad de SABI64.</p>
+<p>El <a href="#cap-perfil-base-dominios-y-energia">capítulo 12</a> añade el precedente de retornos múltiples GPR de LLVM y evidencia primaria sobre dominios, energía y frecuencia. Esa revisión justifica la comparación propuesta; todavía no demuestra que una asignación concreta sea óptima para Gram o SABI64.</p>
 <h3 id="cap-hoja-de-ruta--4-reglas-de-publicación-de-resultados">4. Reglas de publicación de resultados</h3>
-<p>Una futura tabla de rendimiento deberá indicar el perfil, procesador, sistema, compilador, variante, entradas, número de repeticiones y referencia a los datos originales. También distinguirá observaciones estáticas de instrucciones y mediciones dinámicas.</p>
+<p>Una futura tabla de rendimiento deberá indicar el perfil, procesador, sistema, compilador, variante, entradas, número de repeticiones y referencia a los datos originales. También distinguirá observaciones estáticas de instrucciones y mediciones dinámicas. Se publicarán tiempo y energía por unidad de trabajo, dominio energético observado y condiciones de frecuencia/potencia, o la limitación que impida medirlos, conforme a la <a href="#cap-metodologia-experimental">metodología</a>.</p>
 <p>La expresión «más rápido» requiere un ámbito: carga, tamaño, entorno y comparación. No se extrapolará un resultado de un microbenchmark a todos los programas ni de una microarquitectura a toda la ISA.</p>
 <p>El lector HTML puede mostrar resultados cuando existan, pero no generará números de demostración que parezcan observaciones reales. Las plantillas permanecen vacías hasta que el experimento tenga identidad y metadatos completos.</p>
 <h3 id="cap-hoja-de-ruta--5-próximo-paso-operativo">5. Próximo paso operativo</h3>
-<p>El siguiente documento normativo experimental será una especificación del subconjunto de firmas del primer perfil, derivada de <a href="#cap-diseno-de-convencion">04 · Diseño</a>. Debe preceder al backend y a las pruebas de conformidad. La construcción se guiará por la <a href="#cap-metodologia-experimental">metodología</a> y por las preguntas abiertas del <a href="#cap-decisiones-y-preguntas">registro de decisiones</a>.</p>
+<p>El siguiente documento normativo experimental será una especificación del subconjunto de firmas del primer perfil, derivada de <a href="#cap-diseno-de-convencion">04 · Diseño</a> y de la prioridad del <a href="#cap-perfil-base-dominios-y-energia">capítulo 12</a>. Debe concretar seis posiciones para el subconjunto entero/puntero y hasta tres resultados en total, asignados por clase, sin exigir empaquetado ni 256/512 bits para esos escalares. Las firmas mixtas de argumentos se excluirán del subconjunto hasta cerrar su presupuesto, sin impedir estudiar resultados mixtos con reglas explícitas.</p>
+<p>La especificación debe preceder al backend y a las pruebas de conformidad. La construcción se guiará por la <a href="#cap-metodologia-experimental">metodología</a> y por las preguntas abiertas del <a href="#cap-decisiones-y-preguntas">registro de decisiones</a>. Ninguna de estas decisiones de prioridad sustituye la selección medida de registros ni constituye una ABI estable.</p>
 </div>
   <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
 </article>
@@ -1965,8 +2034,8 @@ td code, th code { font-size: .92em; }
 <tr>
 <td>D011</td>
 <td>Investigar tuplas empaquetadas separando tipo lógico, transporte y memoria</td>
-<td>Aceptada como objeto de estudio</td>
-<td>Dos campos de 64 bits caben en 128; tres requieren más capacidad, sin cambiar por ello el tamaño lógico</td>
+<td>Estudio secundario; prioridad revisada el 2026-12-06</td>
+<td>Se conserva la investigación; el retorno natural por clase pasa a ser la referencia para evitar transferencias y anchuras impuestas por el transporte</td>
 </tr>
 <tr>
 <td>D012</td>
@@ -1992,8 +2061,51 @@ td code, th code { font-size: .92em; }
 <td>Aceptada</td>
 <td>La aportación debe precisarse frente a técnicas existentes</td>
 </tr>
+<tr>
+<td>D016</td>
+<td>Conservar seis posiciones de argumentos</td>
+<td>Dirección aceptada el 2026-12-06</td>
+<td>Primer subconjunto: hasta seis <code>u64/i64</code> o punteros ordinarios de 64 bits; el presupuesto de argumentos mixtos sigue pendiente</td>
+</tr>
+<tr>
+<td>D017</td>
+<td>Priorizar hasta tres resultados totales en sus bancos naturales</td>
+<td>Dirección aceptada; ubicaciones candidatas</td>
+<td>Enteros/punteros en GPR y FP escalar en FP/SIMD, con contadores por clase y un límite total; sin empaquetado obligatorio</td>
+</tr>
+<tr>
+<td>D018</td>
+<td>No exigir 256/512 bits para los resultados escalares pequeños de la base</td>
+<td>Dirección aceptada</td>
+<td>Las anchuras mayores deben justificarse por tipos, operaciones y coste total, no por reducir el número de nombres de registro</td>
+</tr>
+<tr>
+<td>D019</td>
+<td>Separar transferencia entre bancos, bypass de ejecución, transición AVX/SSE y potencia/frecuencia</td>
+<td>Criterio de investigación</td>
+<td>Sus mecanismos y condiciones difieren; no existe una penalización única que pueda asignarse a todos</td>
+</tr>
+<tr>
+<td>D020</td>
+<td>Medir conjuntamente tiempo y energía por trabajo; explicar la frecuencia por procesador y carga</td>
+<td>Criterio de evaluación</td>
+<td>Menos instrucciones, vatios o MHz aislados no determinan el coste total</td>
+</tr>
+<tr>
+<td>D021</td>
+<td>Mantener uniformes las máscaras de clobber por perfil</td>
+<td>Requisito del candidato</td>
+<td>El número o clase de resultados válidos no convierte posiciones volátiles sin resultado en registros preservados</td>
+</tr>
+<tr>
+<td>D022</td>
+<td>Contabilizar el puntero de retorno indirecto dentro de las seis posiciones enteras</td>
+<td>Fallback candidato; detalles pendientes</td>
+<td>Evita añadir un séptimo argumento oculto o reservar permanentemente otro registro</td>
+</tr>
 </tbody></table>
 </div>
+<p>Las entradas D016–D022 se incorporan en esta revisión del 2026-12-06 y se desarrollan en el <a href="#cap-perfil-base-dominios-y-energia">capítulo 12</a>. Se reconsiderarán mediante los criterios preregistrados de tiempo, energía y regresión de la <a href="#cap-metodologia-experimental">metodología</a>. Las identidades de registros y los contratos aún incompletos no quedan fijados por estas decisiones de prioridad.</p>
 <h3 id="cap-decisiones-y-preguntas--2-rectificaciones-y-precisiones-de-diseño">2. Rectificaciones y precisiones de diseño</h3>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
 <thead>
@@ -2042,9 +2154,30 @@ td code, th code { font-size: .92em; }
 <td>Tres campos de 64 bits caben en un registro NEON</td>
 <td>Corregido: necesitan 192 bits; NEON ofrece 128 por entrada, por lo que hace falta otro reparto o un perfil SVE suficiente</td>
 </tr>
+<tr>
+<td>Los mapas con ocho posiciones GPR/SIMD definen el presupuesto de la base</td>
+<td>Rectificado: se conservan como controles; la dirección actual es seis posiciones, con primer subconjunto entero/puntero y conteo mixto pendiente</td>
+</tr>
+<tr>
+<td>Empaquetar toda tupla pequeña es la opción predeterminada</td>
+<td>No adoptado: el retorno directo por clase es la referencia principal; D011 y los capítulos 10–11 permanecen como estudio secundario</td>
+</tr>
+<tr>
+<td>Cada uso de YMM/ZMM produce una reducción de frecuencia universal</td>
+<td>Rechazado: modelo, instrucciones, intensidad, núcleos activos y condiciones de ejecución determinan la respuesta; deben medirse tiempo y energía por trabajo</td>
+</tr>
+<tr>
+<td>«Domain crossing» identifica una sola penalización fija</td>
+<td>Precisado: separar transporte entre bancos, bypass interno, transiciones AVX/SSE y potencia/frecuencia</td>
+</tr>
+<tr>
+<td>Una posición de retorno sin resultado válido queda preservada</td>
+<td>Rechazado en el candidato: la firma define resultados y la máscara de llamada define clobbers; no se exige inicializar posiciones no utilizadas</td>
+</tr>
 </tbody></table>
 </div>
 <p>El mapa H6 se añade para comparar cantidades constantes. La cuenta <code>6 + 5 + 5 + 2 = 18</code> explica por qué no es posible conservar simultáneamente todas las ventajas pretendidas en dieciséis GPR <a href="#cap-diseno-de-convencion">04 · Diseño</a>.</p>
+<p>La rectificación sobre frecuencia se apoya en los modelos y condiciones de <a href="#cap-referencias--intel-skx-pmu">INTEL-SKX-PMU</a> e <a href="#cap-referencias--intel-avx512-power">INTEL-AVX512-POWER</a>; los ejemplos de bypass y transición se distinguen en <a href="#cap-referencias--intel-opt">INTEL-OPT</a>. Ninguna de estas fuentes aporta por sí sola mediciones de SABI64.</p>
 <h3 id="cap-decisiones-y-preguntas--3-preguntas-que-bloquean-una-especificación-completa">3. Preguntas que bloquean una especificación completa</h3>
 <div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
 <thead>
@@ -2111,8 +2244,8 @@ td code, th code { font-size: .92em; }
 </tr>
 <tr>
 <td>Q012</td>
-<td>¿Qué tuplas se transportarán en SIMD y con qué orden de campos?</td>
-<td>Clasificación por firma/perfil y experimentos R1–R5</td>
+<td>¿Qué tuplas justificarían una variante empaquetada en SIMD y con qué orden de campos?</td>
+<td>Clasificación por firma/perfil y experimentos secundarios R1–R5</td>
 </tr>
 <tr>
 <td>Q013</td>
@@ -2134,8 +2267,39 @@ td code, th code { font-size: .92em; }
 <td>¿Qué especializaciones compensan su aumento de código?</td>
 <td>Comparación con límites de tamaño y selección estática verificable</td>
 </tr>
+<tr>
+<td>Q017</td>
+<td>¿Cómo se cuentan las seis posiciones cuando se admitan argumentos FP, vectoriales o mixtos?</td>
+<td>Regla explícita de presupuesto, orden y consumo por clase; no inferir ocho posiciones FP adicionales</td>
+</tr>
+<tr>
+<td>Q018</td>
+<td>¿Qué ubicaciones de retorno convienen frente a resultados fijados por instrucciones y reenvío a otras llamadas?</td>
+<td>Comparar <code>R8/R9/R10</code> con <code>RAX/RDX/RCX</code>, conservando seis posiciones enteras y las mismas máscaras</td>
+</tr>
+<tr>
+<td>Q019</td>
+<td>¿Qué efectos de cada uno de los cuatro fenómenos aparecen en los procesadores objetivo?</td>
+<td>Microarquitectura, secuencias, cargas sostenidas y ráfagas seguidas de trabajo escalar identificadas</td>
+</tr>
+<tr>
+<td>Q020</td>
+<td>¿Qué dominio energético, resolución y frecuencia observada permiten distinguir las variantes?</td>
+<td>Validar contadores, rangos, intervalos, lotes y actividad ajena; separar energía de paquete de atribución al proceso</td>
+</tr>
+<tr>
+<td>Q021</td>
+<td>¿Qué compromisos entre tiempo, energía y tamaño serán aceptables?</td>
+<td>Objetivos, márgenes prácticos y límites de regresión preregistrados antes de la evaluación confirmatoria</td>
+</tr>
+<tr>
+<td>Q022</td>
+<td>¿Qué bits válidos, reglas FP y tipos vectoriales reales admite el primer contrato de resultados?</td>
+<td>Clasificación completa de hasta tres componentes totales, sin contar dos veces vistas solapadas ni convertir candidatos en reglas implícitas</td>
+</tr>
 </tbody></table>
 </div>
+<p>Q012–Q016 conservan la agenda de empaquetado y especialización como investigación secundaria. Q017–Q022 se añaden el 2026-12-06 para concretar el perfil base y su evaluación; no implican que ya exista evidencia experimental.</p>
 <h3 id="cap-decisiones-y-preguntas--4-cómo-registrar-una-decisión-nueva">4. Cómo registrar una decisión nueva</h3>
 <p>Una entrada deberá contener ID, fecha, problema, alternativas, evidencia disponible, elección y criterio de reconsideración. Si se modifica una decisión, se conserva su antecedente y se explica el motivo. Las hipótesis no se cierran como aceptadas solo por coherencia teórica.</p>
 <p>Los hechos documentales se registran en <a href="../datos/registro-de-evidencia.csv">datos/registro-de-evidencia.csv</a>. Las conclusiones empíricas futuras deberán incluir referencias a experimento, variante y artefactos brutos.</p>
@@ -2147,6 +2311,7 @@ td code, th code { font-size: .92em; }
   <div class="chapter-content"><h2 id="cap-retornos-empaquetados--10--retorno-de-tuplas-en-registros-vectoriales">10 · Retorno de tuplas en registros vectoriales</h2>
 <p><strong>Estado:</strong> propuesta experimental con antecedentes documentados e inspección estática reproducible. No hay resultados de rendimiento de SABI64.</p>
 <p><strong>Fecha:</strong> 2026-12-06.</p>
+<p><strong>Prioridad revisada:</strong> este capítulo conserva una alternativa de investigación. El <a href="#cap-perfil-base-dominios-y-energia">perfil base del capítulo 12</a> prioriza seis argumentos y retornos directos por clase; no adopta empaquetado automático de tuplas escalares ni exige 256/512 bits para retornarlas. Esta alternativa deberá justificar sus transferencias, dependencias y coste energético.</p>
 <h3 id="cap-retornos-empaquetados--1-la-propuesta-y-la-unidad-que-realmente-ahorra">1. La propuesta y la unidad que realmente ahorra</h3>
 <p>La idea consiste en transportar varios campos de una tupla dentro de un registro vectorial: dos campos de 64 bits en 128 bits, o tres campos en un contenedor de 256 bits. Los campos conservan su identidad lógica aunque compartan una ubicación de retorno.</p>
 <p>Esto puede reducir las ubicaciones GPR necesarias en una frontera y trasladar ocupación al banco SIMD. No reduce la información contenida en la tupla. Tampoco convierte un registro vectorial en varios GPR que puedan emplearse libremente como direcciones o como operandos escalares.</p>
@@ -2319,6 +2484,7 @@ segundo_del_par:
   <div class="chapter-content"><h2 id="cap-ideas-y-experimentos--11--representaciones-de-resultados-ideas-y-agenda-de-experimentos">11 · Representaciones de resultados: ideas y agenda de experimentos</h2>
 <p><strong>Estado:</strong> propuestas de investigación; rendimiento y novedad histórica no demostrados.</p>
 <p><strong>Fecha:</strong> 2026-12-06.</p>
+<p><strong>Prioridad revisada:</strong> las ideas de esta agenda son alternativas subordinadas al <a href="#cap-perfil-base-dominios-y-energia">perfil base del capítulo 12</a>. La referencia principal conserva seis posiciones de argumentos y devuelve hasta tres componentes por su clase. Ninguna de estas propuestas impone empaquetado, anchuras de 256/512 bits ni negociación dinámica en el camino ordinario.</p>
 <h3 id="cap-ideas-y-experimentos--1-pregunta-que-organiza-la-agenda">1. Pregunta que organiza la agenda</h3>
 <p>¿Qué representación de un resultado agregado minimiza el coste de producirlo, transferirlo y consumirlo, considerando los valores que deben sobrevivir a llamadas?</p>
 <p>El <a href="#cap-retornos-empaquetados">capítulo 10</a> desarrolla el transporte de tuplas mediante registros anchos. Aquí se estudia cómo aprovecharlo más allá del instante del retorno. Una posición SIMD puede sustituir varias posiciones enteras en la frontera y, al mismo tiempo, introducir empaquetado, extracciones o conservación adicional. La unidad de evaluación será el recorrido completo del resultado.</p>
@@ -2475,6 +2641,213 @@ segundo_del_par:
 </div>
   <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
 </article>
+<article class="chapter" id="cap-perfil-base-dominios-y-energia" data-chapter data-title="12 · Perfil base: seis argumentos, retornos directos y coste energético" aria-label="Perfil base, dominios y energía">
+  <div class="chapter-meta"><span>Capítulo 12</span><span>12-perfil-base-dominios-y-energia.md</span></div>
+  <div class="chapter-content"><h2 id="cap-perfil-base-dominios-y-energia--12--perfil-base-seis-argumentos-retornos-directos-y-coste-energético">12 · Perfil base: seis argumentos, retornos directos y coste energético</h2>
+<p><strong>Estado:</strong> dirección de diseño revisada y candidato experimental. No hay implementación conforme ni ventaja de rendimiento o energía demostrada.</p>
+<p><strong>Fecha:</strong> 2026-12-06.</p>
+<h3 id="cap-perfil-base-dominios-y-energia--1-prioridad-vigente">1. Prioridad vigente</h3>
+<p>El proyecto fija como dirección conservar <strong>seis posiciones de argumentos</strong> y permitir <strong>dos o tres resultados directos</strong>, evitando transferencias entre bancos y anchuras que el trabajo no justifique. La meta es reducir adaptación, instrucciones y dependencias impuestas por la convención, junto con su coste energético y posibles efectos sobre frecuencia.</p>
+<p>Para hacer verificable esta primera iteración, el caso principal se acota a seis argumentos enteros o punteros ordinarios de 64 bits en x86-64. Las firmas mixtas necesitan una regla adicional sobre cómo se cuenta su presupuesto; no se interpreta esta decisión como aprobación de seis GPR más ocho posiciones FP. Los mapas de ocho posiciones de capítulos anteriores se conservan como controles comparativos, no como presupuesto adoptado para la base SABI64.</p>
+<p>Los resultados escalares se transportarán por su clase: enteros y punteros en GPR, FP escalar en su banco FP/SIMD. La tupla lógica conserva sus campos sin obligación de construir un vector. Los tipos vectoriales reales mantienen su propia clase. El empaquetado de los capítulos <a href="#cap-retornos-empaquetados">10</a> y <a href="#cap-ideas-y-experimentos">11</a> pasa a ser una alternativa secundaria que debe justificar sus conversiones.</p>
+<p>El contrato limita las posiciones y obligaciones de la frontera. No prohíbe al asignador utilizar otros registros disponibles dentro de la función: hacerlo podría provocar derrames artificiales. «No usar todos los registros para argumentos» y «no permitir que el cuerpo use registros libres» son decisiones diferentes.</p>
+<h3 id="cap-perfil-base-dominios-y-energia--2-cuatro-fenómenos-que-no-se-deben-confundir">2. Cuatro fenómenos que no se deben confundir</h3>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Fenómeno</th>
+<th>Qué se observa</th>
+<th>Consecuencia para SABI64</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Transferencia GPR ↔ SIMD</td>
+<td>Instrucciones que trasladan bits, con dependencias y recursos de ejecución</td>
+<td>Evitar que una pareja o terna escalar necesite ida y vuelta entre bancos por su transporte</td>
+</tr>
+<tr>
+<td>Bypass entre dominios de ejecución</td>
+<td>Una dependencia entre unidades internas, incluso usando nombres XMM en ambos extremos</td>
+<td>Modelar por microarquitectura e instrucciones; compartir banco arquitectónico no prueba compartir dominio interno</td>
+</tr>
+<tr>
+<td>Transición AVX ↔ SSE legacy</td>
+<td>Interacción entre codificaciones y estado vectorial superior en procesadores concretos</td>
+<td>Definir codificación y fronteras; conservar resultados y otros valores vivos</td>
+</tr>
+<tr>
+<td>Potencia y frecuencia</td>
+<td>Respuesta a mezcla, intensidad de trabajo, modelo, núcleos activos y condiciones térmicas</td>
+<td>Medir el programa y su entorno, sin deducir frecuencia solo del nombre YMM/ZMM</td>
+</tr>
+</tbody></table>
+</div>
+<p>Intel documenta ejemplos de bypass en §3.5.2.2 del manual de optimización y de transiciones AVX/SSE en §3.11.6. El primero incluye un caso de Intel Core histórico; sus ciclos no se convierten en una penalización universal. Las instrucciones de transporte copian representaciones y no implican necesariamente conversión numérica entero/FP. <a href="#cap-referencias--intel-opt">INTEL-OPT</a>, <a href="#cap-referencias--intel-sdm2">INTEL-SDM2</a></p>
+<p>Una vuelta GPR → SIMD → GPR puede añadir instrucciones aunque el procesador no tenga una penalización adicional que se denomine «domain crossing». Eliminar esa vuelta forzada es un objetivo independiente de asignarle un número fijo de ciclos.</p>
+<h3 id="cap-perfil-base-dominios-y-energia--3-seis-argumentos-y-tres-resultados-reutilizando-posiciones">3. Seis argumentos y tres resultados reutilizando posiciones</h3>
+<p>El candidato H6 permite este reparto de GPR, con <code>RBP</code> apartado inicialmente para el frame:</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Papel</th>
+<th>Ubicaciones candidatas</th>
+<th align="right">Cantidad disjunta</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Argumentos enteros/punteros, volátiles</td>
+<td><code>R8–R13</code></td>
+<td align="right">6</td>
+</tr>
+<tr>
+<td>Temporales volátiles adicionales</td>
+<td><code>RAX, RCX, RDX</code></td>
+<td align="right">3</td>
+</tr>
+<tr>
+<td>Preservados ordinarios</td>
+<td><code>RBX, RSI, RDI, R14, R15</code></td>
+<td align="right">5</td>
+</tr>
+<tr>
+<td>Pila y marco</td>
+<td><code>RSP, RBP</code></td>
+<td align="right">2</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td align="right"><strong>16</strong></td>
+</tr>
+<tr>
+<td>Resultados enteros</td>
+<td><code>R8, R9, R10</code></td>
+<td align="right"><strong>Reutilizan tres de los seis anteriores</strong></td>
+</tr>
+</tbody></table>
+</div>
+<p>La última fila no aumenta la suma. Argumentos y resultados ocupan esas posiciones en distintos momentos de la frontera; el asignador deberá resolver cualquier solapamiento de vidas dentro del cuerpo.</p>
+<p>Mantener seis argumentos es la dirección aceptada. La identidad exacta de los registros, la política de frame y el equilibrio de preservación siguen siendo candidatos sujetos a medición. En H6, por ejemplo, <code>RSI/RDI</code> son preservados: una función que los modifique debe pagar la conservación correspondiente. El mapa alto no tiene una superioridad asumida. Véase <a href="#cap-diseno-de-convencion">04 · Diseño</a>.</p>
+<p>Tres resultados GPR son representables sin empaquetado. El código oficial de LLVM describe <code>i64</code> retornados mediante <code>RAX/RDX/RCX</code> en <code>RetCC_X86Common</code> para casos que no siguen una ABI externa; <code>swiftcc</code> también documenta registros adicionales. Esto es un precedente de backend, no una afirmación de que Gram ya lo implemente o de que la ABI C de System V devuelva así una terna ordinaria. <a href="#cap-referencias--llvm-x86-cc">LLVM-X86-CC</a>, <a href="#cap-referencias--llvm-langref">LLVM-LANGREF</a></p>
+<h4 id="cap-perfil-base-dominios-y-energia--ejemplo-conceptual-de-tres-resultados">Ejemplo conceptual de tres resultados</h4>
+<p>Para la firma candidata <code>combinar(a, b, c, d, e, f) -&gt; (a + d, b + e, c xor f)</code>, con entradas <code>u64</code> y sumas módulo <code>2^64</code>, las ubicaciones de argumentos permiten escribir directamente los resultados:</p>
+<pre><code class="language-asm">; Sintaxis Intel; contrato candidato SABI64, no ABI C de System V.
+; a,b,c,d,e,f entran en R8,R9,R10,R11,R12,R13.
+add r8, r11
+add r9, r12
+xor r10, r13
+ret
+</code></pre>
+<p>Es una ilustración de asignación, no salida medida del compilador. Las tres instrucciones calculan los resultados; el contrato no exige instrucciones adicionales para construir un contenedor de tupla. Otros cuerpos pueden necesitar movimientos, preservación o spills. El compilador deberá representar la llamada y sus resultados con estas ubicaciones y máscaras; cambiar solo el tipo fuente no implementa una nueva convención.</p>
+<h3 id="cap-perfil-base-dominios-y-energia--4-clasificación-pequeña-y-determinista">4. Clasificación pequeña y determinista</h3>
+<p>Para el primer subconjunto de resultados se proponen componentes <code>u64/i64</code>, punteros ordinarios admitidos por el perfil y <code>f64</code>. El máximo es <strong>tres componentes en total</strong>, no tres por cada banco.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Resultado lógico</th>
+<th>Ubicaciones candidatas</th>
+<th>Representación requerida</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>u64</code></td>
+<td><code>R8</code></td>
+<td>Escalar de 64 bits</td>
+</tr>
+<tr>
+<td><code>(u64, u64)</code></td>
+<td><code>R8, R9</code></td>
+<td>Dos escalares</td>
+</tr>
+<tr>
+<td><code>(u64, u64, u64)</code></td>
+<td><code>R8, R9, R10</code></td>
+<td>Tres escalares</td>
+</tr>
+<tr>
+<td><code>f64</code></td>
+<td>Parte escalar de <code>XMM8</code></td>
+<td>FP de 64 bits</td>
+</tr>
+<tr>
+<td><code>(f64, f64, f64)</code></td>
+<td>Partes escalares de <code>XMM8–XMM10</code></td>
+<td>Tres escalares FP; no exige YMM</td>
+</tr>
+<tr>
+<td><code>(u64, f64, u64)</code></td>
+<td><code>R8, XMM8, R9</code></td>
+<td>Dos campos enteros y uno FP</td>
+</tr>
+<tr>
+<td><code>(f64, u64, f64)</code></td>
+<td><code>XMM8, R8, XMM9</code></td>
+<td>Dos campos FP y uno entero</td>
+</tr>
+</tbody></table>
+</div>
+<p>La regla propuesta recorre campos en orden lógico y asigna la siguiente posición de su clase, con contadores separados y un límite total. <code>XMM8–XMM10</code> son ubicaciones candidatas; no se ha cerrado el contrato FP completo. Si se admiten vectores reales de 128 bits, compartirán el contador FP/SIMD para evitar asignar vistas solapadas a campos distintos.</p>
+<p>No se exige ampliar a 256 o 512 bits para devolver esos escalares. Los valores nativamente anchos necesitan un perfil explícito: dividirlos sin estudiar el cálculo también podría introducir conversiones innecesarias. El primer subconjunto no pretende resolver agregados arbitrarios, enteros anchos, variádicos ni todas las reglas de C++.</p>
+<h4 id="cap-perfil-base-dominios-y-energia--volatilidad-uniforme">Volatilidad uniforme</h4>
+<p>La firma define qué ubicaciones contienen resultados válidos; la máscara de llamada define qué estado puede cambiar. Se mantienen separados ambos conceptos. <a href="#cap-referencias--llvm-codegen">LLVM-CODEGEN</a></p>
+<ul>
+<li><code>R8–R13</code> y <code>RAX/RCX/RDX</code> siguen siendo volátiles incluso si la función devuelve un solo campo o <code>void</code>.</li>
+<li>Los registros de resultado que no se usan no necesitan inicializarse ni ponerse a cero.</li>
+<li>Un retorno <code>f64</code> define los bits significativos del escalar; no promete conservar otras partes del registro.</li>
+<li>Devolver enteros no demuestra que el cuerpo haya dejado intactos los registros SIMD.</li>
+</ul>
+<p>Esta política evita introducir guardados, máscaras dinámicas o negociación por llamada para aparentar que las posiciones no usadas son preservadas. La información precisa de un cuerpo interno puede optimizarse después sin cambiar el contrato general.</p>
+<h4 id="cap-perfil-base-dominios-y-energia--casos-fuera-del-subconjunto">Casos fuera del subconjunto</h4>
+<p>Como propuesta de fallback simple, un resultado no admitido o que exceda el presupuesto se devuelve completo mediante almacenamiento del caller. Su puntero consume una posición del presupuesto entero —por ejemplo <code>R8</code>—, dejando cinco para argumentos explícitos. No se añade un séptimo argumento oculto gratuito ni una reserva permanente. Pila, alineación y reglas de aliasing deberán cerrarse antes de implementar este fallback.</p>
+<p>Para los dos o tres componentes admitidos, la ABI no exige un buffer intermedio. El programa aún puede necesitar memoria por sus propias operaciones o por presión de registros; no se promete ausencia de spills.</p>
+<h3 id="cap-perfil-base-dominios-y-energia--5-registros-altos-y-ancho-son-decisiones-independientes">5. Registros altos y ancho son decisiones independientes</h3>
+<p>La preferencia por <code>R8–R15</code> y <code>XMM8–XMM15</code> utiliza posiciones altas del banco base. No obliga a ejecutar operaciones vectoriales de 256/512 bits. Acceder a entradas vectoriales <code>16–31</code> pertenece a perfiles de extensiones distintos y no forma parte de ese presupuesto base. <a href="#cap-referencias--intel-sdm1">INTEL-SDM1</a>, <a href="#cap-referencias--intel-sdm2">INTEL-SDM2</a></p>
+<p>Se compararán retornos altos <code>R8/R9/R10</code> con un control <code>RAX/RDX/RCX</code>, manteniendo seis argumentos, las mismas máscaras y el mismo código fuente. El primer mapa puede favorecer reenvío a argumentos; el segundo puede favorecer operaciones que producen resultados en posiciones fijadas, como división. Un movimiento dentro de GPR puede ser un coste aunque no cruce a SIMD.</p>
+<p>Un perfil de 128 bits puede emplear codificación SSE legacy o VEX. Si AVX está disponible, VEX de 128 bits no implica operar sobre 256 bits. La selección y las transiciones deben declararse aparte de la anchura. <a href="#cap-referencias--intel-opt">INTEL-OPT</a></p>
+<p><code>VZEROUPPER</code> no es una restauración universal de rendimiento o frecuencia. Su efecto arquitectónico incluye destruir las partes superiores de entradas 0–15: no puede colocarse después de construir un resultado ancho que deba sobrevivir. Tampoco elimina instrucciones de transferencia GPR↔SIMD. <a href="#cap-referencias--intel-sdm2">INTEL-SDM2</a></p>
+<h3 id="cap-perfil-base-dominios-y-energia--6-frecuencia-y-energía-criterio-por-carga-y-procesador">6. Frecuencia y energía: criterio por carga y procesador</h3>
+<p>La documentación PMU de Skylake-X distingue AVX128 y AVX256 de baja corriente en L0; AVX256 de alta corriente y AVX512 de baja corriente en L1; y AVX512 de alta corriente en L2. Esa clasificación es específica del procesador y no establece una caída fija de MHz para cada instrucción. <a href="#cap-referencias--intel-skx-pmu">INTEL-SKX-PMU</a></p>
+<p>La guía de Intel sobre procesamiento de paquetes documenta diferencias entre generaciones de Xeon, tipos de instrucciones y cantidad de núcleos activos. También distingue AVX-512VL de la anchura efectiva: existen formas de 128 y 256 bits dentro de esa familia. Por tanto, «usa YMM» o «usa AVX-512» no basta para predecir frecuencia o energía. <a href="#cap-referencias--intel-avx512-power">INTEL-AVX512-POWER</a></p>
+<p>La decisión de proyecto es más acotada: <strong>la ABI base no exigirá anchuras de 256/512 bits para transportar resultados escalares pequeños</strong>. Una extensión ancha deberá justificar su coste total en una carga y máquina identificadas. Esto no garantiza que el cuerpo o una biblioteca externa carezcan de instrucciones anchas; la política de generación y sus fronteras también se comprobarán.</p>
+<p>Potencia media, energía y tiempo se medirán por separado. La relación <code>energía = potencia media × duración</code> permite que una variante consuma más vatios y menos julios si termina suficientemente antes; la frecuencia aislada tampoco es una medida de rendimiento útil.</p>
+<h3 id="cap-perfil-base-dominios-y-energia--7-experimentos-y-aceptación">7. Experimentos y aceptación</h3>
+<p>La comparación principal será retorno directo frente a variantes empaquetadas, con seis posiciones enteras constantes, igual semántica y el mismo perfil ISA permitido. Se estudiarán valores ya disponibles en el banco de destino, resultados en otros registros, operandos fijados, reenvío, consumidores parciales y alta presión. Las fronteras externas se medirán con sus adaptadores.</p>
+<div class="table-wrap" role="region" aria-label="Tabla; desplázala horizontalmente si es necesario" tabindex="0"><table>
+<thead>
+<tr>
+<th>Estudio</th>
+<th>Evidencia buscada</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Pareja y terna escalar</td>
+<td>Movimientos entre registros, copias entre bancos, spills y tiempo total</td>
+</tr>
+<tr>
+<td>Resultado mixto</td>
+<td>Ausencia de conversiones impuestas solo por representar la tupla</td>
+</tr>
+<tr>
+<td>Ráfaga vectorial seguida de fase escalar</td>
+<td>Efectos posteriores a la ráfaga, cuando existan en el hardware</td>
+</tr>
+<tr>
+<td>Cálculo vectorial sostenido</td>
+<td>Rendimiento y energía cuando la representación ancha es natural</td>
+</tr>
+<tr>
+<td>Presión de ambos bancos</td>
+<td>Si evitar packing provoca o evita otros costes de asignación</td>
+</tr>
+</tbody></table>
+</div>
+<p>La energía por trabajo se calculará como <code>delta_energia / unidades_de_trabajo</code>, indicando el dominio leído. En Linux, powercap/RAPL expone energía acumulada y rango del contador; una lectura de paquete no es automáticamente energía de un proceso. Se registrarán desbordamientos, resolución, actividad ajena y lotes suficientes. <a href="#cap-referencias--linux-powercap">LINUX-POWERCAP</a></p>
+<p>Para frecuencia se distinguirá la media durante actividad, como <code>Bzy_MHz</code>, de medias que incluyen inactividad. <code>turbostat</code> advierte sobre lecturas no atómicas e intervalos demasiado cortos. El TSC invariante no se usará como si siguiera la frecuencia instantánea del núcleo. <a href="#cap-referencias--linux-turbostat">LINUX-TURBOSTAT</a></p>
+<p>La plantilla de metadatos incorpora fuentes de medición, dominios, límites de potencia, política de frecuencia y escenarios de ráfaga. No se fija un porcentaje arbitrario de ganancia: antes de medir se declararán objetivos de tiempo, energía y regresión admitida. Una variante no se adoptará por usar menos nombres de registro o por mejorar una métrica aislada.</p>
+<p>Esta revisión cambia la prioridad de investigación, no borra los antecedentes: retornos directos como referencia principal; SIMD nativo cuando el tipo y las operaciones lo requieren; empaquetado y anchuras mayores como alternativas que deben demostrar su utilidad.</p>
+</div>
+  <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
+</article>
 <article class="chapter" id="cap-ejemplos-retornos" data-chapter data-title="Inspección reproducible de retornos empaquetados" aria-label="Ejemplos de ensamblador">
   <div class="chapter-meta"><span>Capítulo E</span><span>ejemplos/retornos-empaquetados/README.md</span></div>
   <div class="chapter-content"><h2 id="cap-ejemplos-retornos--inspección-reproducible-de-retornos-empaquetados">Inspección reproducible de retornos empaquetados</h2>
@@ -2602,7 +2975,7 @@ segundo_del_par:
 <p><strong>Estado:</strong> base documental de investigación. <strong>Fecha de consulta de las fuentes:</strong> 2026-12-06.</p>
 <p>Este catálogo reúne documentación primaria de arquitectura, convenciones, plataformas, compiladores y medición utilizada por la investigación. <strong>No constituye una revisión bibliográfica completa ni demuestra la novedad o superioridad de SABI64.</strong> Las hipótesis del proyecto requieren experimentos independientes de lo que especifican estos documentos.</p>
 <p>Los identificadores de los encabezados corresponden a las citas de los capítulos y a las claves de <a href="../referencias/fuentes.bib">fuentes.bib</a>. Las secciones indicadas acotan el material relevante; no sustituyen la lectura de sus condiciones y excepciones.</p>
-<p>Los documentos con número de edición se identifican por esa edición. Las URLs que contienen <code>main</code>, <code>master</code> o <code>latest</code>, y las páginas mantenidas de LLVM, Arm, GCC, Rust, Apple y Microsoft, son referencias vivas. Los artículos técnicos web tampoco se tratan aquí como instantáneas inmutables. Una fecha de consulta no convierte su contenido en una revisión inmutable. Antes de una campaña reproducible deberán fijarse commits, versiones o copias identificadas mediante hash, según corresponda. El parámetro <code>view=msvc-170</code> tampoco identifica una instantánea inmutable.</p>
+<p>Los documentos con número de edición se identifican por esa edición. Las URLs que contienen <code>main</code>, <code>master</code> o <code>latest</code>, y las páginas mantenidas de Intel, Linux, LLVM, Arm, GCC, Rust, Apple y Microsoft, son referencias vivas. Los artículos técnicos web tampoco se tratan aquí como instantáneas inmutables. Una fecha de consulta no convierte su contenido en una revisión inmutable. Antes de una campaña reproducible deberán fijarse commits, versiones o copias identificadas mediante hash, según corresponda. El parámetro <code>view=msvc-170</code> tampoco identifica una instantánea inmutable.</p>
 <h3 id="cap-referencias--intel-sdm1">INTEL-SDM1</h3>
 <p><strong>Autor corporativo:</strong> Intel Corporation. <strong>Título:</strong> <em>Intel 64 and IA-32 Architectures Software Developer&#39;s Manual, Volume 1: Basic Architecture</em>. <strong>Edición verificada:</strong> 253665-093US, septiembre de 2026. <strong>Consulta:</strong> 2026-12-06.</p>
 <p><strong>Secciones pertinentes:</strong> §3.4, especialmente §3.4.1.1 sobre registros generales de 64 bits; capítulo 6 sobre llamadas y pila; §15.6.1.1 sobre máscaras. <strong>URL:</strong> <a href="https://cdrdv2-public.intel.com/929351/253665-093-sdm-vol-1.pdf" rel="noopener noreferrer">PDF oficial del volumen 1</a>.</p>
@@ -2716,12 +3089,36 @@ segundo_del_par:
 <p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>Stack maps and patch points in LLVM</em>. <strong>Versión:</strong> documentación web mantenida de interfaces experimentales; release y commit no fijados. <strong>Consulta:</strong> 2026-12-06.</p>
 <p><strong>Secciones pertinentes:</strong> <em>Definitions</em>, intrínsecos de stack maps y patch points, <em>Stack Map Format</em>, live-outs y <em>Stack Map Usage</em>. <strong>URL:</strong> <a href="https://llvm.org/docs/StackMaps.html" rel="noopener noreferrer">documentación oficial de stack maps</a>.</p>
 <p><strong>Aporta:</strong> descripción de ubicaciones de valores vivos y responsabilidades del runtime al reconstruir estado. <strong>No demuestra:</strong> soporte automático de cualquier campo de una tupla empaquetada; el formato de live-outs omite información específica de subregistros y requiere interpretación conservadora. La documentación tampoco promete compatibilidad de estas interfaces experimentales entre releases.</p>
+<h3 id="cap-referencias--intel-opt">INTEL-OPT</h3>
+<p><strong>Autor corporativo:</strong> Intel Corporation. <strong>Título:</strong> <em>Intel 64 and IA-32 Architectures Optimization Reference Manual, Volume 1</em>. <strong>Edición consultada:</strong> revisión 050, documento 248966. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> §3.5.2.2, bypass entre dominios de ejecución, incluido el ejemplo histórico de Intel Core con <code>ADDPS</code>, <code>PAND</code> y <code>ADDPS</code>; §3.11.6 y sus apartados, transiciones entre AVX y SSE legacy en Golden Cove/Sapphire Rapids. <strong>URL:</strong> <a href="https://cdrdv2-public.intel.com/821612/248966-Optimization-Reference-Manual-V1-050.pdf" rel="noopener noreferrer">PDF oficial del manual de optimización, volumen 1, revisión 050</a>.</p>
+<p><strong>Aporta:</strong> ejemplos concretos para distinguir bypass entre unidades de ejecución, transporte entre bancos arquitectónicos y transiciones de estado/codificación. <strong>No demuestra:</strong> una penalización universal de cruce de dominio. Las cifras de ciclos y las secuencias de ejemplo pertenecen a las microarquitecturas y condiciones descritas; no son constantes aplicables a toda CPU ni a cada llamada de SABI64. Esta entrada identifica la revisión consultada, no afirma que sea la más reciente.</p>
+<h3 id="cap-referencias--intel-avx512-power">INTEL-AVX512-POWER</h3>
+<p><strong>Autor corporativo:</strong> Intel Corporation. <strong>Título:</strong> <em>Intel AVX-512 — Instruction Set for Packet Processing Technology Guide</em>. <strong>Edición verificada:</strong> documento 633930, revisión 003, febrero de 2022. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> §3.3, formas de 128/256 bits mediante AVX-512VL; §§4.2–4.3 y tabla 7, mezcla de instrucciones, categorías de potencia, frecuencia y transiciones en las generaciones de Xeon Scalable estudiadas. <strong>URL:</strong> <a href="https://cdrdv2-public.intel.com/633930/IntelAVX-512_InstructionSetForPacketProcessing_TechGuide_633930v3.pdf" rel="noopener noreferrer">guía técnica oficial, revisión 003</a>.</p>
+<p><strong>Aporta:</strong> evidencia de que el coste depende del tipo, ancho y densidad de instrucciones, de la generación/SKU y de los núcleos activos; documenta diferencias entre generaciones. <strong>No demuestra:</strong> que toda instrucción de 256/512 bits reduzca la frecuencia, que AVX-512 implique siempre operaciones de 512 bits ni que sus cifras de transición sean universales. Tampoco sustituye una medición de energía por trabajo para SABI64.</p>
+<h3 id="cap-referencias--intel-skx-pmu">INTEL-SKX-PMU</h3>
+<p><strong>Autor corporativo:</strong> Intel Corporation. <strong>Título:</strong> <em>PerfMon Events Documentation — Skylake-X Core Events</em>. <strong>Versión:</strong> catálogo web mantenido a partir de <code>intel/perfmon</code>; revisión inmutable no fijada. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> <code>CORE_POWER.LVL0_TURBO_LICENSE</code>, <code>CORE_POWER.LVL1_TURBO_LICENSE</code>, <code>CORE_POWER.LVL2_TURBO_LICENSE</code> y <code>CORE_POWER.THROTTLE</code>. <strong>URL:</strong> <a href="https://perfmon-events.intel.com/platforms/skylakex/core-events/core/" rel="noopener noreferrer">eventos oficiales de núcleo para Skylake-X</a>.</p>
+<p><strong>Aporta:</strong> la clasificación de Skylake-X que incluye AVX de 128 bits y AVX de 256 bits de baja corriente en L0, AVX de 256 bits de alta corriente y AVX de 512 bits de baja corriente en L1, y AVX de 512 bits de alta corriente en L2; también describe un evento de espera de una solicitud de nivel de potencia. <strong>No demuestra:</strong> la misma clasificación o disponibilidad de eventos en otras CPUs, una caída fija de MHz por instrucción ni que el nombre YMM/ZMM determine por sí solo la frecuencia observada.</p>
+<h3 id="cap-referencias--linux-powercap">LINUX-POWERCAP</h3>
+<p><strong>Autor corporativo:</strong> proyecto Linux y colaboradores del kernel. <strong>Título:</strong> <em>Power Capping Framework</em>. <strong>Versión:</strong> documentación web mantenida; revisión del kernel no fijada. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> jerarquía de zonas y subzonas, interfaz <code>intel-rapl</code>, atributos <code>energy_uj</code> y <code>max_energy_range_uj</code> y ausencia de un atributo de potencia instantánea <code>power_uw</code> en RAPL. <strong>URL:</strong> <a href="https://docs.kernel.org/power/powercap/powercap.html" rel="noopener noreferrer">documentación oficial del framework powercap</a>.</p>
+<p><strong>Aporta:</strong> unidades y dominios de los contadores para estimar energía por trabajo y potencia media a partir de diferencias, tratando el desbordamiento del contador. <strong>No demuestra:</strong> energía exclusiva de un proceso, disponibilidad idéntica de dominios en todas las máquinas ni resolución suficiente para medir una llamada aislada. El dominio observado y la duración de la medición deben acompañar los resultados.</p>
+<h3 id="cap-referencias--linux-turbostat">LINUX-TURBOSTAT</h3>
+<p><strong>Autor corporativo:</strong> proyecto Linux y colaboradores del kernel. <strong>Título:</strong> <em>turbostat(8)</em>. <strong>Versión:</strong> fuente en <code>master</code>; commit y versión de la herramienta no fijados. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> definiciones de <code>Bzy_MHz</code>, <code>Avg_MHz</code>, <code>PkgWatt</code> y contadores APERF/MPERF/TSC; advertencias sobre lecturas no atómicas e intervalos extremadamente cortos. <strong>URL:</strong> <a href="https://github.com/torvalds/linux/blob/master/tools/power/x86/turbostat/turbostat.8" rel="noopener noreferrer">manual fuente oficial de turbostat</a>.</p>
+<p><strong>Aporta:</strong> criterios para separar frecuencia media durante actividad, promedio sobre el intervalo y potencia de paquete. <strong>No demuestra:</strong> frecuencia instantánea durante cada llamada, atribución exclusiva al proceso ni que el TSC invariante siga los cambios de frecuencia del núcleo. La disponibilidad de columnas depende de las capacidades del sistema.</p>
+<h3 id="cap-referencias--llvm-x86-cc">LLVM-X86-CC</h3>
+<p><strong>Autor corporativo:</strong> LLVM Project. <strong>Título:</strong> <em>X86CallingConv.td — X86 Calling Conventions</em>. <strong>Versión:</strong> fuente en <code>main</code>; commit y release de LLVM no fijados. <strong>Consulta:</strong> 2026-12-06.</p>
+<p><strong>Secciones pertinentes:</strong> <code>RetCC_X86Common</code>, cuya regla para <code>i64</code> enumera <code>RAX</code>, <code>RDX</code> y <code>RCX</code> y cuyo comentario permite más de dos resultados enteros para código que no requiere conformidad con la ABI externa; <code>RetCC_X86_64_Swift</code>, que define registros adicionales de retorno para esa convención. <strong>URL:</strong> <a href="https://github.com/llvm/llvm-project/blob/main/llvm/lib/Target/X86/X86CallingConv.td" rel="noopener noreferrer">fuente oficial de las convenciones x86 de LLVM</a>.</p>
+<p><strong>Aporta:</strong> precedentes de lowering de retornos múltiples en GPR, incluidos contratos específicos como Swift. <strong>No demuestra:</strong> que tres resultados GPR formen parte del contrato System V de C, que cualquier frontend exponga directamente esas reglas ni que SABI64 ya esté implementada. La existencia de una regla interna no sustituye la definición completa de clasificación, preservación, llamadas y fronteras de la ABI propuesta.</p>
 </div>
   <a class="back-to-top" href="#contenido">Volver al comienzo <span aria-hidden="true">↑</span></a>
 </article></div>
       <footer class="document-footer">
         <p><strong>SABI64</strong> · Borrador de investigación · Sin benchmarks ejecutados</p>
-        <p>Edición HTML derivada de los documentos Markdown. Huella de las fuentes: <code>e83d59b2315e9fc2</code>.</p>
+        <p>Edición HTML derivada de los documentos Markdown. Huella de las fuentes: <code>26d9c2a9f832b4a2</code>.</p>
         <a href="#contenido">Volver al comienzo ↑</a>
       </footer>
     </main>

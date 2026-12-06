@@ -278,3 +278,64 @@
   urldate = {2026-12-06},
   note = {Documentación web mantenida de interfaces experimentales; release y commit no fijados. Definiciones, intrínsecos, formato, live-outs y uso por el runtime. La información de subregistros requiere interpretación conservadora; no se garantiza soporte automático de cualquier tupla ni compatibilidad entre releases.}
 }
+
+@manual{INTEL-OPT,
+  author = {{Intel Corporation}},
+  organization = {Intel Corporation},
+  title = {{Intel 64 and IA-32 Architectures Optimization Reference Manual, Volume 1}},
+  edition = {050},
+  number = {248966},
+  url = {https://cdrdv2-public.intel.com/821612/248966-Optimization-Reference-Manual-V1-050.pdf},
+  urldate = {2026-12-06},
+  note = {Revisión consultada 050; no se afirma que sea la más reciente. Sección 3.5.2.2: bypass entre dominios, incluido un ejemplo histórico de Intel Core. Sección 3.11.6: transiciones AVX y SSE legacy en Golden Cove/Sapphire Rapids. Los ciclos y secuencias descritos dependen de microarquitectura y condiciones; no son constantes universales de cruce de dominio ni costes de cada llamada de SABI64.}
+}
+
+@manual{INTEL-AVX512-POWER,
+  author = {{Intel Corporation}},
+  organization = {Intel Corporation},
+  title = {{Intel AVX-512: Instruction Set for Packet Processing Technology Guide}},
+  edition = {003},
+  number = {633930},
+  year = {2022},
+  month = feb,
+  url = {https://cdrdv2-public.intel.com/633930/IntelAVX-512_InstructionSetForPacketProcessing_TechGuide_633930v3.pdf},
+  urldate = {2026-12-06},
+  note = {Revisión 003, febrero de 2022. Sección 3.3: AVX-512VL de 128/256 bits. Secciones 4.2 y 4.3 y tabla 7: mezcla, categorías de potencia, frecuencia y transiciones en las generaciones de Xeon Scalable estudiadas. No demuestra que todo uso de 256/512 bits reduzca frecuencia ni que las cifras sean universales; la energía por trabajo de SABI64 requiere medición.}
+}
+
+@manual{INTEL-SKX-PMU,
+  author = {{Intel Corporation}},
+  organization = {Intel Corporation},
+  title = {{PerfMon Events Documentation: Skylake-X Core Events}},
+  url = {https://perfmon-events.intel.com/platforms/skylakex/core-events/core/},
+  urldate = {2026-12-06},
+  note = {Catálogo vivo generado a partir de intel/perfmon; revisión inmutable no fijada. Eventos CORE\_POWER.LVL0\_TURBO\_LICENSE, LVL1\_TURBO\_LICENSE, LVL2\_TURBO\_LICENSE y THROTTLE. L0 incluye AVX128 y AVX256 de baja corriente; L1, AVX256 de alta corriente y AVX512 de baja corriente; L2, AVX512 de alta corriente. Clasificación específica de Skylake-X, no caída fija de MHz ni garantía de eventos equivalentes en otras CPUs.}
+}
+
+@manual{LINUX-POWERCAP,
+  author = {{Linux kernel project and contributors}},
+  organization = {Linux kernel project},
+  title = {{Power Capping Framework}},
+  url = {https://docs.kernel.org/power/powercap/powercap.html},
+  urldate = {2026-12-06},
+  note = {Documentación web mantenida; revisión del kernel no fijada. Zonas y subzonas, intel-rapl, energy\_uj, max\_energy\_range\_uj y ausencia de potencia instantánea power\_uw en RAPL. Describe unidades y dominios para diferencias de energía, con tratamiento del desbordamiento. No atribuye la energía del paquete exclusivamente a un proceso ni garantiza resolución para una llamada aislada.}
+}
+
+@manual{LINUX-TURBOSTAT,
+  author = {{Linux kernel project and contributors}},
+  organization = {Linux kernel project},
+  title = {{turbostat(8)}},
+  url = {https://github.com/torvalds/linux/blob/master/tools/power/x86/turbostat/turbostat.8},
+  urldate = {2026-12-06},
+  note = {Fuente viva en master; commit y versión de la herramienta no fijados. Bzy\_MHz, Avg\_MHz, PkgWatt, APERF/MPERF/TSC y limitaciones de lecturas no atómicas e intervalos cortos. Distingue frecuencia durante actividad y promedios de intervalo; no mide la frecuencia instantánea de cada llamada ni atribuye toda potencia al proceso. Columnas disponibles según capacidades del sistema.}
+}
+
+@misc{LLVM-X86-CC,
+  author = {{LLVM Project}},
+  organization = {LLVM Project},
+  title = {{X86CallingConv.td: X86 Calling Conventions}},
+  howpublished = {Código fuente oficial de LLVM},
+  url = {https://github.com/llvm/llvm-project/blob/main/llvm/lib/Target/X86/X86CallingConv.td},
+  urldate = {2026-12-06},
+  note = {Fuente viva en main; commit y release no fijados. RetCC\_X86Common enumera RAX, RDX y RCX para i64 y permite más de dos enteros para código sin exigencia de conformidad con la ABI externa. RetCC\_X86\_64\_Swift ofrece otro precedente de retornos múltiples. No demuestra que tres resultados GPR sean el contrato System V de C, que cualquier frontend exponga esas reglas ni que SABI64 esté implementada.}
+}

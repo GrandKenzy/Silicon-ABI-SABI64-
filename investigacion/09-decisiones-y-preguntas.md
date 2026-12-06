@@ -20,11 +20,20 @@
 | D008 | Mantener Markdown como fuente y generar HTML | Aceptada | Reduce divergencias editoriales y permite lectura offline |
 | D009 | Publicar datos negativos y protocolos reproducibles | Aceptada | Una refutación es un resultado válido |
 | D010 | Tratar APX, AVX-512, AVX10 y SVE como capacidades de perfiles explícitos | Aceptada | No asumir extensiones o estado habilitado sin verificarlos |
-| D011 | Investigar tuplas empaquetadas separando tipo lógico, transporte y memoria | Aceptada como objeto de estudio | Dos campos de 64 bits caben en 128; tres requieren más capacidad, sin cambiar por ello el tamaño lógico |
+| D011 | Investigar tuplas empaquetadas separando tipo lógico, transporte y memoria | Estudio secundario; prioridad revisada el 2026-12-06 | Se conserva la investigación; el retorno natural por clase pasa a ser la referencia para evitar transferencias y anchuras impuestas por el transporte |
 | D012 | Permitir conservar, proyectar o dividir el paquete dentro de una función | Criterio de investigación | Evita prolongar innecesariamente la vida conjunta de sus campos |
 | D013 | Mantener el contrato público determinista y especializar variantes internas de forma explícita | Aceptada como requisito | Caller y callee deben acordar ubicación y representación |
 | D014 | Identificar la compilación de ejemplos como observación estática | Aceptada | Ensamblador generado no equivale a ejecución conforme ni a mejora medida |
 | D015 | Reconocer precedentes de retornos vectoriales y optimización interprocedimental | Aceptada | La aportación debe precisarse frente a técnicas existentes |
+| D016 | Conservar seis posiciones de argumentos | Dirección aceptada el 2026-12-06 | Primer subconjunto: hasta seis `u64/i64` o punteros ordinarios de 64 bits; el presupuesto de argumentos mixtos sigue pendiente |
+| D017 | Priorizar hasta tres resultados totales en sus bancos naturales | Dirección aceptada; ubicaciones candidatas | Enteros/punteros en GPR y FP escalar en FP/SIMD, con contadores por clase y un límite total; sin empaquetado obligatorio |
+| D018 | No exigir 256/512 bits para los resultados escalares pequeños de la base | Dirección aceptada | Las anchuras mayores deben justificarse por tipos, operaciones y coste total, no por reducir el número de nombres de registro |
+| D019 | Separar transferencia entre bancos, bypass de ejecución, transición AVX/SSE y potencia/frecuencia | Criterio de investigación | Sus mecanismos y condiciones difieren; no existe una penalización única que pueda asignarse a todos |
+| D020 | Medir conjuntamente tiempo y energía por trabajo; explicar la frecuencia por procesador y carga | Criterio de evaluación | Menos instrucciones, vatios o MHz aislados no determinan el coste total |
+| D021 | Mantener uniformes las máscaras de clobber por perfil | Requisito del candidato | El número o clase de resultados válidos no convierte posiciones volátiles sin resultado en registros preservados |
+| D022 | Contabilizar el puntero de retorno indirecto dentro de las seis posiciones enteras | Fallback candidato; detalles pendientes | Evita añadir un séptimo argumento oculto o reservar permanentemente otro registro |
+
+Las entradas D016–D022 se incorporan en esta revisión del 2026-12-06 y se desarrollan en el [capítulo 12](12-perfil-base-dominios-y-energia.md). Se reconsiderarán mediante los criterios preregistrados de tiempo, energía y regresión de la [metodología](07-metodologia-experimental.md). Las identidades de registros y los contratos aún incompletos no quedan fijados por estas decisiones de prioridad.
 
 ## 2. Rectificaciones y precisiones de diseño
 
@@ -40,8 +49,15 @@
 | Una tupla de tres campos usa siempre tres registros de retorno en System V | Precisado: el agregado ordinario de tres u64 se devuelve por memoria; tres GPR serían una variante propia |
 | Un registro ancho implica menor coste que varios escalares | Reemplazado por una comparación que incluye empaquetado, extracción, vida de campos y presión por banco |
 | Tres campos de 64 bits caben en un registro NEON | Corregido: necesitan 192 bits; NEON ofrece 128 por entrada, por lo que hace falta otro reparto o un perfil SVE suficiente |
+| Los mapas con ocho posiciones GPR/SIMD definen el presupuesto de la base | Rectificado: se conservan como controles; la dirección actual es seis posiciones, con primer subconjunto entero/puntero y conteo mixto pendiente |
+| Empaquetar toda tupla pequeña es la opción predeterminada | No adoptado: el retorno directo por clase es la referencia principal; D011 y los capítulos 10–11 permanecen como estudio secundario |
+| Cada uso de YMM/ZMM produce una reducción de frecuencia universal | Rechazado: modelo, instrucciones, intensidad, núcleos activos y condiciones de ejecución determinan la respuesta; deben medirse tiempo y energía por trabajo |
+| «Domain crossing» identifica una sola penalización fija | Precisado: separar transporte entre bancos, bypass interno, transiciones AVX/SSE y potencia/frecuencia |
+| Una posición de retorno sin resultado válido queda preservada | Rechazado en el candidato: la firma define resultados y la máscara de llamada define clobbers; no se exige inicializar posiciones no utilizadas |
 
 El mapa H6 se añade para comparar cantidades constantes. La cuenta `6 + 5 + 5 + 2 = 18` explica por qué no es posible conservar simultáneamente todas las ventajas pretendidas en dieciséis GPR [04 · Diseño](04-diseno-de-convencion.md).
+
+La rectificación sobre frecuencia se apoya en los modelos y condiciones de [INTEL-SKX-PMU](referencias/README.md#intel-skx-pmu) e [INTEL-AVX512-POWER](referencias/README.md#intel-avx512-power); los ejemplos de bypass y transición se distinguen en [INTEL-OPT](referencias/README.md#intel-opt). Ninguna de estas fuentes aporta por sí sola mediciones de SABI64.
 
 ## 3. Preguntas que bloquean una especificación completa
 
@@ -58,11 +74,19 @@ El mapa H6 se añade para comparar cantidades constantes. La cuenta `6 + 5 + 5 +
 | Q009 | ¿Qué garantías de unwind y excepciones son obligatorias? | Necesidades del runtime y soporte del formato de objetos |
 | Q010 | ¿Compensa una convención específica frente a especialización interna? | Comparación con mismo compilador, optimizaciones y LTO |
 | Q011 | ¿Qué novedad permanece tras revisar antecedentes? | Revisión bibliográfica sistemática |
-| Q012 | ¿Qué tuplas se transportarán en SIMD y con qué orden de campos? | Clasificación por firma/perfil y experimentos R1–R5 |
+| Q012 | ¿Qué tuplas justificarían una variante empaquetada en SIMD y con qué orden de campos? | Clasificación por firma/perfil y experimentos secundarios R1–R5 |
 | Q013 | ¿Cómo se describen padding y referencias dentro del paquete? | Reglas de validez, lowering y metadata del runtime |
 | Q014 | ¿Cuándo extraer un campo o dividir el paquete completo? | Modelo de coste, intervalos de vida y medición por banco |
 | Q015 | ¿Qué campos de uso inmediato justifican un retorno híbrido? | Consumidores con direcciones, control y cálculo vectorial |
 | Q016 | ¿Qué especializaciones compensan su aumento de código? | Comparación con límites de tamaño y selección estática verificable |
+| Q017 | ¿Cómo se cuentan las seis posiciones cuando se admitan argumentos FP, vectoriales o mixtos? | Regla explícita de presupuesto, orden y consumo por clase; no inferir ocho posiciones FP adicionales |
+| Q018 | ¿Qué ubicaciones de retorno convienen frente a resultados fijados por instrucciones y reenvío a otras llamadas? | Comparar `R8/R9/R10` con `RAX/RDX/RCX`, conservando seis posiciones enteras y las mismas máscaras |
+| Q019 | ¿Qué efectos de cada uno de los cuatro fenómenos aparecen en los procesadores objetivo? | Microarquitectura, secuencias, cargas sostenidas y ráfagas seguidas de trabajo escalar identificadas |
+| Q020 | ¿Qué dominio energético, resolución y frecuencia observada permiten distinguir las variantes? | Validar contadores, rangos, intervalos, lotes y actividad ajena; separar energía de paquete de atribución al proceso |
+| Q021 | ¿Qué compromisos entre tiempo, energía y tamaño serán aceptables? | Objetivos, márgenes prácticos y límites de regresión preregistrados antes de la evaluación confirmatoria |
+| Q022 | ¿Qué bits válidos, reglas FP y tipos vectoriales reales admite el primer contrato de resultados? | Clasificación completa de hasta tres componentes totales, sin contar dos veces vistas solapadas ni convertir candidatos en reglas implícitas |
+
+Q012–Q016 conservan la agenda de empaquetado y especialización como investigación secundaria. Q017–Q022 se añaden el 2026-12-06 para concretar el perfil base y su evaluación; no implican que ya exista evidencia experimental.
 
 ## 4. Cómo registrar una decisión nueva
 

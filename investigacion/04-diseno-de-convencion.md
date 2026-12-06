@@ -8,6 +8,8 @@
 
 Se estudia el coste total de transferir valores y ejecutar los cuerpos de las funciones. El criterio de diseño es aprovechar los registros disponibles, reducir interferencias con operandos implícitos y expresar la preservación necesaria. Aumentar la cantidad de argumentos en registros no es un objetivo del proyecto.
 
+**Prioridad actual:** seis posiciones para el primer subconjunto de argumentos enteros y hasta tres resultados directos en total, clasificados por banco. Se evitarán empaquetado y anchuras de 256/512 bits impuestos únicamente por retornar escalares. El mapa revisado, su alcance y los criterios de energía se describen en [12 · Perfil base](12-perfil-base-dominios-y-energia.md).
+
 Las posiciones de argumentos son obligaciones en una frontera, no ocupaciones permanentes durante toda la función. Un argumento muerto libera su ubicación. Una posición no utilizada puede servir como temporal. Los registros preservados también son utilizables si la implementación devuelve el estado exigido al caller.
 
 ## 2. La cuenta debe cerrar
@@ -56,7 +58,7 @@ La propuesta preliminar de doce GPR para argumentos queda retirada como elecció
 
 ## 4. Separar el experimento vectorial
 
-Para el primer contraste de ubicación en un banco x86 de dieciséis entradas se mantendrán iguales la anchura, el presupuesto de ocho posiciones y la volatilidad:
+La tabla siguiente conserva un diseño de control de ubicación con ocho posiciones vectoriales. **No es el presupuesto adoptado del perfil base.** Su uso exigiría justificar ese contraste y completar la regla de firmas mixtas; no se deducen ocho posiciones adicionales por adoptar SIMD de primera clase. Dentro de este control se mantendrían iguales anchura, cantidad y volatilidad:
 
 | Variante vectorial | Argumentos | Temporales adicionales | Preservados de datos |
 |---|---|---|---|
@@ -70,7 +72,7 @@ En un perfil AVX2, la tercera variante propondría conservar los 256 bits de cad
 
 ## 5. Contraste AArch64
 
-El siguiente candidato preserva el presupuesto de ocho posiciones enteras. Su reparto es experimental y debe compararse con AAPCS64 bajo el mismo entorno [ARM-AAPCS64](referencias/README.md#arm-aapcs64).
+El siguiente candidato conserva ocho posiciones enteras exclusivamente como contraste con AAPCS64. No define el presupuesto del perfil base SABI64 ni modifica la decisión de seis posiciones del primer subconjunto. Su reparto es experimental y debe compararse bajo el mismo entorno [ARM-AAPCS64](referencias/README.md#arm-aapcs64).
 
 | Papel | Candidato AArch64 | Cantidad |
 |---|---|---:|
@@ -89,7 +91,9 @@ Un candidato SIMD usa ocho posiciones altas `V24–V31`, dieciséis temporales `
 
 Reutilizar el comienzo de los bancos de argumentos para resultados es una **propuesta**, no una condición de los primeros experimentos. La comparación inicial de ubicación de argumentos mantendrá las ubicaciones de resultados constantes o las declarará como un factor separado. De otro modo se mezclarían dos transformaciones.
 
-Se añade una línea independiente: transportar dos o tres campos de 64 bits en un registro vectorial de 128 o 256 bits. La elección de representación no se mezclará inicialmente con la ubicación alta. El [capítulo 10](10-retornos-empaquetados.md) distingue capacidad, formación, consumo y representación en memoria; el [capítulo 11](11-ideas-y-agenda-de-experimentos.md) define las hipótesis R1–R5 y alternativas híbridas.
+El candidato principal de retornos enteros reutiliza `R8/R9/R10`, sin añadir reservas al presupuesto H6. El control `RAX/RDX/RCX` permitirá estudiar movimientos dentro del mismo banco con argumentos y preservación constantes. Los resultados mixtos se clasifican por clase y con un máximo total de tres componentes, según [12 · Perfil base](12-perfil-base-dominios-y-energia.md).
+
+El transporte empaquetado en 128/256 bits se conserva como alternativa secundaria, sin mezclar inicialmente representación y ubicación alta. El [capítulo 10](10-retornos-empaquetados.md) distingue capacidad, formación, consumo y memoria; el [capítulo 11](11-ideas-y-agenda-de-experimentos.md) define las hipótesis R1–R5. Esas alternativas no obligan al camino escalar a realizar transferencias GPR↔SIMD.
 
 La clasificación de firmas deberá incluir los valores implícitos:
 

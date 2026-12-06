@@ -10,6 +10,8 @@ En SABI64, SIMD de primera clase significa que los tipos vectoriales tienen una 
 
 También se investigará el transporte SIMD de tuplas cuyo tipo lógico no sea vectorial. Ese caso requiere conservar los tipos de los campos y definir su layout de transporte; no cambia automáticamente su layout en memoria. La propuesta y los ejemplos de código generado están en [10 · Retornos empaquetados](10-retornos-empaquetados.md).
 
+**Prioridad revisada:** ese empaquetado es secundario. El [perfil base](12-perfil-base-dominios-y-energia.md) mantiene los resultados escalares en su banco natural y no exige 256/512 bits para devolver dos o tres campos. Las garantías anchas de la tabla siguiente pertenecen a perfiles experimentales separados; no son obligaciones de toda función SABI64.
+
 Los escalares FP y los vectores compiten por entradas del banco FP/SIMD. Las distintas vistas de una entrada no se cuentan como registros independientes. Los inventarios y sus fuentes se encuentran en [x86-64](02-registros-x86-64.md) y [AArch64](03-registros-aarch64.md).
 
 ## 2. Capacidad, ancho de tipo y ancho preservado

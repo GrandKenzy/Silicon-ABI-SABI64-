@@ -1,5 +1,5 @@
 {
-  "schema_version": "0.1",
+  "schema_version": "0.2",
   "status": "pending",
   "experiment_id": null,
   "preregistered_at": null,
@@ -10,13 +10,22 @@
   "run_kind": null,
   "environment": {
     "cpu_vendor_model": null,
+    "cpu_stepping": null,
+    "core_type": null,
     "microcode": null,
     "architecture": null,
     "enabled_isa_features": [],
     "os_and_kernel": null,
     "affinity": null,
+    "smt_state": null,
+    "active_core_count": null,
     "frequency_policy": null,
+    "turbo_state": null,
+    "energy_performance_preference": null,
+    "power_limits": null,
     "thermal_conditions": null,
+    "virtualization": null,
+    "background_activity_policy": null,
     "vector_length_bits": null
   },
   "toolchain": {
@@ -39,6 +48,8 @@
     "randomization_method": null,
     "pairing_method": null,
     "warmup_policy": null,
+    "measurement_batch_size": null,
+    "vector_burst_and_scalar_phase_policy": null,
     "repetitions": null,
     "included_costs": [],
     "excluded_costs": [],
@@ -53,12 +64,37 @@
   "decision_criteria": {
     "primary_metric": null,
     "practical_relevance": null,
+    "time_objective": null,
+    "energy_per_work_objective": null,
+    "time_regression_limit": null,
+    "energy_regression_limit": null,
     "uncertainty_method": null,
     "acceptance_or_rejection_rule": null
   },
   "performance_counters": {
     "available_events": [],
     "multiplexing_policy": null
+  },
+  "frequency_measurement": {
+    "source": null,
+    "tool_version_or_commit": null,
+    "available_counters": [],
+    "metric_definition": null,
+    "sampling_interval_seconds": null,
+    "measurement_scope": null,
+    "timestamp_source": null
+  },
+  "energy_measurement": {
+    "source": null,
+    "tool_version_or_commit": null,
+    "domain": null,
+    "unit": null,
+    "max_counter_range": null,
+    "counter_resolution": null,
+    "sampling_interval_seconds": null,
+    "wraparound_policy": null,
+    "background_activity_control": null,
+    "work_unit_definition": null
   },
   "artifact_refs": [],
   "deviations_from_preregistration": []
